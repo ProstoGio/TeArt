@@ -151,7 +151,7 @@ dialog[open]::backdrop{animation:fade .3s ease}
     </div>
   </div>
 </div>
-<p class="hint">Drag, scroll or use ← → to move along the ribbon. Click a piece to see it up close.</p>
+<p class="hint">Drag, swipe sideways or use ← → to move along the ribbon. Click a piece to see it up close.</p>
 <div class="strip" id="strip" aria-label="All artworks"></div>
 
 <svg class="divider" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C200 0 320 48 520 24S860 4 1000 26 1160 34 1200 20" fill="none" stroke="#ff8fb1" stroke-width="3" opacity=".7"/><path d="M0 34C220 10 330 44 540 28S880 12 1010 30 1170 30 1200 26" fill="none" stroke="#b6a4e8" stroke-width="1.6" opacity=".6"/></svg>
@@ -432,8 +432,11 @@ if (!gl) {
   });
   stage.addEventListener("pointercancel", () => { dragging = false; stage.classList.remove("drag"); target = Math.round(target); });
   stage.addEventListener("wheel", e => {
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.ctrlKey && !stage.matches(":hover")) return;
+    // A normal wheel scrolls the page. Only a sideways swipe (trackpad,
+    // tilt wheel) or Shift + wheel moves the shelf.
+    const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    if (!sideways && !e.shiftKey) return;
+    const d = sideways ? e.deltaX : (e.deltaY || e.deltaX);
     e.preventDefault();
     target += d / 400;
     clearTimeout(wheelT); wheelT = setTimeout(() => { target = Math.round(target); if (reduce) s = target; }, 140);
