@@ -1,8 +1,10 @@
 # თეart design
 
-A kraft-paper studio wall. Ribbon pictures hang from one long white satin ribbon.
+One white satin ribbon runs through the whole page. The artworks hang from it at the top, it follows the reader down the margins, and it ties a bow at the contact form. The page takes its colour from the artwork in front.
 
 ## Colour
+The ground, headings, buttons and bands follow the artwork in front. The colour is read from each photo's strongest hue: the ground uses lightness 85% and `--deep` uses lightness 22%, so text keeps its contrast. The kraft values below are the starting colours and the logo's.
+
 | Token | Hex | Use |
 |---|---|---|
 | paper | #C4A67D | Page ground with fibre grain. All body text sits here. |
@@ -24,6 +26,9 @@ A kraft-paper studio wall. Ribbon pictures hang from one long white satin ribbon
 - Buttons: charcoal pills. On board they are white.
 
 ## Motion
+- The 3D canvas is fixed behind the page. The camera moves down with the scroll, so the ribbon stays matched to the page layout, and it unrolls just ahead of the reader.
+- Opening a piece flies the camera up to it, with the detail panel beside it (a bottom sheet on phones). The arrow keys walk along the ribbon.
+- The pieces swing when the cursor passes them.
 - One moment on load: the headline settles in and the pieces drop onto the ribbon one after another.
 - The detail sheet opens with a spring (about 380ms) and closes faster with an ease-in (180ms).
 - Switching language crossfades the page in 300ms.
