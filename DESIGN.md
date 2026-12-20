@@ -26,13 +26,14 @@ One fixed kraft palette, taken from the logo. The page does not change colour wi
 - Petal motif (`brand/petal.svg`), used once, on the cardboard band.
 - Buttons: pills in `--deep`. On dark bands they are white.
 - Logo: three masked layers (`brand/logo-oval.svg`, `logo-light.svg`, `logo-ink.svg`). They are drawn in the logo's original colours.
-- Navigation: a floating bar that tucks away while scrolling down. A pill slides to the current section and the language switch has a sliding thumb. On phones it becomes a full-screen menu that opens from a circle.
+- Navigation: a floating frosted-glass bar (translucent cream, 22px blur) that always stays in view. A pill slides to the current section and the language switch has a sliding thumb. On phones it becomes a full-screen menu that opens from a circle.
 - Gallery: columns are packed by height in JS. The first 6 works show, and a button reveals the rest without reflowing.
 
 ## Motion
 - The 3D canvas is fixed behind the page. The camera moves down with the scroll, so the ribbon stays matched to the page layout, and it unrolls just ahead of the reader.
 - Opening a piece flies the camera up to it over 1.1s with an ease-in-out curve, and back over 0.8s. The detail panel sits beside it (a bottom sheet on phones).
 - In the close-up, the camera follows the front of the shelf continuously: position and size blend between neighbouring pieces, so the arrow keys glide rather than cut. The panel text fades between pieces.
+- When the page changes length (the gallery opening, a resize), the ribbon glides to its new path instead of jumping.
 - The pieces sway only slightly when the cursor passes them.
 - One moment on load: the headline settles in and the pieces drop onto the ribbon one after another.
 - The detail sheet opens with a spring (about 380ms) and closes faster with an ease-in (180ms).

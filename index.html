@@ -71,8 +71,8 @@ main,footer{position:relative;z-index:1}
 
 /* floating navigation bar */
 .nav{position:fixed;top:0;left:0;right:0;z-index:7;padding:12px var(--gut);pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.nav.hide,.focus .nav{transform:translateY(-130%)}
-.bar{pointer-events:auto;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:clamp(8px,1.6vw,22px);padding:6px 6px 6px 10px;border-radius:999px;background:color-mix(in srgb,var(--bg) 62%,#fff);border:1px solid color-mix(in srgb,var(--deep) 14%,transparent);box-shadow:0 14px 34px -20px rgba(30,20,10,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+.focus .nav{transform:translateY(-130%)}
+.bar{pointer-events:auto;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:clamp(8px,1.6vw,22px);padding:6px 6px 6px 10px;border-radius:999px;background:rgba(250,244,234,.55);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 30px -14px rgba(40,25,10,.35),inset 0 1px 0 rgba(255,255,255,.75)}
 .bar .logo{display:block;width:62px}
 .bar .logo .mark{width:100%}
 .tabs{position:relative;display:flex;margin-left:auto}
@@ -611,13 +611,6 @@ const spy = new IntersectionObserver(es => {
 }, {rootMargin:"-45% 0px -50% 0px"});
 for (const id of ["hero","works","commission","contact"]) spy.observe($(id));
 
-/* nav: tucks away while reading down, returns when scrolling up */
-let lastY = scrollY;
-addEventListener("scroll", () => {
-  const y = scrollY, nav = $("nav");
-  if (!menuOpen) { if (y > 160 && y > lastY + 6) nav.classList.add("hide"); else if (y < lastY - 6 || y < 160) nav.classList.remove("hide"); }
-  lastY = y;
-}, {passive:true});
 
 /* phone menu */
 let menuOpen = false;
@@ -702,6 +695,7 @@ if (!gl) {
   const BOWN = 200, bow = makeStrip(BOWN, true), bowPts = pts(BOWN);
   const BOW2 = 60, bow2 = makeStrip(BOW2, true), bow2Pts = pts(BOW2);
   const knot = makeStrip(2, false), knotPts = pts(2);
+  const tailT = pts(TAILN), bowT = pts(BOWN), bow2T = pts(BOW2), knotT = pts(2);
 
   /* artworks */
   const sc2 = document.createElement("canvas"); sc2.width = sc2.height = 128;
@@ -738,6 +732,21 @@ if (!gl) {
 
   /* page pixels <-> world: the camera slides down with the scroll */
   const pageRect = el => { const r = el.getBoundingClientRect(); return {top:r.top + scrollY, bottom:r.bottom + scrollY, left:r.left, right:r.right, h:r.height}; };
+  let laid = false, morphing = false;
+  const MORPH = [[tail, tailPts, tailT, TAILN, 1, 0.85, 0.05, 0], [bow, bowPts, bowT, BOWN, 1, 0.55, 0.06, 1], [bow2, bow2Pts, bow2T, BOW2, 1, 0.5, 0.1, 2], [knot, knotPts, knotT, 2, 1.5, 0, 0, 0]];
+  function morphTo(a){
+    let far = 0;
+    for (const [st, P, Tg, n, wk, amp, fq, ph] of MORPH) {
+      for (let i = 0; i < n; i++) {
+        const p = P[i], q = Tg[i];
+        far = Math.max(far, Math.abs(q.x - p.x) + Math.abs(q.y - p.y));
+        if (a >= 1) p.copy(q); else { p.x += (q.x - p.x)*a; p.y += (q.y - p.y)*a; p.z += (q.z - p.z)*a; }
+      }
+      fillStrip(st, P, n, tailW*wk, amp, fq, ph);
+    }
+    for (let i = 0; i < TAILN; i++) tailPy[i] = Y0 - tailPts[i].y/K;
+    return far;
+  }
   function layout(){
     const W = innerWidth, H = innerHeight;
     renderer.setSize(W, H, false); camera.aspect = W/H; camera.updateProjectionMatrix();
@@ -767,21 +776,18 @@ if (!gl) {
       toW(bx, by, 0.05)
     ];
     const sp = new THREE.CatmullRomCurve3(ctrl, false, "centripetal").getSpacedPoints(TAILN - 1);
-    for (let i = 0; i < TAILN; i++) { tailPts[i].copy(sp[i]); tailPy[i] = Y0 - sp[i].y/K; }
+    for (let i = 0; i < TAILN; i++) tailT[i].copy(sp[i]);
     tailW = (W < 760 ? 18 : 26)*K;
-    fillStrip(tail, tailPts, TAILN, tailW, 0.85, 0.05, 0);
 
     const cx = (bx - W/2)*K, cy = (Y0 - by)*K, A = (W < 760 ? 60 : 82)*K, B = A*1.1;
     for (let i = 0; i < BOWN; i++) {
       const f = i/(BOWN - 1);
-      if (f < 0.74) { const q = f/0.74*Math.PI*2, sn = Math.sin(q); bowPts[i].set(cx + A*sn, cy + B*(0.275*Math.sin(2*q) + 0.45*sn*sn), 0.06*Math.cos(q)); }
-      else { const g = (f - 0.74)/0.26; bowPts[i].set(cx + A*0.5*g + A*0.08*Math.sin(g*7), cy - B*1.2*g, 0.03); }
+      if (f < 0.74) { const q = f/0.74*Math.PI*2, sn = Math.sin(q); bowT[i].set(cx + A*sn, cy + B*(0.275*Math.sin(2*q) + 0.45*sn*sn), 0.06*Math.cos(q)); }
+      else { const g = (f - 0.74)/0.26; bowT[i].set(cx + A*0.5*g + A*0.08*Math.sin(g*7), cy - B*1.2*g, 0.03); }
     }
-    fillStrip(bow, bowPts, BOWN, tailW, 0.55, 0.06, 1);
-    for (let i = 0; i < BOW2; i++) { const g = i/(BOW2 - 1); bow2Pts[i].set(cx - A*0.45*g - A*0.07*Math.sin(g*7), cy - B*1.1*g, 0.03); }
-    fillStrip(bow2, bow2Pts, BOW2, tailW, 0.5, 0.1, 2);
-    knotPts[0].set(cx, cy + tailW*0.75, 0.1); knotPts[1].set(cx, cy - tailW*0.75, 0.1);
-    fillStrip(knot, knotPts, 2, tailW*1.5, 0, 0, 0);
+    for (let i = 0; i < BOW2; i++) { const g = i/(BOW2 - 1); bow2T[i].set(cx - A*0.45*g - A*0.07*Math.sin(g*7), cy - B*1.1*g, 0.03); }
+    knotT[0].set(cx, cy + tailW*0.75, 0.1); knotT[1].set(cx, cy - tailW*0.75, 0.1);
+    if (!laid || reduce) { morphTo(1); laid = true; } else morphing = true;
     bowTop = by - B*0.6/K;
   }
   let layoutQueued = false;
@@ -887,6 +893,9 @@ if (!gl) {
       it.g.renderOrder = -Math.round(au*10);
     }
     pvx = 0;
+
+    /* the ribbon glides to a new path when the page changes length */
+    if (morphing && morphTo(1 - Math.exp(-dt*4.5)) < 1e-4) morphing = false;
 
     /* the ribbon unrolls ahead of the reader and ties a bow at the form */
     const lim = reduce ? 1e9 : scrollY + H*0.92;
