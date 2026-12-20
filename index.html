@@ -100,8 +100,11 @@ html:lang(en) .lang .thumb{transform:translateX(100%)}
 .call-btn:hover,.call-btn[aria-expanded=true]{background:var(--deep);color:var(--chalk)}
 .call-btn svg{width:20px;height:20px}
 .call-pop{position:absolute;top:calc(100% + 14px);right:-6px;width:min(290px,calc(100vw - 32px));padding:8px;border-radius:22px;background:rgba(251,246,238,.97);border:1px solid rgba(255,255,255,.8);box-shadow:0 24px 50px -20px rgba(40,25,10,.5);transform-origin:calc(100% - 28px) -8px;display:grid;gap:2px}
-.call-opt{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:16px;text-decoration:none;color:var(--deep);transition:background .2s}
+.call-opt{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:16px;text-decoration:none;color:var(--deep);transition:background .2s,transform .15s}
+.call-opt .cic{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 .call-opt[href]:hover{background:color-mix(in srgb,var(--deep) 8%,transparent)}
+.call-opt[href]:hover .cic{transform:scale(1.1) rotate(-6deg)}
+.call-opt[href]:active{transform:scale(.98)}
 .call-opt:not([href]){cursor:default;opacity:.75}
 .call-opt b{display:block;font-weight:500;line-height:1.3}
 .call-opt small{display:block;color:var(--ink2);font-size:14px;line-height:1.3}
@@ -179,8 +182,11 @@ html.flat .hint{display:none}
 .artist{color:var(--ink2);font-size:15px;line-height:22px}
 .edu{color:var(--ink2);max-width:54ch;margin-bottom:12px}
 .clist{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
-.crow{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.65);text-decoration:none;color:var(--deep);transition:background .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
-a.crow:hover{background:rgba(255,255,255,.85);transform:translateY(-2px)}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.65);text-decoration:none;color:var(--deep);transition:background .2s,box-shadow .25s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.crow .cic{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+a.crow:hover{background:rgba(255,255,255,.85);transform:translateY(-3px) scale(1.02);box-shadow:0 12px 24px -14px rgba(40,25,10,.45)}
+a.crow:hover .cic{transform:scale(1.1) rotate(-6deg)}
+a.crow:active{transform:scale(.98);transition-duration:.1s}
 .crow small{display:block;font-size:13px;line-height:18px;color:var(--ink2)}
 .crow b{display:block;font-weight:500;font-size:15px;line-height:22px;overflow-wrap:anywhere}
 .crow.off b{font-weight:400;color:var(--ink2)}
@@ -386,14 +392,14 @@ html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 au
 {
 /* Fill these in to switch the contact block on. Empty values stay hidden. */
 const CONTACT = {
-  artist: "",         /* the artist's name, shown under the logo in the contact section */
-  formEndpoint: "",   /* e.g. a Formspree endpoint; the form then sends for real */
-  email: "",          /* without an endpoint the form opens the visitor's mail app to this address */
-  phone: "",          /* +995 5xx xx xx xx */
-  whatsapp: "",
+  artist: {ka: "თეა კვერნაძე", en: "Tea Kvernadze"},
+  formEndpoint: "",   /* e.g. a Formspree endpoint; without one the form opens the visitor's mail app */
+  email: "tea.kvernadze@gmail.com",
+  phone: "+995 568 260 147",
+  whatsapp: "+995 568 260 147",
   viber: "",
-  instagram: "",      /* account name */
-  facebook: ""        /* page name; also adds a Messenger button */
+  instagram: "kvernadze_tea",
+  facebook: "tea.kvernadze27"
 };
 
 const ART = [
@@ -508,8 +514,9 @@ function renderLinks(){
     const inner = `<span class="cic"><svg><use href="#${ic}"/></svg></span><span><small>${esc(label)}</small><b>${esc(val || t("soon"))}</b></span>`;
     return href ? `<li><a class="crow" href="${esc(href)}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${inner}</a></li>` : `<li><div class="crow off">${inner}</div></li>`;
   }).join("");
-  $("artistLine").hidden = !C.artist;
-  $("artistLine").textContent = C.artist ? `${t("by")} ${C.artist}` : "";
+  const artist = C.artist && (C.artist[lang] || C.artist.en || C.artist);
+  $("artistLine").hidden = !artist;
+  $("artistLine").textContent = artist ? `${t("by")} ${artist}` : "";
   const tel = $("callTel"), w = $("callWa");
   if (C.phone) { tel.href = `tel:+${dig(C.phone)}`; $("callTelSub").textContent = C.phone; } else { tel.removeAttribute("href"); $("callTelSub").textContent = t("soon"); }
   if (wa) { w.href = `https://wa.me/${dig(wa)}`; $("callWaSub").textContent = t("c.wa"); } else { w.removeAttribute("href"); $("callWaSub").textContent = t("soon"); }
