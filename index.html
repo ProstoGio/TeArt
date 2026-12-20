@@ -18,7 +18,7 @@
   --chalk:#ffffff;
   --serif:"Cormorant Garamond","Noto Serif Georgian",Georgia,serif;
   --sans:"Google Sans","Noto Sans Georgian",system-ui,sans-serif;
-  --hs:1;
+  --hs:.86;  /* heading size factor: Georgian Mtavruli runs large, Cormorant runs small */
   --gut:max(5vw,18px);
   color-scheme:light;
 }
@@ -27,19 +27,21 @@
 html{background:var(--bg);scroll-behavior:smooth;scrollbar-color:var(--deep) var(--bg)}
 html.focus{overflow:hidden}
 body{
-  margin:0;min-height:100%;color:var(--ink);font:17px/1.75 var(--sans);overflow-x:clip;
+  margin:0;min-height:100%;color:var(--ink);font:17px/1.7 var(--sans);overflow-x:clip;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 ::selection{background:var(--deep);color:var(--chalk)}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
-h1,h2,h3{font-family:var(--serif);font-weight:500;font-stretch:87.5%;line-height:1.2;letter-spacing:0;margin:0;text-wrap:balance;color:var(--deep)}
-h2{font-size:calc(clamp(30px,3.8vw,54px)*var(--hs))}
-h3{font-size:calc(21px*var(--hs))}
-html:lang(en){--hs:1.2}
-html:lang(en) body{line-height:1.6}
-html:lang(en) :is(h1,h2,h3){font-weight:600;line-height:1.02;letter-spacing:-.01em}
-html:lang(en) h3{line-height:1.15}
+/* Sizes come from --f; line boxes are set from --f too, so switching language keeps every line the same height */
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance;color:var(--deep);font-size:calc(var(--f)*var(--hs))}
+h2{--f:clamp(30px,3.8vw,52px);line-height:calc(var(--f)*1.12)}
+h3{--f:22px;line-height:calc(var(--f)*1.3)}
+html:lang(en){--hs:1.12}
+html:lang(en) :is(h1,h2,h3){font-weight:600;letter-spacing:-.005em}
+/* Georgian display set in Mtavruli capitals, light and open */
+html:lang(ka) :is(h1,h2){text-transform:uppercase;font-weight:400;letter-spacing:.04em}
+html:lang(ka) h3{font-weight:500;letter-spacing:.01em}
 p{margin:0;max-width:62ch}
 :focus-visible{outline:2px solid var(--deep);outline-offset:3px;border-radius:4px}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -91,22 +93,34 @@ html:lang(en) .lang .thumb{transform:translateX(100%)}
 .burger[aria-expanded=true] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
 .menu{position:fixed;inset:0;z-index:6;background:var(--deep);color:var(--chalk);padding:120px var(--gut) 40px;display:flex;flex-direction:column;gap:clamp(24px,5vh,48px)}
 .menu nav{display:grid;gap:4px}
-.menu nav a{font-family:var(--serif);font-size:calc(clamp(36px,9vw,56px)*var(--hs));line-height:1.25;text-decoration:none;color:var(--chalk)}
+.menu nav a{--f:clamp(34px,8vw,52px);font-family:var(--serif);font-size:calc(var(--f)*var(--hs));line-height:calc(var(--f)*1.3);text-decoration:none;color:var(--chalk)}
 .menu .btn{align-self:flex-start}
+.call{position:relative}
+.call-btn{width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb,var(--deep) 22%,transparent);background:rgba(255,255,255,.5);color:var(--deep);display:grid;place-items:center;padding:0;transition:background .2s,color .2s}
+.call-btn:hover,.call-btn[aria-expanded=true]{background:var(--deep);color:var(--chalk)}
+.call-btn svg{width:20px;height:20px}
+.call-pop{position:absolute;top:calc(100% + 14px);right:-6px;width:min(290px,calc(100vw - 32px));padding:8px;border-radius:22px;background:rgba(251,246,238,.97);border:1px solid rgba(255,255,255,.8);box-shadow:0 24px 50px -20px rgba(40,25,10,.5);transform-origin:calc(100% - 28px) -8px;display:grid;gap:2px}
+.call-opt{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:16px;text-decoration:none;color:var(--deep);transition:background .2s}
+.call-opt[href]:hover{background:color-mix(in srgb,var(--deep) 8%,transparent)}
+.call-opt:not([href]){cursor:default;opacity:.75}
+.call-opt b{display:block;font-weight:500;line-height:1.3}
+.call-opt small{display:block;color:var(--ink2);font-size:14px;line-height:1.3}
+.cic{width:42px;height:42px;flex:none;border-radius:50%;background:var(--deep);color:var(--chalk);display:grid;place-items:center}
+.cic svg{width:20px;height:20px}
 @media(max-width:900px){.tabs,.bar>.btn{display:none}.lang{margin-left:auto}.burger{display:flex}}
 
 /* hero: the shelf itself is drawn on the fixed canvas behind */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(100px,13vh,140px) var(--gut) 22px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .hero.drag{cursor:grabbing}
 .hero-copy{display:grid;gap:14px;transition:opacity .35s}
-.hero h1{font-size:calc(clamp(34px,5vw,80px)*var(--hs));line-height:1.14;max-width:12em}
-html:lang(en) .hero h1{line-height:.98;max-width:10em}
-.hero .lede{color:var(--ink2);font-size:18px;max-width:44ch}
+.hero h1{--f:clamp(36px,5.2vw,82px);line-height:calc(var(--f)*1.08);min-height:calc(var(--f)*2.16);max-width:12.5em}
+html:lang(en) .hero h1{max-width:9.5em}
+.hero .lede{color:var(--ink2);font-size:18px;line-height:30px;min-height:90px;max-width:44ch}
 .caption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end;padding-top:14px;border-top:2px dashed color-mix(in srgb,var(--deep) 55%,transparent);transition:opacity .35s}
-.caption h2{font-size:calc(clamp(24px,2.6vw,34px)*var(--hs))}
+.caption h2{--f:clamp(22px,2.6vw,34px);line-height:calc(var(--f)*1.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--ink2);margin-top:4px}
 .meta b{color:var(--deep);font-weight:600}
-.hint{color:var(--ink2);font-size:14px;margin-top:6px}
+.hint{color:var(--ink2);font-size:14px;line-height:22px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .count{font-variant-numeric:tabular-nums;min-width:4.2em;text-align:center;font-weight:600;color:var(--deep)}
 .shelf-space{flex:1 0 auto;min-height:240px}
@@ -115,7 +129,7 @@ html:lang(en) .hero h1{line-height:.98;max-width:10em}
 .focus .hero-copy,.focus .caption,.focus .loading{opacity:0!important;pointer-events:none}
 main>section:not(.hero),footer{transition:opacity .35s}
 .focus main>section:not(.hero),.focus footer{opacity:0}
-@media(max-width:700px){.caption{grid-template-columns:minmax(0,1fr)}.hero .lede{font-size:16px}}
+@media(max-width:700px){.caption{grid-template-columns:minmax(0,1fr)}.hero .lede{font-size:16px;line-height:27px;min-height:108px}}
 html.flat .hero{cursor:auto}
 html.flat .shelf-space{display:none}
 html.flat .flat-img{display:block;margin:auto;max-height:44vh;width:auto;background:var(--chalk);padding:10px;box-shadow:0 14px 28px -12px rgba(40,25,10,.55)}
@@ -158,7 +172,19 @@ html.flat .hint{display:none}
 /* contact */
 .contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:clamp(28px,6vw,96px);align-items:start}
 @media(max-width:820px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
-.links{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.cinfo h2{margin-bottom:clamp(18px,2.4vw,28px)}
+.brand{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.brand .mark{width:86px}
+.bname{font-family:var(--serif);font-weight:600;font-size:30px;line-height:34px;color:var(--deep)}
+.artist{color:var(--ink2);font-size:15px;line-height:22px}
+.edu{color:var(--ink2);max-width:54ch;margin-bottom:12px}
+.clist{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.65);text-decoration:none;color:var(--deep);transition:background .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+a.crow:hover{background:rgba(255,255,255,.85);transform:translateY(-2px)}
+.crow small{display:block;font-size:13px;line-height:18px;color:var(--ink2)}
+.crow b{display:block;font-weight:500;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+.crow.off b{font-weight:400;color:var(--ink2)}
+.form-intro{color:var(--ink2);font-size:16px}
 .bow-spot{height:clamp(150px,18vw,230px)}
 form{display:grid;gap:16px;background:var(--chalk);padding:clamp(20px,3vw,36px);border-radius:8px;box-shadow:0 20px 40px -24px rgba(40,25,10,.5)}
 label{display:grid;gap:6px;font-weight:600;font-size:15px;color:var(--deep)}
@@ -176,11 +202,11 @@ footer p{font-size:15px}
 
 /* detail panel beside the piece the camera flew to */
 .panel{position:fixed;z-index:6;right:max(4vw,16px);top:0;bottom:0;margin:auto 0;height:fit-content;width:min(440px,38vw);max-height:calc(100svh - 40px);overflow:auto;background:var(--chalk);border-radius:10px;padding:clamp(26px,3vw,40px);box-shadow:0 30px 60px -24px rgba(30,20,10,.55);display:flex;flex-direction:column;gap:16px}
-.panel h2{font-size:calc(clamp(28px,2.6vw,38px)*var(--hs));padding-right:48px}
+.panel h2{--f:clamp(28px,2.6vw,38px);padding-right:48px}
 .panel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
 .panel dt{color:var(--ink2)}
 .panel dd{margin:0}
-.price{font-family:var(--serif);font-weight:600;font-size:calc(34px*var(--hs));line-height:1.1;color:var(--deep)}
+.price{font-family:var(--serif);font-weight:600;font-size:calc(36px*var(--hs));line-height:42px;color:var(--deep)}
 .pnav{display:flex;align-items:center;gap:10px}
 .small{font-size:14px;color:var(--ink2)}
 .x{position:absolute;top:14px;right:14px}
@@ -188,8 +214,8 @@ footer p{font-size:15px}
 html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 auto}
 @media(max-width:760px){
   .panel{left:0;right:0;bottom:0;top:auto;margin:0;width:auto;max-height:56svh;border-radius:20px 20px 0 0;padding:24px var(--gut) 28px;gap:12px}
-  .panel h2{font-size:calc(26px*var(--hs))}
-  .price{font-size:calc(28px*var(--hs))}
+  .panel h2{--f:26px}
+  .price{font-size:calc(30px*var(--hs));line-height:36px}
 }
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,:root{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
@@ -201,6 +227,11 @@ html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 au
   <symbol id="i-stitch" viewBox="0 0 1200 6" preserveAspectRatio="none"><line x1="0" y1="3" x2="1200" y2="3" stroke="currentColor" stroke-width="3" stroke-dasharray="14 9" stroke-linecap="round"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path fill="currentColor" d="M9 8.5c.2-.4.5-.5.8-.5h.4c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .5-.1.6l-.4.5c.5 1 1.3 1.8 2.3 2.3l.5-.4c.2-.1.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.4c0 .3-.2.6-.5.8-.6.3-1.4.4-2.2.1A7 7 0 0 1 9 10.7c-.3-.8-.2-1.6 0-2.2z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M14 8h2V4.5h-2.6C10.7 4.5 9.5 6.2 9.5 8.6V11H7v3.5h2.5V21H13v-6.5h2.6L16 11h-3V9c0-.6.4-1 1-1z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.8 6.5 12 13l8.2-6.5"/></g></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -219,6 +250,13 @@ html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 au
       <span class="thumb" aria-hidden="true"></span>
       <button type="button" data-lang="ka" aria-pressed="true">ქართ</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <div class="call">
+      <button class="call-btn" id="callBtn" type="button" aria-expanded="false" aria-controls="callPop" aria-haspopup="true" data-t-aria="call" aria-label="დაგვირეკეთ"><svg><use href="#i-phone"/></svg></button>
+      <div class="call-pop" id="callPop" hidden>
+        <a class="call-opt" id="callTel"><span class="cic"><svg><use href="#i-phone"/></svg></span><span><b data-t="c.call">დარეკვა</b><small id="callTelSub"></small></span></a>
+        <a class="call-opt" id="callWa" target="_blank" rel="noopener"><span class="cic"><svg><use href="#i-wa"/></svg></span><span><b>WhatsApp</b><small id="callWaSub"></small></span></a>
+      </div>
     </div>
     <a class="btn" href="#contact" data-t="cta">მოგვწერეთ</a>
     <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" data-t-aria="menu" aria-label="მენიუ"><span></span><span></span></button>
@@ -290,13 +328,19 @@ html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 au
 
   <section class="band contact" id="contact" aria-labelledby="h2k">
     <div class="wrap">
-      <div class="head">
+      <div class="cinfo">
         <h2 id="h2k" data-t="contact.h">დაგვიკავშირდით</h2>
-        <p data-t="contact.p">შეკითხვა ნამუშევარზე, შეკვეთა ან საჩუქარი? დაწერეთ რამდენიმე სიტყვა და პირადად გიპასუხებთ.</p>
-        <ul class="links" id="links" hidden></ul>
+        <div class="brand">
+          <span class="mark" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span>
+          <div><p class="bname">თეart</p><p class="artist" id="artistLine" hidden></p></div>
+        </div>
+        <p class="edu" data-t="edu1">აბრეშუმის ლენტით ქარგვა XVIII საუკუნის საფრანგეთში გავრცელდა: მით სამეფო კარის კაბებსა და ბალიშებს ამშვენებდნენ. ლენტა ძაფზე გაცილებით ფართოა, ამიტომ ყოველი ფურცელი მოცულობითი და ბზინვარე გამოდის, ისევე როგორც ცოცხალი ყვავილი.</p>
+        <p class="edu" data-t="edu2">ხელით შექმნილ ნამუშევარში ის დრო და ზრუნვა ინახება, რაც მასში ჩაიდო. თუ ეძებთ საჩუქარს, რომელიც წლების შემდეგაც გაგახსენებთ ამ დღეს, მოგვწერეთ და ერთად შევქმნით.</p>
+        <ul class="clist" id="clist"></ul>
         <div class="bow-spot" id="bowSpot" aria-hidden="true"></div>
       </div>
       <form id="form" novalidate>
+        <p class="form-intro" data-t="contact.p">შეკითხვა ნამუშევარზე, შეკვეთა ან საჩუქარი? დაწერეთ რამდენიმე სიტყვა და პირადად გიპასუხებთ.</p>
         <div class="row2">
           <label for="fname"><span data-t="f.name">სახელი</span><input id="fname" name="fname" autocomplete="name" required></label>
           <label for="fcontact"><span data-t="f.contact">ელფოსტა ან ტელეფონი</span><input id="fcontact" name="fcontact" autocomplete="email" required></label>
@@ -342,6 +386,7 @@ html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 au
 {
 /* Fill these in to switch the contact block on. Empty values stay hidden. */
 const CONTACT = {
+  artist: "",         /* the artist's name, shown under the logo in the contact section */
   formEndpoint: "",   /* e.g. a Formspree endpoint; the form then sends for real */
   email: "",          /* without an endpoint the form opens the visitor's mail app to this address */
   phone: "",          /* +995 5xx xx xx xx */
@@ -367,7 +412,9 @@ const ART = [
 ];
 const AR = {"sunflowers":"1400/1039","lilac-jar":"1400/1380","lilac-gold-vase":"1039/1400","poppy":"924/1400","rose-dancer":"1367/1400","hydrangea":"1400/996","lilac-blue-vase":"1400/1392","winter-bird":"985/1400","white-blossom":"1027/1400","peach-roses":"970/1400","pomegranates":"1400/1031","spring-basket":"1050/1400"};
 const T = {
-  ka:{"nav.works":"ნამუშევრები","menu":"მენიუ","more":"ყველა ნამუშევრის ნახვა ({n})","less":"ნაკლების ჩვენება","nav.commission":"შეკვეთით","nav.contact":"კონტაქტი","cta":"მოგვწერეთ",
+  ka:{"nav.works":"ნამუშევრები","call":"დაგვირეკეთ","c.call":"დარეკვა","c.wa":"მოგვწერეთ WhatsApp-ში","soon":"მალე დაემატება","l.email":"ელფოსტა","by":"ავტორი:",
+    "edu1":"აბრეშუმის ლენტით ქარგვა XVIII საუკუნის საფრანგეთში გავრცელდა: მით სამეფო კარის კაბებსა და ბალიშებს ამშვენებდნენ. ლენტა ძაფზე გაცილებით ფართოა, ამიტომ ყოველი ფურცელი მოცულობითი და ბზინვარე გამოდის, ისევე როგორც ცოცხალი ყვავილი.",
+    "edu2":"ხელით შექმნილ ნამუშევარში ის დრო და ზრუნვა ინახება, რაც მასში ჩაიდო. თუ ეძებთ საჩუქარს, რომელიც წლების შემდეგაც გაგახსენებთ ამ დღეს, მოგვწერეთ და ერთად შევქმნით.","menu":"მენიუ","more":"ყველა ნამუშევრის ნახვა ({n})","less":"ნაკლების ჩვენება","nav.commission":"შეკვეთით","nav.contact":"კონტაქტი","cta":"მოგვწერეთ",
     "h1":"აბრეშუმის ლენტით ნაქარგი სურათები","lede":"ყოველი ფურცელი ხელით დაკეცილი და მიკერებული ლენტაა, მოხატულ ტილოზე. თითოეული ნამუშევარი ერთადერთია.",
     "stage":"ნამუშევრები ლენტაზე. გამოიყენეთ ისრები.","hint":"გადაათრიეთ ლენტა ან დააჭირეთ ნამუშევარს.","prev":"წინა ნამუშევარი","next":"შემდეგი ნამუშევარი","open":"ახლოდან ნახვა",
     "load":"ნამუშევრები იტვირთება… {n} / {t}",
@@ -386,7 +433,9 @@ const T = {
     "l.phone":"დარეკვა",
     "foot":"აბრეშუმის ლენტით ნაქარგი სურათები, ხელით შექმნილი.",
     "d.tech":"ტექნიკა","d.techv":"აბრეშუმის ლენტით ქარგვა მოხატულ ტილოზე","d.size":"ზომა","d.ed":"ეგზემპლარი","d.edv":"ორიგინალი, ერთადერთი","d.ask":"ამ ნამუშევარზე შეკითხვა","d.sample":"ზომა და ფასი ნიმუშია.","close":"დახურვა","cm":"სმ"},
-  en:{"nav.works":"Works","menu":"Menu","more":"See all {n} works","less":"Show fewer","nav.commission":"Commissions","nav.contact":"Contact","cta":"Write to us",
+  en:{"nav.works":"Works","call":"Call us","c.call":"Call","c.wa":"Message us on WhatsApp","soon":"Coming soon","l.email":"Email","by":"by",
+    "edu1":"Silk ribbon embroidery spread through 18th-century France, where it decorated court gowns and cushions. A ribbon is far wider than thread, so every petal comes out with real volume and sheen, the way a living flower does.",
+    "edu2":"A piece made by hand keeps the time and care that went into it. If you're looking for a gift that will still bring back this day years from now, write to us and we'll make it together.","menu":"Menu","more":"See all {n} works","less":"Show fewer","nav.commission":"Commissions","nav.contact":"Contact","cta":"Write to us",
     "h1":"Pictures embroidered with silk ribbon","lede":"Every petal is a ribbon folded and stitched by hand onto a painted canvas. Each piece is the only one of its kind.",
     "stage":"Artworks on the ribbon. Use the arrow keys.","hint":"Drag the ribbon or tap a piece.","prev":"Previous artwork","next":"Next artwork","open":"See it close up",
     "load":"Loading artworks… {n} / {t}",
@@ -447,15 +496,23 @@ function renderGrid(){
   if (cur) $("fabout").value = cur;
 }
 function renderLinks(){
-  const C = CONTACT, dig = v => v.replace(/\D/g, ""), L = [];
-  if (C.phone) L.push([`tel:+${dig(C.phone)}`, `${t("l.phone")} ${C.phone}`]);
-  if (C.whatsapp) L.push([`https://wa.me/${dig(C.whatsapp)}`, "WhatsApp"]);
-  if (C.viber) L.push([`viber://chat?number=%2B${dig(C.viber)}`, "Viber"]);
-  if (C.facebook) L.push([`https://m.me/${encodeURIComponent(C.facebook)}`, "Messenger"], [`https://facebook.com/${encodeURIComponent(C.facebook)}`, "Facebook"]);
-  if (C.instagram) L.push([`https://instagram.com/${encodeURIComponent(C.instagram)}`, "Instagram"]);
-  if (C.email) L.push([`mailto:${C.email}`, C.email]);
-  $("links").innerHTML = L.map(([h,l]) => `<li><a class="btn line" href="${esc(h)}"${h.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${esc(l)}</a></li>`).join("");
-  $("links").hidden = !L.length;
+  const C = CONTACT, dig = v => v.replace(/\D/g, ""), wa = C.whatsapp || C.phone;
+  const rows = [
+    ["i-phone", t("l.phone"), C.phone, C.phone && `tel:+${dig(C.phone)}`],
+    ["i-wa", "WhatsApp", wa, wa && `https://wa.me/${dig(wa)}`],
+    ["i-ig", "Instagram", C.instagram && "@" + C.instagram.replace(/^@/, ""), C.instagram && `https://instagram.com/${encodeURIComponent(C.instagram.replace(/^@/, ""))}`],
+    ["i-fb", "Facebook", C.facebook, C.facebook && `https://facebook.com/${encodeURIComponent(C.facebook)}`],
+    ["i-mail", t("l.email"), C.email, C.email && `mailto:${C.email}`]
+  ];
+  $("clist").innerHTML = rows.map(([ic, label, val, href]) => {
+    const inner = `<span class="cic"><svg><use href="#${ic}"/></svg></span><span><small>${esc(label)}</small><b>${esc(val || t("soon"))}</b></span>`;
+    return href ? `<li><a class="crow" href="${esc(href)}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${inner}</a></li>` : `<li><div class="crow off">${inner}</div></li>`;
+  }).join("");
+  $("artistLine").hidden = !C.artist;
+  $("artistLine").textContent = C.artist ? `${t("by")} ${C.artist}` : "";
+  const tel = $("callTel"), w = $("callWa");
+  if (C.phone) { tel.href = `tel:+${dig(C.phone)}`; $("callTelSub").textContent = C.phone; } else { tel.removeAttribute("href"); $("callTelSub").textContent = t("soon"); }
+  if (wa) { w.href = `https://wa.me/${dig(wa)}`; $("callWaSub").textContent = t("c.wa"); } else { w.removeAttribute("href"); $("callWaSub").textContent = t("soon"); }
 }
 function caption(){
   const a = ART[active];
@@ -611,6 +668,26 @@ const spy = new IntersectionObserver(es => {
 }, {rootMargin:"-45% 0px -50% 0px"});
 for (const id of ["hero","works","commission","contact"]) spy.observe($(id));
 
+
+/* call popover */
+let callOpen = false;
+function setCall(open){
+  if (open === callOpen) return;
+  callOpen = open;
+  const p = $("callPop");
+  $("callBtn").setAttribute("aria-expanded", open);
+  if (open) {
+    p.hidden = false;
+    if (M) M.animate(p, {opacity:[0,1], scale:[.9,1], y:[-8,0]}, {type:"spring", visualDuration:.32, bounce:.18});
+  } else {
+    const done = () => { if (!callOpen) { p.hidden = true; p.style.cssText = ""; } };
+    if (M) M.animate(p, {opacity:0, scale:.95, y:-4}, {duration:.15, ease:"easeIn"}).then(done); else done();
+  }
+}
+$("callBtn").onclick = e => { e.stopPropagation(); setCall(!callOpen); };
+document.addEventListener("click", e => { if (callOpen && !e.target.closest(".call")) setCall(false); });
+document.addEventListener("keydown", e => { if (callOpen && e.key === "Escape") { setCall(false); $("callBtn").focus(); } });
+$("callPop").addEventListener("click", e => { if (e.target.closest("a[href]")) setCall(false); });
 
 /* phone menu */
 let menuOpen = false;

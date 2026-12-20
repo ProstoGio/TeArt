@@ -45,3 +45,11 @@ One fixed kraft palette, taken from the logo. The page does not change colour wi
 - Prices are in ₾. Sizes and prices are examples until the studio confirms them.
 - Studio voice. No artist bio, testimonials or invented claims.
 - Avoid: dark backgrounds, neon accents, middle-dot meta strings, ALL-CAPS labels, gradient scrims, identical card grids.
+
+## Language switch and Georgian type
+- Georgian headings (h1, h2) are set in Mtavruli, the Georgian capital letters, at weight 400 with slight tracking. English headings use Cormorant Garamond 600.
+- Line heights are set from each heading's base size (`--f`), not from the language's font, and the hero text reserves its height. Switching language does not move anything on the page.
+
+## Contact
+- The navbar has a call button that opens a small popover: phone call or WhatsApp.
+- The contact section shows the logo with the brand name, the artist's name (`CONTACT.artist`), two short paragraphs on silk ribbon embroidery and handmade gifts, and a list of phone, WhatsApp, Instagram, Facebook and email. Empty entries show "coming soon" until the `CONTACT` config is filled.
