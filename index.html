@@ -8,7 +8,7 @@
 <link rel="icon" href="brand/teart-logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600&family=Noto+Serif+Georgian:wdth,wght@62.5..100,500..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Google+Sans:wght@400;500&family=Noto+Serif+Georgian:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <style>
 @property --bg{syntax:"<color>";inherits:true;initial-value:#d8c3a2}
 @property --deep{syntax:"<color>";inherits:true;initial-value:#4a3826}
@@ -19,8 +19,9 @@
   --ink2:#4b3a27; /* secondary text */
   --ink:#2d2b2b;
   --chalk:#ffffff;
-  --serif:"Noto Serif Georgian",Georgia,serif;
-  --sans:"Noto Sans Georgian",system-ui,sans-serif;
+  --serif:"Cormorant Garamond","Noto Serif Georgian",Georgia,serif;
+  --sans:"Google Sans","Noto Sans Georgian",system-ui,sans-serif;
+  --hs:1;
   --gut:max(5vw,18px);
   color-scheme:light;
   transition:--bg 1.1s cubic-bezier(.3,.7,.2,1),--deep 1.1s cubic-bezier(.3,.7,.2,1),--ink2 1.1s cubic-bezier(.3,.7,.2,1);
@@ -30,21 +31,25 @@
 html{background:var(--bg);scroll-behavior:smooth;scrollbar-color:var(--deep) var(--bg)}
 html.focus{overflow:hidden}
 body{
-  margin:0;min-height:100%;color:var(--ink);font:17px/1.65 var(--sans);overflow-x:clip;
+  margin:0;min-height:100%;color:var(--ink);font:17px/1.75 var(--sans);overflow-x:clip;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 ::selection{background:var(--deep);color:var(--chalk)}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
-h1,h2,h3{font-family:var(--serif);font-weight:650;font-stretch:75%;line-height:1.05;margin:0;text-wrap:balance;color:var(--deep)}
-h2{font-size:clamp(34px,4.6vw,64px)}
-h3{font-size:22px;font-stretch:87.5%}
+h1,h2,h3{font-family:var(--serif);font-weight:500;font-stretch:87.5%;line-height:1.2;letter-spacing:0;margin:0;text-wrap:balance;color:var(--deep)}
+h2{font-size:calc(clamp(30px,3.8vw,54px)*var(--hs))}
+h3{font-size:calc(21px*var(--hs))}
+html:lang(en){--hs:1.2}
+html:lang(en) body{line-height:1.6}
+html:lang(en) :is(h1,h2,h3){font-weight:600;line-height:1.02;letter-spacing:-.01em}
+html:lang(en) h3{line-height:1.15}
 p{margin:0;max-width:62ch}
 :focus-visible{outline:2px solid var(--deep);outline-offset:3px;border-radius:4px}
 button{font:inherit;color:inherit;cursor:pointer}
 
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
-header,main,footer{position:relative;z-index:1}
+main,footer{position:relative;z-index:1}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;border:2px solid var(--deep);border-radius:999px;background:var(--deep);color:var(--chalk);font:600 16px var(--sans);text-decoration:none;transition:background .2s,color .2s}
 .btn:hover{background:transparent;color:var(--deep)}
@@ -53,31 +58,56 @@ header,main,footer{position:relative;z-index:1}
 .btn:disabled{opacity:.6;cursor:progress}
 .on-board .btn{border-color:var(--chalk);background:var(--chalk);color:var(--deep)}
 .on-board .btn:hover{background:transparent;color:var(--chalk)}
+.menu .btn{border-color:var(--chalk);background:var(--chalk);color:var(--deep)}
+.menu .btn:hover{background:transparent;color:var(--chalk)}
 .icon{width:46px;height:46px;padding:0;border-radius:50%;border:2px solid var(--deep);background:transparent;color:var(--deep);display:grid;place-items:center;transition:background .2s,color .2s}
 .icon:hover{background:var(--deep);color:var(--chalk)}
 .icon svg{width:20px;height:20px}
 .stitch{display:block;width:100%;height:6px;color:var(--chalk)}
 
 /* header sits over the shelf */
-header{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;gap:clamp(12px,3vw,40px);padding:14px var(--gut)}
-.logo{flex:none;display:block;width:clamp(72px,8vw,98px)}
-header nav{display:flex;gap:4px;margin-left:auto}
-header nav a{text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:600;color:var(--deep)}
-header nav a:hover{text-decoration:underline}
-.lang{display:flex;border:2px solid var(--deep);border-radius:999px;padding:2px}
-.lang button{border:0;background:transparent;color:var(--deep);min-width:52px;min-height:38px;border-radius:999px;font-weight:600;font-size:15px}
-.lang button[aria-pressed=true]{background:var(--deep);color:var(--chalk)}
-@media(max-width:860px){header nav{display:none}.lang{margin-left:auto}}
-@media(max-width:480px){header .btn{display:none}}
+/* the logo is three masked layers so it takes the page colour */
+.mark{position:relative;display:block;aspect-ratio:1099/896;flex:none}
+.mark i{position:absolute;inset:0;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:background-color .6s}
+.mark .m1{--m:url(brand/logo-oval.svg);background:var(--deep)}
+.mark .m2{--m:url(brand/logo-light.svg);background:#fff}
+.mark .m3{--m:url(brand/logo-ink.svg);background:color-mix(in srgb,var(--bg) 55%,#fff)}
+
+/* floating navigation bar */
+.nav{position:fixed;top:0;left:0;right:0;z-index:7;padding:12px var(--gut);pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.nav.hide,.focus .nav{transform:translateY(-130%)}
+.bar{pointer-events:auto;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:clamp(8px,1.6vw,22px);padding:6px 6px 6px 10px;border-radius:999px;background:color-mix(in srgb,var(--bg) 62%,#fff);border:1px solid color-mix(in srgb,var(--deep) 14%,transparent);box-shadow:0 14px 34px -20px rgba(30,20,10,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+.bar .logo{display:block;width:62px}
+.bar .logo .mark{width:100%}
+.tabs{position:relative;display:flex;margin-left:auto}
+.tabs a{position:relative;z-index:1;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:500;font-size:16px;color:var(--deep);transition:color .3s}
+.tabs a.lit{color:var(--chalk)}
+.pill{position:absolute;z-index:0;left:0;top:0;height:100%;width:0;border-radius:999px;background:var(--deep);opacity:0;transition:transform .5s cubic-bezier(.3,1.25,.5,1),width .5s cubic-bezier(.3,1.25,.5,1),opacity .25s,background-color .6s}
+.lang{position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:999px;padding:3px;background:color-mix(in srgb,var(--deep) 10%,transparent)}
+.lang .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--chalk);box-shadow:0 2px 6px rgba(30,20,10,.18);transition:transform .4s cubic-bezier(.3,1.25,.5,1)}
+html:lang(en) .lang .thumb{transform:translateX(100%)}
+.lang button{position:relative;z-index:1;border:0;background:transparent;color:var(--deep);min-width:54px;min-height:38px;border-radius:999px;font-weight:500;font-size:15px}
+.bar .btn{min-height:44px}
+.burger{display:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--deep);flex-direction:column;align-items:center;justify-content:center;padding:0}
+.burger span{display:block;width:18px;height:2px;border-radius:2px;background:var(--chalk);transition:transform .35s cubic-bezier(.3,1.2,.5,1)}
+.burger span+span{margin-top:5px}
+.burger[aria-expanded=true] span:first-child{transform:translateY(3.5px) rotate(45deg)}
+.burger[aria-expanded=true] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.menu{position:fixed;inset:0;z-index:6;background:var(--deep);color:var(--chalk);padding:120px var(--gut) 40px;display:flex;flex-direction:column;gap:clamp(24px,5vh,48px)}
+.menu nav{display:grid;gap:4px}
+.menu nav a{font-family:var(--serif);font-size:calc(clamp(36px,9vw,56px)*var(--hs));line-height:1.25;text-decoration:none;color:var(--chalk)}
+.menu .btn{align-self:flex-start}
+@media(max-width:900px){.tabs,.bar>.btn{display:none}.lang{margin-left:auto}.burger{display:flex}}
 
 /* hero: the shelf itself is drawn on the fixed canvas behind */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(100px,13vh,140px) var(--gut) 22px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .hero.drag{cursor:grabbing}
 .hero-copy{display:grid;gap:14px;transition:opacity .35s}
-.hero h1{font-size:clamp(38px,6.4vw,104px);font-weight:750;font-stretch:62.5%;line-height:.95;letter-spacing:-.015em;max-width:15ch}
+.hero h1{font-size:calc(clamp(34px,5vw,80px)*var(--hs));line-height:1.14;max-width:12em}
+html:lang(en) .hero h1{line-height:.98;max-width:10em}
 .hero .lede{color:var(--ink2);font-size:18px;max-width:44ch}
 .caption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end;padding-top:14px;border-top:2px dashed color-mix(in srgb,var(--deep) 55%,transparent);transition:opacity .35s}
-.caption h2{font-size:clamp(26px,3vw,40px)}
+.caption h2{font-size:calc(clamp(24px,2.6vw,34px)*var(--hs))}
 .meta{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--ink2);margin-top:4px}
 .meta b{color:var(--deep);font-weight:600}
 .hint{color:var(--ink2);font-size:14px;margin-top:6px}
@@ -100,8 +130,12 @@ html.flat .hint{display:none}
 .wrap{max-width:1240px;margin:0 auto}
 .head{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,52px)}
 .head p{color:var(--ink2)}
-.grid{columns:3 280px;column-gap:clamp(20px,3vw,44px)}
-.piece{break-inside:avoid;margin:0 0 clamp(28px,4vw,48px);display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.grid{display:flex;gap:clamp(20px,3vw,44px);align-items:flex-start}
+.grid .col{flex:1;display:flex;flex-direction:column}
+.grid.shut{-webkit-mask:linear-gradient(#000 calc(100% - 140px),transparent);mask:linear-gradient(#000 calc(100% - 140px),transparent)}
+.grid.shut .extra{display:none}
+.more{display:flex;justify-content:center;margin-top:8px}
+.piece{margin:0 0 clamp(28px,4vw,48px);display:block;width:100%;padding:0;border:0;background:none;text-align:left}
 .piece .mat{background:var(--chalk);padding:clamp(8px,1vw,12px);box-shadow:0 10px 22px -10px rgba(40,25,10,.5),0 2px 4px rgba(40,25,10,.16);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .piece:hover .mat{transform:translateY(-4px) rotate(-.5deg);box-shadow:0 18px 30px -12px rgba(40,25,10,.55),0 2px 4px rgba(40,25,10,.16)}
 .piece img{width:100%;height:auto;aspect-ratio:var(--ar)}
@@ -141,16 +175,18 @@ input::placeholder,textarea::placeholder{color:#6f6a66}
 .note.on{display:block}
 
 footer{background:var(--deep);color:var(--chalk);padding:36px var(--gut);display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
-footer img{width:120px}
+footer .foot-mark{width:120px}
+footer .m1{background:color-mix(in srgb,var(--deep) 75%,#fff)}
+footer .m3{background:var(--deep)}
 footer p{font-size:15px}
 
 /* detail panel beside the piece the camera flew to */
 .panel{position:fixed;z-index:6;right:max(4vw,16px);top:0;bottom:0;margin:auto 0;height:fit-content;width:min(440px,38vw);max-height:calc(100svh - 40px);overflow:auto;background:var(--chalk);border-radius:10px;padding:clamp(26px,3vw,40px);box-shadow:0 30px 60px -24px rgba(30,20,10,.55);display:flex;flex-direction:column;gap:16px}
-.panel h2{font-size:clamp(30px,3vw,42px);padding-right:44px}
+.panel h2{font-size:calc(clamp(28px,2.6vw,38px)*var(--hs));padding-right:48px}
 .panel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
 .panel dt{color:var(--ink2)}
 .panel dd{margin:0}
-.price{font-family:var(--serif);font-stretch:75%;font-weight:650;font-size:38px;color:var(--deep)}
+.price{font-family:var(--serif);font-weight:600;font-size:calc(34px*var(--hs));line-height:1.1;color:var(--deep)}
 .pnav{display:flex;align-items:center;gap:10px}
 .small{font-size:14px;color:var(--ink2)}
 .x{position:absolute;top:14px;right:14px}
@@ -158,8 +194,8 @@ footer p{font-size:15px}
 html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 auto}
 @media(max-width:760px){
   .panel{left:0;right:0;bottom:0;top:auto;margin:0;width:auto;max-height:56svh;border-radius:20px 20px 0 0;padding:24px var(--gut) 28px;gap:12px}
-  .panel h2{font-size:28px}
-  .price{font-size:30px}
+  .panel h2{font-size:calc(26px*var(--hs))}
+  .price{font-size:calc(28px*var(--hs))}
 }
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,:root{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
@@ -176,19 +212,32 @@ html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 au
 
 <canvas id="gl" aria-hidden="true"></canvas>
 
-<header id="top">
-  <a class="logo" href="#top"><img src="brand/teart-logo.svg" alt="თეart" width="1099" height="896"></a>
-  <nav aria-label="Main">
+<header class="nav" id="nav">
+  <div class="bar">
+    <a class="logo" href="#hero" aria-label="თეart"><span class="mark"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span></a>
+    <nav class="tabs" id="tabs" aria-label="Main">
+      <span class="pill" id="pill" aria-hidden="true"></span>
+      <a href="#works" data-sec="works" data-t="nav.works">ნამუშევრები</a>
+      <a href="#commission" data-sec="commission" data-t="nav.commission">შეკვეთით</a>
+      <a href="#contact" data-sec="contact" data-t="nav.contact">კონტაქტი</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <span class="thumb" aria-hidden="true"></span>
+      <button type="button" data-lang="ka" aria-pressed="true">ქართ</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn" href="#contact" data-t="cta">მოგვწერეთ</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" data-t-aria="menu" aria-label="მენიუ"><span></span><span></span></button>
+  </div>
+</header>
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Menu">
     <a href="#works" data-t="nav.works">ნამუშევრები</a>
     <a href="#commission" data-t="nav.commission">შეკვეთით</a>
     <a href="#contact" data-t="nav.contact">კონტაქტი</a>
   </nav>
-  <div class="lang" role="group" aria-label="Language">
-    <button type="button" data-lang="ka" aria-pressed="true">ქართ</button>
-    <button type="button" data-lang="en" aria-pressed="false">EN</button>
-  </div>
-  <a class="btn" href="#contact" data-t="cta">მოგვწერეთ</a>
-</header>
+  <a class="btn on-light" href="#contact" data-t="cta">მოგვწერეთ</a>
+</div>
 
 <main>
   <section class="hero" id="hero" tabindex="0" data-t-aria="stage" aria-label="ნამუშევრები ლენტაზე">
@@ -220,7 +269,8 @@ html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 au
         <h2 id="h2w" data-t="works.h">ყველა ნამუშევარი</h2>
         <p data-t="works.p">დააჭირეთ ნამუშევარს, რომ ახლოდან ნახოთ. ზომები და ფასები ჯერჯერობით ნიმუშია.</p>
       </div>
-      <div class="grid" id="grid"></div>
+      <div class="grid shut" id="grid"></div>
+      <div class="more"><button class="btn line" id="moreBtn" type="button" aria-expanded="false" aria-controls="grid"></button></div>
     </div>
   </section>
 
@@ -267,7 +317,7 @@ html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 au
 </main>
 
 <footer>
-  <img src="brand/teart-logo.svg" alt="თეart" width="1099" height="896" loading="lazy">
+  <span class="mark foot-mark" role="img" aria-label="თეart"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span>
   <p data-t="foot">აბრეშუმის ლენტით ნაქარგი სურათები, ხელით შექმნილი.</p>
   <p>© 2026 თეart</p>
 </footer>
@@ -323,7 +373,7 @@ const ART = [
 ];
 const AR = {"sunflowers":"1400/1039","lilac-jar":"1400/1380","lilac-gold-vase":"1039/1400","poppy":"924/1400","rose-dancer":"1367/1400","hydrangea":"1400/996","lilac-blue-vase":"1400/1392","winter-bird":"985/1400","white-blossom":"1027/1400","peach-roses":"970/1400","pomegranates":"1400/1031","spring-basket":"1050/1400"};
 const T = {
-  ka:{"nav.works":"ნამუშევრები","nav.commission":"შეკვეთით","nav.contact":"კონტაქტი","cta":"მოგვწერეთ",
+  ka:{"nav.works":"ნამუშევრები","menu":"მენიუ","more":"ყველა ნამუშევრის ნახვა ({n})","less":"ნაკლების ჩვენება","nav.commission":"შეკვეთით","nav.contact":"კონტაქტი","cta":"მოგვწერეთ",
     "h1":"აბრეშუმის ლენტით ნაქარგი სურათები","lede":"ყოველი ფურცელი ხელით დაკეცილი და მიკერებული ლენტაა, მოხატულ ტილოზე. თითოეული ნამუშევარი ერთადერთია.",
     "stage":"ნამუშევრები ლენტაზე. გამოიყენეთ ისრები.","hint":"გადაათრიეთ ლენტა ან დააჭირეთ ნამუშევარს.","prev":"წინა ნამუშევარი","next":"შემდეგი ნამუშევარი","open":"ახლოდან ნახვა",
     "load":"ნამუშევრები იტვირთება… {n} / {t}",
@@ -342,7 +392,7 @@ const T = {
     "l.phone":"დარეკვა",
     "foot":"აბრეშუმის ლენტით ნაქარგი სურათები, ხელით შექმნილი.",
     "d.tech":"ტექნიკა","d.techv":"აბრეშუმის ლენტით ქარგვა მოხატულ ტილოზე","d.size":"ზომა","d.ed":"ეგზემპლარი","d.edv":"ორიგინალი, ერთადერთი","d.ask":"ამ ნამუშევარზე შეკითხვა","d.sample":"ზომა და ფასი ნიმუშია.","close":"დახურვა","cm":"სმ"},
-  en:{"nav.works":"Works","nav.commission":"Commissions","nav.contact":"Contact","cta":"Write to us",
+  en:{"nav.works":"Works","menu":"Menu","more":"See all {n} works","less":"Show fewer","nav.commission":"Commissions","nav.contact":"Contact","cta":"Write to us",
     "h1":"Pictures embroidered with silk ribbon","lede":"Every petal is a ribbon folded and stitched by hand onto a painted canvas. Each piece is the only one of its kind.",
     "stage":"Artworks on the ribbon. Use the arrow keys.","hint":"Drag the ribbon or tap a piece.","prev":"Previous artwork","next":"Next artwork","open":"See it close up",
     "load":"Loading artworks… {n} / {t}",
@@ -406,8 +456,23 @@ function applyTint(i){
 ART.forEach((a,i) => { const im = new Image(); im.onload = () => { TINT[i] = readTint(im); if (i === (hovering >= 0 ? hovering : active)) applyTint(i); }; im.src = src(a); });
 
 /* ---------- text ---------- */
+const FIRST = 6;
+let cols = 0;
+const colCount = () => innerWidth >= 1000 ? 3 : innerWidth >= 620 ? 2 : 1;
 function renderGrid(){
-  $("grid").innerHTML = ART.map((a,i) => `<button class="piece" type="button" data-i="${i}"><div class="mat"><img src="${src(a)}" alt="" loading="lazy" style="--ar:${AR[a.f]}"></div><h3>${esc(name(a))}</h3><div class="meta"><span>${esc(size(a))}</span><b>${esc(price(a))}</b></div></button>`).join("");
+  cols = colCount();
+  const C = Array.from({length:cols}, () => ({h:0, html:""}));
+  const card = (a,i) => `<button class="piece${i >= FIRST ? " extra" : ""}" type="button" data-i="${i}"><div class="mat"><img src="${src(a)}" alt="" loading="lazy" style="--ar:${AR[a.f]}"></div><h3>${esc(name(a))}</h3><div class="meta"><span>${esc(size(a))}</span><b>${esc(price(a))}</b></div></button>`;
+  ART.forEach((a,i) => {
+    const [w,h] = AR[a.f].split("/").map(Number);
+    let k = 0; for (let j = 1; j < cols; j++) if (C[j].h < C[k].h) k = j;
+    C[k].h += h/w + 0.35; C[k].html += card(a,i);
+  });
+  $("grid").innerHTML = C.map(c => `<div class="col">${c.html}</div>`).join("");
+  const open = !$("grid").classList.contains("shut");
+  $("moreBtn").parentElement.hidden = N <= FIRST;
+  $("moreBtn").textContent = open ? t("less") : t("more").replace("{n}", N);
+  $("moreBtn").setAttribute("aria-expanded", open);
   const cur = $("fabout").value;
   $("fabout").innerHTML = `<option value="c">${esc(t("o.comm"))}</option><option value="o">${esc(t("o.other"))}</option>` + ART.map((a,i)=>`<option value="${i}">${esc(name(a))}</option>`).join("");
   if (cur) $("fabout").value = cur;
@@ -472,7 +537,7 @@ $("hero").addEventListener("keydown", e => {
 });
 
 /* ---------- walking up to a piece ---------- */
-const others = () => document.querySelectorAll("header, main > section:not(.hero), footer, #heroCopy, #caption");
+const others = () => document.querySelectorAll("#nav, main > section:not(.hero), footer, #heroCopy, #caption");
 function openPanel(){
   if (focused) return;
   focused = true; lastFocus = document.activeElement;
@@ -551,6 +616,65 @@ $("form").addEventListener("submit", async e => {
 
 setLang(lang, false);
 applyTint(0);
+
+/* gallery: open and close the full set */
+$("moreBtn").onclick = () => {
+  const g = $("grid"), opening = g.classList.contains("shut");
+  g.classList.toggle("shut", !opening);
+  $("moreBtn").textContent = opening ? t("less") : t("more").replace("{n}", N);
+  $("moreBtn").setAttribute("aria-expanded", opening);
+  if (opening && M) M.animate(".grid .extra", {opacity:[0,1], y:[28,0]}, {duration:.5, delay:M.stagger(.05), ease:[.2,.8,.2,1]});
+  if (!opening) $("works").scrollIntoView({behavior: reduce ? "auto" : "smooth"});
+};
+addEventListener("resize", () => { if (colCount() !== cols) renderGrid(); });
+
+/* nav: a pill follows the section you are in, and the hovered link */
+const tabs = $("tabs"), pill = $("pill"), tabLinks = [...tabs.querySelectorAll("a")];
+let current = null;
+function movePill(a){
+  for (const l of tabLinks) l.classList.toggle("lit", l === a);
+  if (!a) { pill.style.opacity = 0; return; }
+  pill.style.opacity = 1; pill.style.width = a.offsetWidth + "px"; pill.style.transform = `translateX(${a.offsetLeft}px)`;
+}
+tabs.addEventListener("pointerover", e => { const a = e.target.closest("a"); if (a) movePill(a); });
+tabs.addEventListener("pointerleave", () => movePill(current));
+const spy = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) current = tabLinks.find(l => l.dataset.sec === e.target.id) || null;
+  if (!es.some(e => e.isIntersecting) && scrollY < innerHeight*0.6) current = null;
+  movePill(current);
+}, {rootMargin:"-45% 0px -50% 0px"});
+for (const id of ["hero","works","commission","contact"]) spy.observe($(id));
+
+/* nav: tucks away while reading down, returns when scrolling up */
+let lastY = scrollY;
+addEventListener("scroll", () => {
+  const y = scrollY, nav = $("nav");
+  if (!menuOpen) { if (y > 160 && y > lastY + 6) nav.classList.add("hide"); else if (y < lastY - 6 || y < 160) nav.classList.remove("hide"); }
+  lastY = y;
+}, {passive:true});
+
+/* phone menu */
+let menuOpen = false;
+function setMenu(open){
+  menuOpen = open;
+  const m = $("menu"), b = $("burger");
+  b.setAttribute("aria-expanded", open);
+  for (const el of document.querySelectorAll("main, footer")) el.inert = open;
+  if (open) {
+    m.hidden = false; document.documentElement.style.overflow = "hidden";
+    if (M) {
+      M.animate(m, {clipPath:["circle(0% at calc(100% - 60px) 40px)","circle(150% at calc(100% - 60px) 40px)"]}, {duration:.55, ease:[.6,0,.2,1]});
+      M.animate("#menu nav a, #menu .btn", {opacity:[0,1], y:[30,0]}, {duration:.5, delay:M.stagger(.06, {startDelay:.18}), ease:[.2,.8,.2,1]});
+    }
+  } else {
+    document.documentElement.style.overflow = "";
+    const done = () => { m.hidden = true; m.style.clipPath = ""; };
+    if (M) M.animate(m, {clipPath:"circle(0% at calc(100% - 60px) 40px)"}, {duration:.4, ease:[.6,0,.4,1]}).then(done); else done();
+  }
+}
+$("burger").onclick = () => setMenu(!menuOpen);
+$("menu").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", e => { if (menuOpen && e.key === "Escape") setMenu(false); });
 
 if (M) {
   M.animate(".hero h1", {opacity:[0,1], y:[24,0]}, {duration:.8, ease:[.2,.8,.2,1]});
@@ -654,7 +778,7 @@ if (!gl) {
     const sp0 = pageRect($("shelfSpace")), cb = sp0.top, ct = sp0.bottom;
     const ST = 1.85, SB = -1.45, avail = Math.max(200, ct - cb);
     const Dw = 3.4/(2*TAN*(W/H)), need = Math.ceil((ST - SB)/(2*Dw*TAN/H));
-    const sps = $("shelfSpace").style, want = Math.min(need, Math.round(H*0.62)) + "px";
+    const sps = $("shelfSpace").style, want = Math.min(need, Math.round(H*0.42)) + "px";
     if (sps.minHeight !== want) { sps.minHeight = want; queueLayout(); }
     D = Math.max((ST - SB)/avail*H/(2*TAN), Dw);
     K = 2*D*TAN/H;
@@ -781,10 +905,10 @@ if (!gl) {
       if (!reduce) {
         PJ.copy(it.g.position).project(camera);
         const dd = ((PJ.x + 1)/2*W - ptrX)/220, fall = ptrIn && !focused ? Math.exp(-dd*dd) : 0;
-        it.v += -pvx*fall*0.0012 - it.a*0.045; it.v *= 0.9;
-        it.a = Math.max(-0.4, Math.min(0.4, it.a + it.v));
+        it.v += -pvx*fall*0.00018 - it.a*0.05; it.v *= 0.84;
+        it.a = Math.max(-0.05, Math.min(0.05, it.a + it.v));
       }
-      it.g.rotation.set(0, u*STEP, it.a + (reduce ? 0 : 0.03*Math.sin(tm*0.8 + i))*(1 - near*0.6) + drop*0.25);
+      it.g.rotation.set(0, u*STEP, it.a + (reduce ? 0 : 0.012*Math.sin(tm*0.6 + i))*(1 - near*0.6) + drop*0.25);
       const fade = Math.min(1, Math.max(0, (4.2 - au)/1.2))*Math.min(1, k*2.5)*(i === active ? 1 : 1 - 0.8*e);
       const dim = 0.82 + 0.18*Math.max(0, 1 - Math.min(au, 1.6)/1.6);
       it.mat.opacity = fade; it.mount.material.opacity = fade; it.shadow.material.opacity = fade*0.9;

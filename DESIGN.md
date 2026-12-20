@@ -15,20 +15,24 @@ The ground, headings, buttons and bands follow the artwork in front. The colour 
 | ink-2 | #4B3A27 | Secondary text on paper (about 4.7:1). |
 
 ## Type
-- Display: Noto Serif Georgian, width 75, weight 600.
-- Text: Noto Sans Georgian, 17px, line height 1.65.
-- The traced logo is the only script lettering. Do not set any text in a script font.
+- English display: Cormorant Garamond 600, line height about 1.0, headings scaled up 1.2x because of its small x-height.
+- Georgian display: Noto Serif Georgian 500 at 87.5% width, line height 1.2. Google Fonts has no finer Georgian serif.
+- Text in both languages: Google Sans. Line height 1.75 in Georgian and 1.6 in English.
+- The traced logo is the only script lettering.
 
 ## Devices
 - Running stitch: a dashed line, white on board and charcoal on paper. It is the only divider.
 - White paper mat with a warm, soft shadow under every artwork.
 - Petal motif (`brand/petal.svg`), used once, on the cardboard band.
-- Buttons: charcoal pills. On board they are white.
+- Buttons: pills in `--deep`. On dark bands they are white.
+- Logo: three masked layers (`brand/logo-oval.svg`, `logo-light.svg`, `logo-ink.svg`). The oval takes `--deep`, the line drawing stays white, and the "art" lettering takes a pale `--bg`.
+- Navigation: a floating bar that tucks away while scrolling down. A pill slides to the current section and the language switch has a sliding thumb. On phones it becomes a full-screen menu that opens from a circle.
+- Gallery: columns are packed by height in JS. The first 6 works show, and a button reveals the rest without reflowing.
 
 ## Motion
 - The 3D canvas is fixed behind the page. The camera moves down with the scroll, so the ribbon stays matched to the page layout, and it unrolls just ahead of the reader.
 - Opening a piece flies the camera up to it, with the detail panel beside it (a bottom sheet on phones). The arrow keys walk along the ribbon.
-- The pieces swing when the cursor passes them.
+- The pieces sway only slightly when the cursor passes them.
 - One moment on load: the headline settles in and the pieces drop onto the ribbon one after another.
 - The detail sheet opens with a spring (about 380ms) and closes faster with an ease-in (180ms).
 - Switching language crossfades the page in 300ms.
