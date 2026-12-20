@@ -1,4 +1,4 @@
-# Ribbon gallery
+# TeArt
 
 Portfolio and shop prototype for silk ribbon embroidery artwork.
 
