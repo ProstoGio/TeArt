@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribbon shelf gallery</title>
+<meta name="claude:search" content="A prototype website for a silk ribbon embroidery artist. Visitors drag or scroll a 3D satin ribbon on which framed flower artworks hang, open any piece to see it flat with its details, browse ribbon brooches, and send an inquiry. Dark velvet look, like an online gallery shop or art portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a1218;--panel:#241a22;--line:#3a2b36;--ink:#f6eef2;--muted:#c9b8c3;--rose:#ff8fb1;--lilac:#b6a4e8;--serif:"Young Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Manrope",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--rose)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(28px,4vw,44px);margin-bottom:12px}
+h3{font-size:22px}
+p{margin:0 0 12px;max-width:62ch}
+button,.btn{font:600 16px "Manrope",sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--rose)}
+.primary{background:var(--rose);border-color:var(--rose);color:#2a0d18}
+.primary:hover{background:#ffa9c3}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);background:rgba(26,18,24,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:22px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo svg{width:28px;height:28px}
+nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:999px;display:block}
+nav ul a:hover{color:var(--ink)}
+@media(max-width:640px){nav ul li:not(:last-child){display:none}}
+
+/* hero / shelf */
+.hero{padding:clamp(24px,4vw,48px) max(5vw,16px) 0;text-align:center}
+.hero p{margin:12px auto 0;color:var(--muted)}
+.stage{position:relative;height:clamp(440px,68vh,720px);margin-top:8px;touch-action:pan-y;cursor:grab;user-select:none}
+.stage.drag{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;pointer-events:none;transition:opacity .4s}
+.caption{position:absolute;left:0;right:0;bottom:0;padding-block:40px 18px;background:linear-gradient(transparent,rgba(26,18,24,.85) 55%);display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;padding-inline:16px}
+.caption>*{pointer-events:auto}
+.caption h2{margin:0;font-size:clamp(22px,3vw,30px);text-align:center;text-shadow:0 2px 18px #000}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.count{color:var(--muted);font-variant-numeric:tabular-nums;min-width:4.5em;text-align:center}
+.round{width:44px;padding:0;justify-content:center}
+.hint{color:var(--muted);font-size:14px;text-align:center;margin:10px 0 0}
+
+/* thumb strip: native scroller */
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px max(5vw,16px) 28px;scrollbar-width:thin}
+.strip button{flex:none;scroll-snap-align:center;width:76px;height:76px;padding:0;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--panel);opacity:.6;transition:opacity .2s,border-color .2s,transform .2s}
+.strip button img{width:100%;height:100%;object-fit:cover}
+.strip button[aria-current=true]{opacity:1;border-color:var(--rose);transform:translateY(-3px)}
+
+/* fallback when no WebGL */
+.flat .stage{display:none}
+
+/* ribbon divider */
+.divider{display:block;width:100%;height:48px}
+
+/* order steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(16px,3vw,40px);margin-top:28px}
+.step{border-top:2px solid var(--rose);padding-top:16px}
+.step b{font-family:var(--serif);font-weight:400;font-size:22px;display:block;margin-bottom:6px}
+.step p{color:var(--muted);margin:0}
+
+/* brooches */
+.brooches{background:#21161f}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px;margin-top:28px}
+.bcard{background:var(--panel);border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.bcard .ph{aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#3a2934,#241a22);display:grid;place-items:center;overflow:hidden}
+.bcard img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.bcard:hover img{transform:scale(1.05) rotate(-1.5deg)}
+.bcard div.t{padding:16px 18px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
+.bcard .price{color:var(--rose);font-weight:600}
+.bcard button{margin-top:auto;align-self:flex-start}
+.sample{font-size:13px;color:var(--muted);margin-top:16px}
+
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:start}
+@media(max-width:760px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,textarea{font:16px "Manrope",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px;width:100%}
+textarea{min-height:130px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);outline-offset:1px;border-color:transparent}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.note{background:#2c1f29;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:15px;display:none}
+.note.on{display:block}
+
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* detail dialog */
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius:24px;width:min(1100px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(10,6,9,.78);backdrop-filter:blur(4px)}
+dialog[open]{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+dialog[open]::backdrop{animation:fade .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
+@keyframes fade{from{opacity:0}}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dimg{background:#120c10;display:grid;place-items:center;padding:16px}
+.dimg img{max-height:78dvh;width:auto;border-radius:6px}
+.dtext{padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;gap:14px}
+.dtext dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+.dtext dt{color:var(--muted)}
+.dtext dd{margin:0}
+.dtext .price{font-family:var(--serif);font-size:30px;color:var(--rose)}
+.close{position:absolute;top:12px;right:12px;width:44px;padding:0;justify-content:center;background:rgba(36,26,34,.9)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#top" aria-label="Home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22c5-10 9 4 14-6s8-6 10-8" fill="none" stroke="#ff8fb1" stroke-width="3.2" stroke-linecap="round"/><path d="M8 26c4-6 8 0 12-5" fill="none" stroke="#b6a4e8" stroke-width="2.2" stroke-linecap="round"/></svg>
+    Silk &amp; Ribbon
+  </a>
+  <ul>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#order">How to order</a></li>
+    <li><a href="#brooches">Brooches</a></li>
+    <li><a class="btn primary" href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main id="top">
+<section class="hero" id="gallery" aria-labelledby="h1">
+  <h1 id="h1">Silk ribbon embroidery, made by hand</h1>
+  <p>Every petal is a folded, stitched ribbon, raised off a hand-painted canvas. Pull the ribbon to browse the pieces.</p>
+</section>
+
+<div class="stage" id="stage" aria-label="3D gallery. Use the arrow keys or the buttons below to move between artworks." tabindex="0">
+  <canvas id="gl"></canvas>
+  <div class="loading" id="loading">Loading artworks… 0 of 12</div>
+  <div class="caption">
+    <h2 id="capTitle">&nbsp;</h2>
+    <div class="controls">
+      <button class="round" id="prev" aria-label="Previous artwork">‹</button>
+      <span class="count" id="count">1 / 12</span>
+      <button class="round" id="next" aria-label="Next artwork">›</button>
+      <button class="primary" id="open">View details</button>
+    </div>
+  </div>
+</div>
+<p class="hint">Drag, scroll or use ← → to move along the ribbon. Click a piece to see it up close.</p>
+<div class="strip" id="strip" aria-label="All artworks"></div>
+
+<svg class="divider" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C200 0 320 48 520 24S860 4 1000 26 1160 34 1200 20" fill="none" stroke="#ff8fb1" stroke-width="3" opacity=".7"/><path d="M0 34C220 10 330 44 540 28S880 12 1010 30 1170 30 1200 26" fill="none" stroke="#b6a4e8" stroke-width="1.6" opacity=".6"/></svg>
+
+<section class="band" id="order" aria-labelledby="h2o">
+  <div class="wrap">
+    <h2 id="h2o">Each piece is one of a kind</h2>
+    <p style="color:var(--muted)">Originals are sold once. If a piece you love is gone, a similar one can be made for you in your colours.</p>
+    <div class="steps">
+      <div class="step"><b>Choose or describe</b><p>Pick an artwork from the gallery, or tell us the flowers, colours and size you have in mind.</p></div>
+      <div class="step"><b>Talk it through</b><p>You get a reply with the price, framing options and delivery time before anything is paid.</p></div>
+      <div class="step"><b>Made and sent with care</b><p>Your piece is finished, photographed for you, packed flat and shipped with tracking.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band brooches" id="brooches" aria-labelledby="h2b">
+  <div class="wrap">
+    <h2 id="h2b">Brooches and hair clips</h2>
+    <p style="color:var(--muted)">Small satin flowers to wear: on a coat, a bag or in your hair.</p>
+    <div class="bgrid" id="bgrid"></div>
+    <p class="sample">Titles, sizes and prices on this page are samples for the prototype.</p>
+  </div>
+</section>
+
+<section class="band contact" id="contact" aria-labelledby="h2c">
+  <div class="wrap">
+    <div>
+      <h2 id="h2c">Ask about a piece</h2>
+      <p style="color:var(--muted)">Questions about an artwork, a commission or a gift? Write a few lines and you'll get a personal reply.</p>
+    </div>
+    <form id="form" novalidate>
+      <div class="row2">
+        <label for="fname">Your name<input id="fname" name="fname" autocomplete="name" required></label>
+        <label for="femail">Email<input id="femail" name="femail" type="email" autocomplete="email" required></label>
+      </div>
+      <label for="fpiece">About<select id="fpiece" name="fpiece"></select></label>
+      <label for="fmsg">Message<textarea id="fmsg" name="fmsg" required placeholder="Size, colours, a date you need it by…"></textarea></label>
+      <div><button class="primary" type="submit">Send inquiry</button></div>
+      <p class="note" id="note" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Silk &amp; Ribbon · handmade silk ribbon embroidery</span>
+  <span>Prototype: working name, sample details</span>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <button class="close" id="dclose" aria-label="Close">✕</button>
+  <div class="dgrid">
+    <div class="dimg"><img id="dImg" alt=""></div>
+    <div class="dtext">
+      <h2 id="dTitle"></h2>
+      <p id="dDesc" style="color:var(--muted)"></p>
+      <dl id="dFacts"></dl>
+      <div class="price" id="dPrice"></div>
+      <div class="controls" style="justify-content:flex-start">
+        <button class="primary" id="dAsk">Ask about this piece</button>
+      </div>
+      <p class="sample" style="margin:0">Sample size and price.</p>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const ART = [
+  {f:"sunflowers",t:"Sunflowers in a basket",d:"Three sunflowers and a spill of daisies in a woven basket, petals stitched from golden satin.",s:"50 × 37 cm",p:"€320"},
+  {f:"lilac-jar",t:"Lilac in a glass jar",d:"Two shades of lilac with satin leaves, framed in deep green.",s:"40 × 40 cm, framed",p:"€280"},
+  {f:"lilac-gold-vase",t:"Lilac on blue velvet",d:"A tall gold vase of lilac over a painted velvet cloth, with fallen sprigs.",s:"30 × 40 cm",p:"€260"},
+  {f:"poppy",t:"One red poppy",d:"A single large poppy rising over wild chamomile.",s:"30 × 45 cm",p:"€190"},
+  {f:"rose-dancer",t:"The rose dancer",d:"A dancer whose skirt turns into a crescent of red ribbon roses.",s:"40 × 40 cm",p:"€340"},
+  {f:"hydrangea",t:"Pink hydrangeas",d:"Round heads of pink hydrangea in a pale porcelain bowl.",s:"50 × 35 cm",p:"€300"},
+  {f:"lilac-blue-vase",t:"Lilac and blue",d:"Pink and blue lilac blooms spilling from a round vase.",s:"45 × 45 cm",p:"€310"},
+  {f:"winter-bird",t:"Winter guest",d:"A small bird among snowy pine, cones and red berries.",s:"30 × 42 cm",p:"€240"},
+  {f:"white-blossom",t:"White blossom",d:"White and pink blossom in a cobalt vase.",s:"30 × 40 cm",p:"€250"},
+  {f:"peach-roses",t:"Peach roses in glass",d:"Peach roses and baby's breath in a glass goblet, still in the hoop.",s:"30 × 40 cm",p:"€230"},
+  {f:"pomegranates",t:"Pomegranates",d:"Ripe pomegranates under a flowering branch, seeds beaded by hand.",s:"40 × 30 cm",p:"€270"},
+  {f:"spring-basket",t:"Spring basket",d:"Lilac, mimosa, daisies and roses heaped in a wicker basket.",s:"30 × 40 cm",p:"€290"}
+];
+const BRO = [
+  {f:"brooch-poppy",t:"Poppy brooch",s:"About 10 cm",p:"€35"},
+  {f:"brooch-rose",t:"Sunset rose clip",s:"About 9 cm",p:"€32"},
+  {f:"brooch-violets",t:"Violets brooch",s:"About 8 cm",p:"€30"},
+  {f:"brooch-pink",t:"Wild rose brooch",s:"About 10 cm",p:"€35"}
+];
+const N = ART.length, src = a => `img/${a.f}.webp`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* thumbs, brooches, select */
+$("strip").innerHTML = ART.map((a,i)=>`<button data-i="${i}" aria-label="${esc(a.t)}"><img src="${src(a)}" alt="" loading="lazy"></button>`).join("");
+$("bgrid").innerHTML = BRO.map((b,i)=>`<article class="bcard"><div class="ph"><img src="${src(b)}" alt="${esc(b.t)}" loading="lazy"></div><div class="t"><h3>${esc(b.t)}</h3><span style="color:var(--muted)">${esc(b.s)} · brooch or hair clip</span><span class="price">${esc(b.p)}</span><button data-b="${i}">Ask about it</button></div></article>`).join("");
+$("fpiece").innerHTML = `<option>A commission</option><option>Something else</option>` + [...ART,...BRO].map(a=>`<option>${esc(a.t)}</option>`).join("");
+
+/* state */
+let target = 0, s = 0, active = -1;
+const wrapI = i => ((i % N) + N) % N;
+const wrapU = u => { u = ((u + N/2) % N + N) % N - N/2; return u; };
+
+function setActive(i){
+  if (i === active) return; active = i;
+  $("capTitle").textContent = ART[i].t;
+  $("count").textContent = `${i+1} / ${N}`;
+  const btns = $("strip").children;
+  for (const b of btns) b.setAttribute("aria-current", b.dataset.i == i);
+  const b = btns[i], st = $("strip");
+  st.scrollTo({left: b.offsetLeft - st.clientWidth/2 + b.offsetWidth/2, behavior: reduce ? "auto" : "smooth"});
+}
+function go(i){ // move to nearest copy of artwork i
+  const cur = Math.round(target), d = wrapU(i - wrapI(cur));
+  target = cur + Math.round(d);
+  if (reduce || !gl) s = target;
+}
+const step = d => { target = Math.round(target) + d; if (reduce || !gl) s = target; };
+
+/* detail dialog */
+function openDetail(i){
+  const a = ART[i];
+  $("dImg").src = src(a); $("dImg").alt = a.t;
+  $("dTitle").textContent = a.t; $("dDesc").textContent = a.d;
+  $("dFacts").innerHTML = `<dt>Technique</dt><dd>Silk ribbon embroidery on painted canvas</dd><dt>Size</dt><dd>${esc(a.s)}</dd><dt>Edition</dt><dd>Original, one of a kind</dd>`;
+  $("dPrice").textContent = a.p;
+  $("dAsk").onclick = () => { $("dlg").close(); ask(a.t); };
+  $("dlg").showModal();
+}
+function ask(title){
+  $("fpiece").value = title;
+  $("contact").scrollIntoView({behavior: reduce ? "auto" : "smooth"});
+  setTimeout(()=>$("fname").focus({preventScroll:true}), reduce ? 0 : 600);
+}
+$("dclose").onclick = () => $("dlg").close();
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
+$("open").onclick = () => openDetail(active);
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("strip").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+$("bgrid").addEventListener("click", e => { const b = e.target.closest("button[data-b]"); if (b) ask(BRO[b.dataset.b].t); });
+$("stage").addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+  if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
+  if (e.key === "Enter") openDetail(active);
+});
+
+/* form: no backend yet */
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("note"), f = e.target;
+  if (!f.fname.value.trim() || !/^\S+@\S+\.\S+$/.test(f.femail.value) || !f.fmsg.value.trim()) {
+    n.textContent = "Please fill in your name, a valid email and a message."; n.classList.add("on"); return;
+  }
+  n.textContent = "Thanks! This is a prototype, so the message wasn't sent. On the real site it will go straight to the artist's inbox.";
+  n.classList.add("on"); f.reset();
+});
+
+/* ---------- 3D ribbon shelf ---------- */
+let gl = null;
+try { const c = document.createElement("canvas"); gl = !!(window.THREE && (c.getContext("webgl2") || c.getContext("webgl"))); } catch(e) { gl = false; }
+
+if (!gl) {
+  document.body.classList.add("flat");
+  setActive(0);
+} else {
+  const stage = $("stage"), canvas = $("gl");
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  scene.add(new THREE.HemisphereLight(0xffe6f0, 0x2a1020, 0.9));
+  const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-3, 5, 6); scene.add(key);
+
+  const R = 9, STEP = 0.34, RIB_Y = 1.55;
+  const curve = (u, out) => {
+    const th = u * STEP;
+    return out.set(R*Math.sin(th), RIB_Y + 0.12*Math.sin((u + s)*1.3), R*Math.cos(th) - R);
+  };
+
+  /* satin ribbon: a twisting strip rebuilt every frame */
+  const SEG = 260, U0 = -7, U1 = 7, W = 0.26;
+  const rg = new THREE.BufferGeometry();
+  const pos = new Float32Array((SEG+1)*2*3);
+  rg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const idx = [];
+  for (let i=0;i<SEG;i++){ const a=i*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); }
+  rg.setIndex(idx);
+  const ribbon = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({color:0xe8708f, roughness:0.32, metalness:0.25, side:THREE.DoubleSide}));
+  scene.add(ribbon);
+  const P = new THREE.Vector3(), Q = new THREE.Vector3(), T = new THREE.Vector3(), NRM = new THREE.Vector3(), UP = new THREE.Vector3(0,1,0), D = new THREE.Vector3();
+  function buildRibbon(time){
+    for (let i=0;i<=SEG;i++){
+      const u = U0 + (U1-U0)*i/SEG;
+      curve(u, P); curve(u + 0.01, Q); T.subVectors(Q,P).normalize();
+      NRM.crossVectors(T, UP).normalize();
+      const tw = 0.55*Math.sin((u + s)*0.9 + time*0.4);
+      D.copy(UP).multiplyScalar(Math.cos(tw)).addScaledVector(NRM, Math.sin(tw)).multiplyScalar(W/2);
+      pos.set([P.x+D.x,P.y+D.y,P.z+D.z, P.x-D.x,P.y-D.y,P.z-D.z], i*6);
+    }
+    rg.attributes.position.needsUpdate = true;
+    rg.computeVertexNormals();
+  }
+
+  /* artworks hanging from the ribbon */
+  const loader = new THREE.TextureLoader();
+  let loaded = 0;
+  const tabMat = new THREE.MeshStandardMaterial({color:0xd9617f, roughness:0.35, metalness:0.2, side:THREE.DoubleSide});
+  const items = ART.map((a,i) => {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0});
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(1,1), mat);
+    art.userData.i = i;
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({color:0x0e080c, transparent:true, opacity:0}));
+    back.position.z = -0.02;
+    const tab = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 1), tabMat);
+    g.add(back, art, tab); scene.add(g);
+    const it = {g, art, back, tab, mat, h:2.3, w:1.8};
+    loader.load(src(a), tex => {
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      mat.map = tex; mat.needsUpdate = true;
+      const r = tex.image.width / tex.image.height;
+      it.h = r > 1.15 ? 1.9 : 2.4; it.w = it.h * r;
+      if (it.w > 2.5) { it.w = 2.5; it.h = it.w / r; }
+      art.scale.set(it.w, it.h, 1); back.scale.set(it.w + 0.08, it.h + 0.08, 1);
+      it.ready = true;
+      $("loading").textContent = `Loading artworks… ${++loaded} of ${N}`;
+      if (loaded === N) { $("loading").style.opacity = 0; setTimeout(() => $("loading").remove(), 500); }
+    });
+    return it;
+  });
+
+  function layout(){
+    const w = stage.clientWidth, h = stage.clientHeight, asp = w / h;
+    renderer.setSize(w, h, false);
+    camera.aspect = asp;
+    const tan = Math.tan(THREE.MathUtils.degToRad(20));
+    const dist = Math.max(3.6/(2*tan), 3.3/(2*tan*asp));
+    camera.position.set(0, 0.25, dist);
+    camera.lookAt(0, 0.15, -0.6);
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(layout).observe(stage);
+
+  /* input: drag, wheel, click */
+  let dragging = false, moved = 0, lastX = 0, vel = 0, wheelT = 0;
+  const pxPerItem = () => Math.max(160, stage.clientWidth * 0.32);
+  stage.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    dragging = true; moved = 0; lastX = e.clientX; vel = 0;
+    stage.setPointerCapture(e.pointerId); stage.classList.add("drag");
+  });
+  stage.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
+    const du = -dx / pxPerItem(); target += du; vel = du;
+    if (reduce) s = target;
+  });
+  const ray = new THREE.Raycaster(), m = new THREE.Vector2();
+  stage.addEventListener("pointerup", e => {
+    if (!dragging) return;
+    dragging = false; stage.classList.remove("drag");
+    if (moved < 6) {
+      const r = canvas.getBoundingClientRect();
+      m.set((e.clientX - r.left)/r.width*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
+      ray.setFromCamera(m, camera);
+      const hit = ray.intersectObjects(items.map(it => it.art))[0];
+      if (hit) { const i = hit.object.userData.i; i === active ? openDetail(i) : go(i); }
+      target = Math.round(target);
+    } else {
+      target = Math.round(target + (reduce ? 0 : vel * 8));
+    }
+    if (reduce) s = target;
+  });
+  stage.addEventListener("pointercancel", () => { dragging = false; stage.classList.remove("drag"); target = Math.round(target); });
+  stage.addEventListener("wheel", e => {
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.ctrlKey && !stage.matches(":hover")) return;
+    e.preventDefault();
+    target += d / 400;
+    clearTimeout(wheelT); wheelT = setTimeout(() => { target = Math.round(target); if (reduce) s = target; }, 140);
+    if (reduce) s = target;
+  }, {passive:false});
+
+  /* hover cursor */
+  stage.addEventListener("pointermove", e => {
+    if (dragging) return;
+    const r = canvas.getBoundingClientRect();
+    m.set((e.clientX - r.left)/r.width*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
+    ray.setFromCamera(m, camera);
+    stage.style.cursor = ray.intersectObjects(items.map(it => it.art)).length ? "pointer" : "";
+  });
+
+  const top = new THREE.Vector3();
+  let visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+  const clock = new THREE.Clock();
+  function frame(){
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    const time = reduce ? 0 : clock.getElapsedTime();
+    if (!reduce) s += (target - s) * (dragging ? 0.35 : 0.09);
+    setActive(wrapI(Math.round(s)));
+    buildRibbon(time);
+    for (let i=0;i<N;i++){
+      const it = items[i], u = wrapU(i - s), au = Math.abs(u);
+      curve(u, top);
+      const sway = reduce ? 0 : 0.035*Math.sin(time*0.8 + i);
+      const near = Math.max(0, 1 - au);           // 1 at centre
+      const sc = 1 + 0.1*near;
+      const hang = 0.32;
+      it.g.position.set(top.x, top.y - hang - it.h*sc/2, top.z);
+      it.g.rotation.set(0, u*STEP, sway*(1-near*0.6));
+      it.g.scale.setScalar(sc);
+      it.tab.scale.y = hang/sc + 0.05;
+      it.tab.position.set(0, it.h/2 + it.tab.scale.y/2 - 0.02, -0.01);
+      const fade = it.ready ? Math.min(1, Math.max(0, (4.2 - au)/1.2)) : 0;
+      const dim = 0.42 + 0.58*Math.max(0, 1 - Math.min(au, 1.6)/1.6);
+      it.mat.opacity = fade; it.back.material.opacity = fade*0.9;
+      it.mat.color.setScalar(dim);
+      it.g.visible = fade > 0.01;
+      it.g.renderOrder = -Math.round(au*10);
+    }
+    renderer.render(scene, camera);
+  }
+  layout(); frame();
+}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
