@@ -153,9 +153,9 @@ dialog::backdrop{background:rgba(54,40,20,.72)}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="stitch" viewBox="0 0 1200 6" preserveAspectRatio="none"><line x1="0" y1="3" x2="1200" y2="3" stroke="currentColor" stroke-width="3" stroke-dasharray="14 9" stroke-linecap="round"/></symbol>
-  <symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </svg>
 
 <header>
@@ -192,9 +192,9 @@ dialog::backdrop{background:rgba(54,40,20,.72)}
       <p class="hint" data-t="hint">გადაათრიეთ ლენტა ან გამოიყენეთ ← → ღილაკები.</p>
     </div>
     <div class="ctrl">
-      <button class="icon" id="prev" type="button" data-t-aria="prev" aria-label="წინა ნამუშევარი"><svg><use href="#prev"/></svg></button>
+      <button class="icon" id="prev" type="button" data-t-aria="prev" aria-label="წინა ნამუშევარი"><svg><use href="#i-prev"/></svg></button>
       <span class="count" id="count">1 / 12</span>
-      <button class="icon" id="next" type="button" data-t-aria="next" aria-label="შემდეგი ნამუშევარი"><svg><use href="#next"/></svg></button>
+      <button class="icon" id="next" type="button" data-t-aria="next" aria-label="შემდეგი ნამუშევარი"><svg><use href="#i-next"/></svg></button>
       <button class="btn line" id="open" type="button" data-t="open">დეტალურად</button>
     </div>
   </div>
@@ -271,7 +271,7 @@ dialog::backdrop{background:rgba(54,40,20,.72)}
       <p class="small" data-t="d.sample">ზომა და ფასი ნიმუშია.</p>
     </div>
   </div>
-  <button class="icon x" id="dClose" type="button" data-t-aria="close" aria-label="დახურვა"><svg><use href="#close"/></svg></button>
+  <button class="icon x" id="dClose" type="button" data-t-aria="close" aria-label="დახურვა"><svg><use href="#i-close"/></svg></button>
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
