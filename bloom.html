@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>თეart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&family=Noto+Serif+Georgian:wdth,wght@75..100,300..500&display=swap" rel="stylesheet">
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
+<link rel="preload" href="img/poppy3d/A.webp" as="image">
+<link rel="preload" href="img/poppy3d/B.webp" as="image">
+<link rel="preload" href="img/poppy3d/C.webp" as="image">
+<link rel="preload" href="img/poppy3d/D.webp" as="image">
+<link rel="preload" href="img/poppy3d/E.webp" as="image">
+<link rel="preload" href="img/poppy3d/F.webp" as="image">
+<link rel="preload" href="img/poppy3d/G.webp" as="image">
+<link rel="preload" href="img/poppy3d/H.webp" as="image">
+<link rel="preload" href="img/poppy3d/heart.webp" as="image">
+<style>
+:root{--bg:#f5f4f2;--ink:#1f1d1c;--soft:#625d59;--gut:clamp(20px,5vw,84px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Google Sans","Noto Sans Georgian",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2{font-family:"Noto Serif Georgian",serif;font-weight:300;font-stretch:86%;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(30px,4.3vw,70px)}h2{font-size:clamp(28px,3.8vw,60px)}
+p{color:var(--soft);max-width:34ch}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.nav{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px var(--gut)}
+.nav img{display:block;width:clamp(84px,8vw,112px);height:auto}
+.nav a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.nav a:hover{text-decoration:underline;text-underline-offset:.3em}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.track{height:460vh;position:relative}
+.say{position:fixed;z-index:2;left:var(--gut);width:min(37vw,600px);display:grid;gap:18px;pointer-events:none}
+#b{opacity:0}
+#a{bottom:12vh}#b{top:50%;translate:0 -50%}
+#flat{display:none}
+.flat #gl{display:none}.flat #flat{display:block;position:fixed;right:10vw;top:14vh;height:72vh;width:auto}
+@media(max-width:760px){
+  .say{width:auto;right:var(--gut);gap:10px}
+  #a{bottom:7vh}#b{top:auto;bottom:6vh;translate:none}
+  .flat #flat{right:auto;left:50%;translate:-50% 0;height:50vh}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<img id="flat" src="img/poppy.webp" width="924" height="1400" alt="წითელი ყაყაჩო" loading="lazy">
+<header class="nav"><a href="#top"><img src="brand/lettering-plain.svg" width="920" height="432" alt="თეart"></a><a href="https://wa.me/995568260147" target="_blank" rel="noopener">მოგვწერეთ</a></header>
+<main class="track" id="top">
+  <div class="say" id="a"><h1>აბრეშუმის ლენტით ნაქარგი სურათები</h1></div>
+  <div class="say" id="b"><h2>წითელი ყაყაჩო</h2><p>ერთი დიდი ყაყაჩო ველური გვირილების თავზე.</p></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(async () => {
+const $ = id => document.getElementById(id), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x)), mix = (a,b,t) => a+(b-a)*t, ss = (x,a,b) => { const t = clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+const T3 = window.THREE; let R;
+try { R = new T3.WebGLRenderer({canvas:$("gl"), antialias:true, alpha:true}); } catch(e) { document.documentElement.classList.add("flat"); $("a").style.opacity = 1; $("b").hidden = true; return; }
+
+/* where each cutout sits in the photo: left, top, right, bottom in pixels (40px of padding on top) */
+const PARTS = {"A": [223, 19, 510, 363], "C": [489, 89, 883, 378], "E": [369, 354, 645, 699], "G": [77, 288, 495, 494], "B": [467, 44, 796, 362], "D": [491, 266, 869, 563], "F": [151, 355, 506, 645], "H": [123, 148, 482, 395], "heart": [366, 233, 613, 474], "stem": [459, 690, 555, 1269], "bud": [504, 555, 729, 1269], "leaf": [172, 642, 515, 1236], "left": [0, 564, 427, 1275], "right": [606, 619, 902, 1270]}, PAD = 40, U = 200, CX = 492, CY = 318;
+const wx = x => (x-462)/U, wy = y => (700-(y-PAD))/U;
+const phone = innerWidth < 760;
+
+R.setPixelRatio(Math.min(devicePixelRatio||1, 2)); R.outputEncoding = T3.sRGBEncoding;
+R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap;
+R.debug.checkShaderErrors = false; R.autoClear = false;
+const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(30,1,.5,80);
+const hemi = new T3.HemisphereLight(0xffffff,0xe9dcd6,.61), sun = new T3.DirectionalLight(0xfffaf3,.62);
+sun.castShadow = true; sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048); sun.shadow.normalBias = .035; sun.shadow.bias = -.0004; sun.shadow.radius = 5;
+Object.assign(sun.shadow.camera,{left:-5.5,right:5.5,top:5.5,bottom:-5.5,near:1,far:30}); scene.add(hemi,sun,sun.target);
+
+const load = async n => { const i = new Image(); i.src = `img/poppy3d/${n}.webp`; await i.decode(); return i; };
+
+const names = Object.keys(PARTS), imgs = Object.fromEntries(await Promise.all([...names,"canvas"].map(async n => [n, await load(n)])));
+
+const tex = n => { const t = new T3.Texture(imgs[n]); t.encoding = T3.sRGBEncoding; t.anisotropy = 2; t.needsUpdate = true; return t; };
+/* a small readable copy of a cutout, for shape and height */
+function peek(n, step){ const i = imgs[n], w = Math.ceil(i.width/step), h = Math.ceil(i.height/step), c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(i,0,0,w,h); const d = x.getImageData(0,0,w,h).data;
+  return {w,h,at(px,py){ const X = clamp(Math.round(px/step-.5),0,w-1), Y = clamp(Math.round(py/step-.5),0,h-1), o = (Y*w+X)*4; return [d[o]/255,d[o+1]/255,d[o+2]/255,d[o+3]/255]; }}; }
+function mesh(n, geo, opt = {}){
+  const map = tex(n), m = new T3.Mesh(geo, new (opt.specular ? T3.MeshPhongMaterial : T3.MeshLambertMaterial)({map, alphaTest:.5, side:T3.DoubleSide, ...opt}));
+  m.material.alphaToCoverage = true; m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+  m.customDepthMaterial = new T3.MeshDepthMaterial({depthPacking:T3.RGBADepthPacking, map, alphaTest:.5, side:T3.DoubleSide}); return m;
+}
+function gridGeo(nu, nv){ const g = new T3.BufferGeometry(), n = (nu+1)*(nv+1), idx = []; g.setAttribute("position",new T3.BufferAttribute(new Float32Array(n*3),3)); g.setAttribute("uv",new T3.BufferAttribute(new Float32Array(n*2),2));
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j*(nu+1)+i, b = a+nu+1; idx.push(a,b,a+1,b,b+1,a+1); } g.setIndex(idx); return g; }
+
+/* fill unknown heights from their neighbours, then smooth, so edges stay clean */
+function relax(a, w, h, n){
+  const near = (b,x,y) => { let s = 0, k = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const X = x+i, Y = y+j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const v = b[Y*w+X]; if (v === v) { s += v; k++; } } return k ? s/k : NaN; };
+  for (let q = 0; q < 40 && a.some(v => v !== v); q++) { const b = a.slice(); for (let i = 0; i < a.length; i++) if (b[i] !== b[i]) a[i] = near(b,i%w,i/w|0); }
+  for (let q = 0; q < n; q++) { const b = a.slice(); for (let i = 0; i < a.length; i++) a[i] = near(b,i%w,i/w|0); }
+}
+
+/* ---------- springs: everything has weight ---------- */
+class Spring { constructor(x,k=60,c=9){ this.x = this.to = x; this.v = 0; this.k = k; this.c = c; } step(dt){ if (reduce) { this.x = this.to; return this.x; } const n = Math.ceil(dt/.008), h = n ? dt/n : 0; for (let i = 0; i < n; i++) { this.v += ((this.to-this.x)*this.k - this.v*this.c)*h; this.x += this.v*h; } return this.x; } }
+
+/* ---------- the flower: eight real petals, each bent along its own length ---------- */
+const head = new T3.Group(), art = new T3.Group(); scene.add(art); scene.add(head);
+const NS = 26, NW = 16;
+const petals = ["G","A","C","E","H","B","D","F"].map((n,i) => {
+  const [l,t] = PARTS[n], im = imgs[n], pk = peek(n,6), front = i < 4; let sx = 0, sy = 0, k = 0;
+  const inside = []; for (let y = 3; y < im.height; y += 6) for (let x = 3; x < im.width; x += 6) if (pk.at(x,y)[3] > .4) { const X = (l+x-CX)/U, Y = -(t+y-PAD-CY)/U; inside.push([X,Y]); sx += X; sy += Y; k++; }
+  const th = Math.atan2(sy,sx), c = Math.cos(th), s = Math.sin(th); let L = 0, w0 = 0, w1 = 0;
+  for (const [X,Y] of inside) { L = Math.max(L,X*c+Y*s); const w = -X*s+Y*c; w0 = Math.min(w0,w); w1 = Math.max(w1,w); }
+  L += .04; w0 -= .04; w1 += .04;
+  const g = gridGeo(NW,NS), uv = g.attributes.uv.array, rel = new Float32Array((NW+1)*(NS+1));
+  for (let j = 0, o = 0; j <= NS; j++) for (let q = 0; q <= NW; q++, o++) { const S = j/NS*L, w = mix(w0,w1,q/NW), px = (S*c-w*s)*U+CX-l, py = -(S*s+w*c)*U+CY+PAD-t; uv[o*2] = px/im.width; uv[o*2+1] = 1-py/im.height; const p = pk.at(px,py); rel[o] = p[3] > .75 ? (p[0]-.8)*.34*Math.min(1,j/8) : NaN; }
+  relax(rel,NW+1,NS+1,3);
+  const m = mesh(n,g,{specular:0x2b0f0c, shininess:26}); head.add(m);
+  return {m,g,c,s,L,w0,w1,rel,front,i, open:new Spring(0,front?26:22,front?6.2:5.6), delay:(front ? .1 : .55) + (i%4)*.17};
+});
+/* pose 0 is a closed bud, 1 an open cup, 2 almost flat on the canvas */
+const POSE = [[1.43,.3,.66,.42],[.5,-.34,.98,.10],[.13,-.1,1,.02]];
+function bend(p, o, t, wind){
+  const a = o < 1 ? 0 : 1, f = o - a, P = POSE[a].map((v,q) => mix(v,POSE[a+1][q],f));
+  const base = P[0] + (p.front ? 0 : -.05) + Math.sin(t*.8+p.i*1.7)*.018 + wind*Math.sin(p.i*2.4+t*2.2)*.05, k = P[1], pos = p.g.attributes.position.array, ds = p.L/NS, half = (p.w1-p.w0)/2;
+  let X = 0, Z = p.front ? .05 : 0;
+  for (let j = 0, v = 0; j <= NS; j++) {
+    const u = j/NS, ang = base + k*u*u*1.3; if (j) { X += Math.cos(ang)*ds; Z += Math.sin(ang)*ds; }
+    for (let q = 0; q <= NW; q++, v += 3) { const w = mix(p.w0,p.w1,q/NW)*mix(1,P[2],Math.min(1,u*2)), e = w/half, lift = P[3]*e*e*u + p.rel[v/3] + Math.sin(e*3+p.i*2+t*.7)*.018*u;
+      const r = X - Math.sin(ang)*lift, z = Z + Math.cos(ang)*lift; pos[v] = r*p.c - w*p.s; pos[v+1] = r*p.s + w*p.c; pos[v+2] = z; }
+  }
+  p.g.attributes.position.needsUpdate = true; p.g.computeVertexNormals();
+}
+{ /* the heart: a raised pod in a ring of upturned stamens */
+  const [l,t] = PARTS.heart, im = imgs.heart, nu = 44, nv = 44, g = gridGeo(nu,nv), P = g.attributes.position.array, V = g.attributes.uv.array;
+  for (let j = 0, o = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, o++) { const x = i/nu*im.width, y = j/nv*im.height, X = l+x-CX, Y = t+y-PAD-CY, r = Math.hypot(X+1,Y-4);
+    P[o*3] = X/U; P[o*3+1] = -Y/U; P[o*3+2] = r < 60 ? .1 + .3*Math.sqrt(1-(r/60)**2) : .1 + .3*Math.pow((r-60)/64,1.2) + .05*Math.sin(Math.atan2(Y,X)*17); V[o*2] = i/nu; V[o*2+1] = 1-j/nv; }
+  g.computeVertexNormals(); var heart = mesh("heart",g); heart.position.z = .1; head.add(heart);
+}
+const stalk = new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3([[0,0,.02],[0,.02,-.7],[.05,.12,-1.7],[.2,.3,-3.4],[.3,.4,-6]].map(a => new T3.Vector3(...a))),60,.06,12), new T3.MeshLambertMaterial({color:0x5f7a34}));
+stalk.castShadow = true; head.add(stalk);
+
+/* ---------- plants and canvas: they stand up like a pop-up book ---------- */
+const BASE = wy(1225+PAD), folds = [];
+const plant = (n, at, z) => {
+  const [l,t] = PARTS[n], im = imgs[n], pk = peek(n,8), nu = Math.ceil(im.width/8), nv = Math.ceil(im.height/8), g = gridGeo(nu,nv), P = g.attributes.position.array, V = g.attributes.uv.array, hz = new Float32Array((nu+1)*(nv+1));
+  for (let j = 0, o = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, o++) { const x = i/nu*im.width, y = j/nv*im.height, p = pk.at(x,y), w = Math.max(0,Math.min(p[0],p[1])-.45); P[o*3] = wx(l+x); P[o*3+1] = wy(t+y)-BASE; hz[o] = p[3] > .5 ? .06 + w*.26 : NaN; V[o*2] = i/nu; V[o*2+1] = 1-j/nv; }
+  relax(hz,nu+1,nv+1,1); hz.forEach((v,o) => P[o*3+2] = v); g.computeVertexNormals(); const piv = new T3.Group(); piv.position.set(0,BASE,z); piv.add(mesh(n,g,{color:0xdedede})); art.add(piv); folds.push({piv,at,dir:1,s:new Spring(1,42,6.4),tall:n === "stem" ? 1.05 : 0});
+};
+plant("stem",.34,.02); plant("leaf",.4,.12); plant("bud",.45,.06); plant("left",.49,.2); plant("right",.54,.16);
+{ const c = tex("canvas"), edge = new T3.MeshLambertMaterial({color:0xf3efe8}), b = new T3.Mesh(new T3.BoxGeometry(924/U,7,.16),[edge,edge,edge,edge,new T3.MeshLambertMaterial({map:c}),edge]);
+  b.position.set(0,3.5,-.08); b.castShadow = b.receiveShadow = true; const piv = new T3.Group(); piv.position.y = -3.5; piv.add(b); art.add(piv); folds.push({piv,at:.13,dir:-1,s:new Spring(1,26,6.6),board:true}); }
+/* the wall reads the same shadow map through a wide blur, wider the further the flower is */
+const wall = new T3.Mesh(new T3.PlaneGeometry(13,12), new T3.ShaderMaterial({transparent:true, depthWrite:false, uniforms:{taps:{value:20}, sm:{value:null}, mt:{value:sun.shadow.matrix}, blur:{value:.05}},
+  vertexShader:"uniform mat4 mt; varying vec3 q; void main(){ vec4 w = modelMatrix*vec4(position,1.); vec4 l = mt*w; q = l.xyz/l.w; gl_Position = projectionMatrix*viewMatrix*w; }",
+  fragmentShader:`#include <packing>
+uniform sampler2D sm; uniform float blur, taps; varying vec3 q;
+void main(){ float a = 6.2831*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))), s = 0.;
+  for (int i = 0; i < 32; i++) { if (float(i) >= taps) break; float f = (float(i)+.5)/taps, r = sqrt(f)*blur, g = float(i)*2.39996+a; vec2 u = q.xy + vec2(cos(g),sin(g))*r; if (u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) s += step(unpackRGBAToDepth(texture2D(sm,u)), q.z-.004); }
+  s /= taps; gl_FragColor = vec4(.23,.11,.09, s*s*(3.-2.*s)*.17); }`}));
+/* that blur is drawn small and stretched: it is soft anyway, and costs a fraction */
+const back = new T3.Scene(), film = new T3.Scene(), flat = new T3.OrthographicCamera(-1,1,1,-1,0,1), small = new T3.WebGLRenderTarget(4,4,{depthBuffer:false}); back.add(wall); wall.material.blending = T3.NoBlending;
+{ const m = new T3.Mesh(new T3.PlaneGeometry(2,2), new T3.ShaderMaterial({transparent:true, depthTest:false, depthWrite:false, uniforms:{im:{value:small.texture}}, vertexShader:"varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy,0.,1.); }", fragmentShader:"uniform sampler2D im; varying vec2 v; void main(){ gl_FragColor = vec4(.23,.11,.09,texture2D(im,v).a); }"})); m.frustumCulled = false; film.add(m); }
+function draw(){
+  if (sun.shadow.map) { wall.material.uniforms.sm.value = sun.shadow.map.texture; R.setRenderTarget(small); R.setClearColor(0,0); R.clear(); R.render(back,cam); R.setRenderTarget(null); }
+  R.clear(); if (sun.shadow.map) R.render(film,flat); R.render(scene,cam);
+}
+
+/* ---------- stage ---------- */
+let W,H,vw,vh,D; const box = {};
+function size(){ W = innerWidth; H = innerHeight; R.setSize(W,H,false); cam.aspect = W/H; D = 17; vh = 2*D*Math.tan(Math.PI/12); vw = vh*cam.aspect; const m = W < 760;
+  Object.assign(box, m ? {hx:0,hy:vh*.09,hs:Math.min(1.25,vw/4.5),ax:0,ay:vh*.09,as:Math.min(vw*.8/4.62,vh*.62/7)} : {hx:vw*.17,hy:.1,hs:1.42,ax:vw*.19,ay:-.1,as:vh*.8/7});
+  cam.updateProjectionMatrix(); }
+addEventListener("resize",() => { size(); quality(); }); size();
+let mx = 0, my = 0, wind = 0, lx = 0; const px = new Spring(0,30,9), py = new Spring(0,30,9);
+addEventListener("pointermove", e => { mx = e.clientX/W*2-1; my = e.clientY/H*2-1; wind = Math.min(1,wind+Math.abs(mx-lx)*1.4); lx = mx; },{passive:true});
+const tilt = new Spring(-1.38,13,5.2), turn = new Spring(.9,13,5.4), rise = new Spring(-7,16,6), sp = new Spring(0,70,17);
+let t = reduce ? 9 : 0, last = 0;
+function pose(dt){
+  t += dt; wind *= Math.exp(-dt*1.6);
+  sp.to = clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-H)); const p = clamp(sp.step(dt));
+  px.to = mx; py.to = my; const X = px.step(dt), Y = py.step(dt), calm = reduce ? 0 : 1;
+  /* opening */
+  rise.to = 0; if (t > .5) { tilt.to = -.3; turn.to = -.42; }
+  rise.step(dt); tilt.step(dt); turn.step(dt);
+  const fly = ss(p,.1,.62), sway = calm*(1-fly);
+  for (const q of petals) { if (reduce || t > .55 + q.delay || p > .02) q.open.to = 1 + ss(p,.3,.66); bend(q, clamp(q.open.step(dt),0,2), t, wind*calm); }
+  const bloom = clamp(petals[3].open.x); heart.scale.set(mix(.5,1,bloom),mix(.5,1,bloom),mix(.8,1,bloom)*mix(1,.72,fly));
+  /* the artwork, turned so you see how far everything stands off the canvas */
+  const face = ss(p,.62,.94), ry = mix(-.72,0,face) + X*.2*calm*mix(.4,1,face), rx = mix(.2,0,face) + Y*.12*calm*mix(.4,1,face);
+  art.position.set(box.ax, box.ay, mix(-1.5,0,face)); art.rotation.set(rx,ry,0); art.scale.setScalar(box.as);
+  for (const f of folds) { f.s.to = 1 - ss(p,f.at,f.at+.13); const v = f.s.step(dt), k = ss(1-v,.0,.3); f.piv.visible = v < .985; f.piv.rotation.x = f.dir*v*Math.PI/2; f.piv.scale.setScalar(Math.max(.001,k)); if (f.tall) f.piv.scale.y *= f.tall; }
+  /* the poppy flies from open air to its place above the stem */
+  const seat = new T3.Vector3(wx(CX),wy(CY+PAD),.3).applyEuler(art.rotation).multiplyScalar(box.as).add(art.position);
+  head.position.set(mix(box.hx,seat.x,fly), mix(box.hy + rise.x*mix(1,0,fly) + Math.sin(t*.9)*.05*sway, seat.y, fly), mix(.6,seat.z,fly) + Math.sin(fly*Math.PI)*2.2);
+  head.rotation.set(mix(tilt.x + Y*.3*calm,rx,fly), mix(turn.x + X*.55*calm,ry,fly), Math.sin(t*.6)*.03*sway + Math.sin(fly*Math.PI)*.5);
+  head.scale.setScalar(mix(box.hs,box.as,fly)); stalk.scale.z = Math.max(.001,1-ss(fly,.1,.6)); stalk.visible = fly < .6;
+  wall.position.set(sun.target.position.x+1.6,-1.6,mix(-1.9,-2.6,ss(p,.1,.4))); wall.material.uniforms.blur.value = mix(.075,.06,p);
+  sun.position.set(-4.5 + X*5, 6.5 - Y*3.5, 9); sun.target.position.set(mix(box.hx,box.ax,fly)*.9,0,0); 
+  cam.position.set(0,0,D); cam.lookAt(0,0,0);
+  const A = ss(t,1.7,2.6)*(1-ss(p,.04,.13)), B = ss(p,.8,.92), a = $("a").style, b = $("b").style; a.opacity = reduce ? 1-ss(p,.04,.13) : A; b.opacity = B; a.visibility = a.opacity > 0 ? "visible" : "hidden"; b.visibility = B ? "visible" : "hidden";
+  a.transform = `translateY(${(1-ss(t,1.7,2.9))*26*calm - ss(p,.0,.13)*50*calm}px)`; b.transform = `translateY(${(1-B)*30*calm}px)`;
+}
+/* if a device struggles, give up sharpness before smoothness */
+const Q = [[2,2048,32],[1.5,1024,32],[1,1024,24],[.8,1024,24],[.65,1024,20]]; let q = 0, slow = 0, seen = 0, tick = 0;
+function quality(){ const [pr,sm,n] = Q[q]; R.setPixelRatio(Math.min(devicePixelRatio||1,pr)); R.setSize(W,H,false);
+  sun.shadow.mapSize.set(sm,sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } wall.material.uniforms.taps.value = n; const k = Math.min(1,360/H); small.setSize(Math.round(W*k),Math.round(H*k)); }
+quality();
+/* time a few real frames before the curtain goes up, and pick the sharpest setting that stays smooth */
+{ const g = R.getContext(), one = new Uint8Array(4), shot = () => { draw(); g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,one); };
+  for (const p of petals) p.open.x = p.open.to = 1; rise.x = 0; tilt.x = -.3; pose(0);
+  const time = () => { shot(); const a = performance.now(); shot(); shot(); return (performance.now()-a)/2; };
+  /* start in the middle, then step down if it strains or up if there is room */
+ q = 2; quality(); shot(); let ms = time();
+  if (ms > 15) q = ms > 24 ? 4 : 3; else while (q > 0 && ms < 7) { q--; quality(); ms = time(); if (ms > 13) { q++; break; } }
+  quality();
+  if (!reduce) { for (const p of petals) p.open.x = p.open.to = p.open.v = 0; rise.x = -7; tilt.x = -1.38; } last = performance.now(); }
+function frame(now){ requestAnimationFrame(frame); const raw = (now-last)/1000||0; last = now;
+  if (raw < .5) { slow += raw; if (++seen === 24) { if (slow/seen > .024 && q < Q.length-1) { q++; quality(); } slow = seen = 0; } }
+  pose(Math.min(.06,raw)); if (q > 1) { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = (tick ^= 1) === 1; } draw(); }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
