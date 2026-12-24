@@ -4,999 +4,218 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>თეart</title>
-<meta name="description" content="აბრეშუმის ლენტით ნაქარგი სურათები. ორიგინალები და შეკვეთით შექმნილი ნამუშევრები.">
-<link rel="icon" href="brand/teart-logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Google+Sans:wght@400;500&family=Noto+Serif+Georgian:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&family=Noto+Serif+Georgian:wdth,wght@75..100,300..500&display=swap" rel="stylesheet">
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
+<link rel="preload" href="img/poppy3d/A.webp" as="image">
+<link rel="preload" href="img/poppy3d/B.webp" as="image">
+<link rel="preload" href="img/poppy3d/C.webp" as="image">
+<link rel="preload" href="img/poppy3d/D.webp" as="image">
+<link rel="preload" href="img/poppy3d/E.webp" as="image">
+<link rel="preload" href="img/poppy3d/F.webp" as="image">
+<link rel="preload" href="img/poppy3d/G.webp" as="image">
+<link rel="preload" href="img/poppy3d/H.webp" as="image">
+<link rel="preload" href="img/poppy3d/heart.webp" as="image">
 <style>
-:root{
-  --bg:#dcc8a6;   /* light kraft, the logo's own world */
-  --deep:#4a3826; /* dark kraft brown: headings, buttons, bands */
-  --ink2:#4b3a27; /* secondary text */
-  --ink:#2d2b2b;
-  --chalk:#ffffff;
-  --serif:"Cormorant Garamond","Noto Serif Georgian",Georgia,serif;
-  --sans:"Google Sans","Noto Sans Georgian",system-ui,sans-serif;
-  --hs:.86;  /* heading size factor: Georgian Mtavruli runs large, Cormorant runs small */
-  --gut:max(5vw,18px);
-  color-scheme:light;
-}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{background:var(--bg);scroll-behavior:smooth;scrollbar-color:var(--deep) var(--bg)}
-html.focus{overflow:hidden}
-body{
-  margin:0;min-height:100%;color:var(--ink);font:17px/1.7 var(--sans);overflow-x:clip;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
-}
-::selection{background:var(--deep);color:var(--chalk)}
-img{max-width:100%;height:auto;display:block}
-a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
-/* Sizes come from --f; line boxes are set from --f too, so switching language keeps every line the same height */
-h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance;color:var(--deep);font-size:calc(var(--f)*var(--hs))}
-h2{--f:clamp(30px,3.8vw,52px);line-height:calc(var(--f)*1.12)}
-h3{--f:22px;line-height:calc(var(--f)*1.3)}
-html:lang(en){--hs:1.12}
-html:lang(en) :is(h1,h2,h3){font-weight:600;letter-spacing:-.005em}
-/* Georgian display set in Mtavruli capitals, light and open */
-html:lang(ka) :is(h1,h2){text-transform:uppercase;font-weight:400;letter-spacing:.04em}
-html:lang(ka) h3{font-weight:500;letter-spacing:.01em}
-p{margin:0;max-width:62ch}
-:focus-visible{outline:2px solid var(--deep);outline-offset:3px;border-radius:4px}
-button{font:inherit;color:inherit;cursor:pointer}
-
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
-main,footer{position:relative;z-index:1}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;border:2px solid var(--deep);border-radius:999px;background:var(--deep);color:var(--chalk);font:600 16px var(--sans);text-decoration:none;transition:background .2s,color .2s}
-.btn:hover{background:transparent;color:var(--deep)}
-.btn.line{background:transparent;color:var(--deep)}
-.btn.line:hover{background:var(--deep);color:var(--chalk)}
-.btn:disabled{opacity:.6;cursor:progress}
-.on-board .btn{border-color:var(--chalk);background:var(--chalk);color:var(--deep)}
-.on-board .btn:hover{background:transparent;color:var(--chalk)}
-.menu .btn{border-color:var(--chalk);background:var(--chalk);color:var(--deep)}
-.menu .btn:hover{background:transparent;color:var(--chalk)}
-.icon{width:46px;height:46px;padding:0;border-radius:50%;border:2px solid var(--deep);background:transparent;color:var(--deep);display:grid;place-items:center;transition:background .2s,color .2s}
-.icon:hover{background:var(--deep);color:var(--chalk)}
-.icon svg{width:20px;height:20px}
-.stitch{display:block;width:100%;height:6px;color:var(--chalk)}
-
-/* header sits over the shelf */
-/* the logo is three masked layers so it takes the page colour */
-.mark{position:relative;display:block;aspect-ratio:1099/896;flex:none}
-.mark i{position:absolute;inset:0;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:background-color .6s}
-.mark .m1{--m:url(brand/logo-oval.svg);background:#aa885e}
-.mark .m2{--m:url(brand/logo-light.svg);background:#fff}
-.mark .m3{--m:url(brand/logo-ink.svg);background:#363434}
-
-/* floating navigation bar */
-.nav{position:fixed;top:0;left:0;right:0;z-index:7;padding:12px var(--gut);pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.focus .nav{transform:translateY(-130%)}
-.bar{pointer-events:auto;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:clamp(8px,1.6vw,22px);padding:6px 6px 6px 10px;border-radius:999px;background:rgba(250,244,234,.55);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 30px -14px rgba(40,25,10,.35),inset 0 1px 0 rgba(255,255,255,.75)}
-.bar .logo{display:block;width:62px}
-.bar .logo .mark{width:100%}
-.tabs{position:relative;display:flex;margin-left:auto}
-.tabs a{position:relative;z-index:1;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:500;font-size:16px;color:var(--deep);transition:color .3s}
-.tabs a.lit{color:var(--chalk)}
-.pill{position:absolute;z-index:0;left:0;top:0;height:100%;width:0;border-radius:999px;background:var(--deep);opacity:0;transition:transform .5s cubic-bezier(.3,1.25,.5,1),width .5s cubic-bezier(.3,1.25,.5,1),opacity .25s,background-color .6s}
-.lang{position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:999px;padding:3px;background:color-mix(in srgb,var(--deep) 10%,transparent)}
-.lang .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--chalk);box-shadow:0 2px 6px rgba(30,20,10,.18);transition:transform .4s cubic-bezier(.3,1.25,.5,1)}
-html:lang(en) .lang .thumb{transform:translateX(100%)}
-.lang button{position:relative;z-index:1;border:0;background:transparent;color:var(--deep);min-width:54px;min-height:38px;border-radius:999px;font-weight:500;font-size:15px}
-.bar .btn{min-height:44px}
-.burger{display:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--deep);flex-direction:column;align-items:center;justify-content:center;padding:0}
-.burger span{display:block;width:18px;height:2px;border-radius:2px;background:var(--chalk);transition:transform .35s cubic-bezier(.3,1.2,.5,1)}
-.burger span+span{margin-top:5px}
-.burger[aria-expanded=true] span:first-child{transform:translateY(3.5px) rotate(45deg)}
-.burger[aria-expanded=true] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
-.menu{position:fixed;inset:0;z-index:6;background:var(--deep);color:var(--chalk);padding:120px var(--gut) 40px;display:flex;flex-direction:column;gap:clamp(24px,5vh,48px)}
-.menu nav{display:grid;gap:4px}
-.menu nav a{--f:clamp(34px,8vw,52px);font-family:var(--serif);font-size:calc(var(--f)*var(--hs));line-height:calc(var(--f)*1.3);text-decoration:none;color:var(--chalk)}
-.menu .btn{align-self:flex-start}
-.call{position:relative}
-.call-btn{width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb,var(--deep) 22%,transparent);background:rgba(255,255,255,.5);color:var(--deep);display:grid;place-items:center;padding:0;transition:background .2s,color .2s}
-.call-btn:hover,.call-btn[aria-expanded=true]{background:var(--deep);color:var(--chalk)}
-.call-btn svg{width:20px;height:20px}
-.call-pop{position:absolute;top:calc(100% + 14px);right:-6px;width:min(290px,calc(100vw - 32px));padding:8px;border-radius:22px;background:rgba(251,246,238,.97);border:1px solid rgba(255,255,255,.8);box-shadow:0 24px 50px -20px rgba(40,25,10,.5);transform-origin:calc(100% - 28px) -8px;display:grid;gap:2px}
-.call-opt{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:16px;text-decoration:none;color:var(--deep);transition:background .2s,transform .15s}
-.call-opt .cic{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-.call-opt[href]:hover{background:color-mix(in srgb,var(--deep) 8%,transparent)}
-.call-opt[href]:hover .cic{transform:scale(1.1) rotate(-6deg)}
-.call-opt[href]:active{transform:scale(.98)}
-.call-opt:not([href]){cursor:default;opacity:.75}
-.call-opt b{display:block;font-weight:500;line-height:1.3}
-.call-opt small{display:block;color:var(--ink2);font-size:14px;line-height:1.3}
-.cic{width:42px;height:42px;flex:none;border-radius:50%;background:var(--deep);color:var(--chalk);display:grid;place-items:center}
-.cic svg{width:20px;height:20px}
-@media(max-width:900px){.tabs,.bar>.btn{display:none}.lang{margin-left:auto}.burger{display:flex}}
-
-/* hero: the shelf itself is drawn on the fixed canvas behind */
-.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(100px,13vh,140px) var(--gut) 22px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.hero.drag{cursor:grabbing}
-.hero-copy{display:grid;gap:14px;transition:opacity .35s}
-.hero h1{--f:clamp(36px,5.2vw,82px);line-height:calc(var(--f)*1.08);min-height:calc(var(--f)*2.16);max-width:12.5em}
-html:lang(en) .hero h1{max-width:9.5em}
-.hero .lede{color:var(--ink2);font-size:18px;line-height:30px;min-height:90px;max-width:44ch}
-.caption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end;padding-top:14px;border-top:2px dashed color-mix(in srgb,var(--deep) 55%,transparent);transition:opacity .35s}
-.caption h2{--f:clamp(22px,2.6vw,34px);line-height:calc(var(--f)*1.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--ink2);margin-top:4px}
-.meta b{color:var(--deep);font-weight:600}
-.hint{color:var(--ink2);font-size:14px;line-height:22px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.count{font-variant-numeric:tabular-nums;min-width:4.2em;text-align:center;font-weight:600;color:var(--deep)}
-.shelf-space{flex:1 0 auto;min-height:240px}
-.loading{position:absolute;left:0;right:0;top:55%;text-align:center;color:var(--ink2);pointer-events:none;transition:opacity .4s}
-.flat-img{display:none}
-.focus .hero-copy,.focus .caption,.focus .loading{opacity:0!important;pointer-events:none}
-main>section:not(.hero),footer{transition:opacity .35s}
-.focus main>section:not(.hero),.focus footer{opacity:0}
-@media(max-width:700px){.caption{grid-template-columns:minmax(0,1fr)}.hero .lede{font-size:16px;line-height:27px;min-height:108px}}
-html.flat .hero{cursor:auto}
-html.flat .shelf-space{display:none}
-html.flat .flat-img{display:block;margin:auto;max-height:44vh;width:auto;background:var(--chalk);padding:10px;box-shadow:0 14px 28px -12px rgba(40,25,10,.55)}
-html.flat .hint{display:none}
-
-/* gallery index */
-.band{padding:clamp(56px,8vw,120px) var(--gut)}
-.wrap{max-width:1240px;margin:0 auto}
-.head{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,52px)}
-.head p{color:var(--ink2)}
-.grid{display:flex;gap:clamp(20px,3vw,44px);align-items:flex-start}
-.grid .col{flex:1;display:flex;flex-direction:column}
-.grid.shut{-webkit-mask:linear-gradient(#000 calc(100% - 140px),transparent);mask:linear-gradient(#000 calc(100% - 140px),transparent)}
-.grid.shut .extra{display:none}
-.more{display:flex;justify-content:center;margin-top:8px}
-.piece{margin:0 0 clamp(28px,4vw,48px);display:block;width:100%;padding:0;border:0;background:none;text-align:left}
-.piece .mat{background:var(--chalk);padding:clamp(8px,1vw,12px);box-shadow:0 10px 22px -10px rgba(40,25,10,.5),0 2px 4px rgba(40,25,10,.16);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.piece:hover .mat{transform:translateY(-4px) rotate(-.5deg);box-shadow:0 18px 30px -12px rgba(40,25,10,.55),0 2px 4px rgba(40,25,10,.16)}
-.piece img{width:100%;height:auto;aspect-ratio:var(--ar)}
-.piece h3{margin-top:14px}
-.piece .meta{font-size:15px}
-
-/* commission band */
-.on-board{background:var(--deep);color:var(--chalk);position:relative;overflow:hidden}
-.on-board h2,.on-board h3{color:var(--chalk)}
-.on-board .stitch{position:absolute;left:0;right:0}
-.on-board .stitch.t{top:14px}.on-board .stitch.b{bottom:14px}
-.comm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,6vw,96px);align-items:start;padding-bottom:clamp(0px,12vw,160px)}
-.comm p{color:#f3ede4}
-.petal{position:absolute;width:clamp(160px,22vw,320px);left:var(--gut);bottom:clamp(36px,5vw,64px);opacity:.9;transform:rotate(-8deg);pointer-events:none}
-.steps{list-style:none;margin:0;padding:0;display:grid}
-.steps li{position:relative;padding:0 0 28px 56px}
-.steps li::before{content:"";position:absolute;left:15px;top:30px;bottom:0;border-left:2px dashed rgba(255,255,255,.7)}
-.steps li:last-child::before{display:none}
-.steps .n{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;border:2px solid var(--chalk);display:grid;place-items:center;font-weight:600;font-size:15px}
-.steps h3{margin-bottom:6px}
-.comm .btn{margin-top:8px}
-@media(max-width:820px){.comm{grid-template-columns:minmax(0,1fr);padding-bottom:0}.petal{display:none}}
-
-/* contact */
-.contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:clamp(28px,6vw,96px);align-items:start}
-@media(max-width:820px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
-.cinfo h2{margin-bottom:clamp(18px,2.4vw,28px)}
-.brand{display:flex;align-items:center;gap:16px;margin-bottom:22px}
-.brand .mark{width:86px}
-.bname{font-family:var(--serif);font-weight:600;font-size:30px;line-height:34px;color:var(--deep)}
-.artist{color:var(--ink2);font-size:15px;line-height:22px}
-.edu{color:var(--ink2);max-width:54ch;margin-bottom:12px}
-.clist{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
-.crow{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.65);text-decoration:none;color:var(--deep);transition:background .2s,box-shadow .25s,transform .3s cubic-bezier(.34,1.56,.64,1)}
-.crow .cic{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-a.crow:hover{background:rgba(255,255,255,.85);transform:translateY(-3px) scale(1.02);box-shadow:0 12px 24px -14px rgba(40,25,10,.45)}
-a.crow:hover .cic{transform:scale(1.1) rotate(-6deg)}
-a.crow:active{transform:scale(.98);transition-duration:.1s}
-.crow small{display:block;font-size:13px;line-height:18px;color:var(--ink2)}
-.crow b{display:block;font-weight:500;font-size:15px;line-height:22px;overflow-wrap:anywhere}
-.crow.off b{font-weight:400;color:var(--ink2)}
-.form-intro{color:var(--ink2);font-size:16px}
-.bow-spot{height:clamp(150px,18vw,230px)}
-form{display:grid;gap:16px;background:var(--chalk);padding:clamp(20px,3vw,36px);border-radius:8px;box-shadow:0 20px 40px -24px rgba(40,25,10,.5)}
-label{display:grid;gap:6px;font-weight:600;font-size:15px;color:var(--deep)}
-input,select,textarea{font:16px var(--sans);color:var(--ink);background:#fff;border:2px solid color-mix(in srgb,var(--deep) 30%,#fff);border-radius:8px;padding:12px 14px;min-height:48px;width:100%}
-textarea{min-height:140px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--deep)}
-input::placeholder,textarea::placeholder{color:#6f6a66}
-.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
-.note{border:2px dashed var(--deep);border-radius:8px;padding:12px 14px;display:none;color:var(--ink)}
-.note.on{display:block}
-
-footer{background:var(--deep);color:var(--chalk);padding:36px var(--gut);display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
-footer .foot-mark{width:120px}
-footer p{font-size:15px}
-
-/* detail panel beside the piece the camera flew to */
-.panel{position:fixed;z-index:6;right:max(4vw,16px);top:0;bottom:0;margin:auto 0;height:fit-content;width:min(440px,38vw);max-height:calc(100svh - 40px);overflow:auto;background:var(--chalk);border-radius:10px;padding:clamp(26px,3vw,40px);box-shadow:0 30px 60px -24px rgba(30,20,10,.55);display:flex;flex-direction:column;gap:16px}
-.panel h2{--f:clamp(28px,2.6vw,38px);padding-right:48px}
-.panel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
-.panel dt{color:var(--ink2)}
-.panel dd{margin:0}
-.price{font-family:var(--serif);font-weight:600;font-size:calc(36px*var(--hs));line-height:42px;color:var(--deep)}
-.pnav{display:flex;align-items:center;gap:10px}
-.small{font-size:14px;color:var(--ink2)}
-.x{position:absolute;top:14px;right:14px}
-.panel .flat-only{display:none}
-html.flat .panel .flat-only{display:block;max-height:34vh;width:auto;margin:0 auto}
+:root{--bg:#f5f4f2;--ink:#1f1d1c;--soft:#625d59;--gut:clamp(20px,5vw,84px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Google Sans","Noto Sans Georgian",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2{font-family:"Noto Serif Georgian",serif;font-weight:300;font-stretch:86%;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(30px,4.3vw,70px)}h2{font-size:clamp(28px,3.8vw,60px)}
+p{color:var(--soft);max-width:34ch}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.nav{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px var(--gut)}
+.nav img{display:block;width:clamp(84px,8vw,112px);height:auto}
+.nav a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.nav a:hover{text-decoration:underline;text-underline-offset:.3em}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.track{height:460vh;position:relative}
+.say{position:fixed;z-index:2;left:var(--gut);width:min(37vw,600px);display:grid;gap:18px;pointer-events:none}
+#b{opacity:0}
+#a{bottom:12vh}#b{top:50%;translate:0 -50%}
+#flat{display:none}
+.flat #gl{display:none}.flat #flat{display:block;position:fixed;right:10vw;top:14vh;height:72vh;width:auto}
 @media(max-width:760px){
-  .panel{left:0;right:0;bottom:0;top:auto;margin:0;width:auto;max-height:56svh;border-radius:20px 20px 0 0;padding:24px var(--gut) 28px;gap:12px}
-  .panel h2{--f:26px}
-  .price{font-size:calc(30px*var(--hs));line-height:36px}
+  .say{width:auto;right:var(--gut);gap:10px}
+  #a{bottom:7vh}#b{top:auto;bottom:6vh;translate:none}
+  .flat #flat{right:auto;left:50%;translate:-50% 0;height:50vh}
 }
-
-@media(prefers-reduced-motion:reduce){*,*::before,*::after,:root{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-stitch" viewBox="0 0 1200 6" preserveAspectRatio="none"><line x1="0" y1="3" x2="1200" y2="3" stroke="currentColor" stroke-width="3" stroke-dasharray="14 9" stroke-linecap="round"/></symbol>
-  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol>
-  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path fill="currentColor" d="M9 8.5c.2-.4.5-.5.8-.5h.4c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .5-.1.6l-.4.5c.5 1 1.3 1.8 2.3 2.3l.5-.4c.2-.1.4-.2.6-.1l1.4.6c.3.1.4.3.4.5v.4c0 .3-.2.6-.5.8-.6.3-1.4.4-2.2.1A7 7 0 0 1 9 10.7c-.3-.8-.2-1.6 0-2.2z"/></symbol>
-  <symbol id="i-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
-  <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M14 8h2V4.5h-2.6C10.7 4.5 9.5 6.2 9.5 8.6V11H7v3.5h2.5V21H13v-6.5h2.6L16 11h-3V9c0-.6.4-1 1-1z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.8 6.5 12 13l8.2-6.5"/></g></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-</svg>
-
 <canvas id="gl" aria-hidden="true"></canvas>
-
-<header class="nav" id="nav">
-  <div class="bar">
-    <a class="logo" href="#hero" aria-label="თეart"><span class="mark"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span></a>
-    <nav class="tabs" id="tabs" aria-label="Main">
-      <span class="pill" id="pill" aria-hidden="true"></span>
-      <a href="#works" data-sec="works" data-t="nav.works">ნამუშევრები</a>
-      <a href="#commission" data-sec="commission" data-t="nav.commission">შეკვეთით</a>
-      <a href="#contact" data-sec="contact" data-t="nav.contact">კონტაქტი</a>
-    </nav>
-    <div class="lang" role="group" aria-label="Language">
-      <span class="thumb" aria-hidden="true"></span>
-      <button type="button" data-lang="ka" aria-pressed="true">ქართ</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
-    </div>
-    <div class="call">
-      <button class="call-btn" id="callBtn" type="button" aria-expanded="false" aria-controls="callPop" aria-haspopup="true" data-t-aria="call" aria-label="დაგვირეკეთ"><svg><use href="#i-phone"/></svg></button>
-      <div class="call-pop" id="callPop" hidden>
-        <a class="call-opt" id="callTel"><span class="cic"><svg><use href="#i-phone"/></svg></span><span><b data-t="c.call">დარეკვა</b><small id="callTelSub"></small></span></a>
-        <a class="call-opt" id="callWa" target="_blank" rel="noopener"><span class="cic"><svg><use href="#i-wa"/></svg></span><span><b>WhatsApp</b><small id="callWaSub"></small></span></a>
-      </div>
-    </div>
-    <a class="btn" href="#contact" data-t="cta">მოგვწერეთ</a>
-    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" data-t-aria="menu" aria-label="მენიუ"><span></span><span></span></button>
-  </div>
-</header>
-<div class="menu" id="menu" hidden>
-  <nav aria-label="Menu">
-    <a href="#works" data-t="nav.works">ნამუშევრები</a>
-    <a href="#commission" data-t="nav.commission">შეკვეთით</a>
-    <a href="#contact" data-t="nav.contact">კონტაქტი</a>
-  </nav>
-  <a class="btn on-light" href="#contact" data-t="cta">მოგვწერეთ</a>
-</div>
-
-<main>
-  <section class="hero" id="hero" tabindex="0" data-t-aria="stage" aria-label="ნამუშევრები ლენტაზე">
-    <div class="hero-copy" id="heroCopy">
-      <h1 data-t="h1">აბრეშუმის ლენტით ნაქარგი სურათები</h1>
-      <p class="lede" data-t="lede">ყოველი ფურცელი ხელით დაკეცილი და მიკერებული ლენტაა, მოხატულ ტილოზე. თითოეული ნამუშევარი ერთადერთია.</p>
-    </div>
-    <img class="flat-img" id="flatImg" src="img/sunflowers.webp" alt="" width="1400" height="1039">
-    <div class="loading" id="loading"></div>
-    <div class="shelf-space" id="shelfSpace"></div>
-    <div class="caption" id="caption" aria-live="polite">
-      <div>
-        <h2 id="capTitle">&nbsp;</h2>
-        <div class="meta"><span id="capSize"></span><b id="capPrice"></b></div>
-        <p class="hint" data-t="hint">გადაათრიეთ ლენტა ან დააჭირეთ ნამუშევარს.</p>
-      </div>
-      <div class="ctrl">
-        <button class="icon" id="prev" type="button" data-t-aria="prev" aria-label="წინა ნამუშევარი"><svg><use href="#i-prev"/></svg></button>
-        <span class="count" id="count">1 / 12</span>
-        <button class="icon" id="next" type="button" data-t-aria="next" aria-label="შემდეგი ნამუშევარი"><svg><use href="#i-next"/></svg></button>
-        <button class="btn" id="open" type="button" data-t="open">ახლოდან ნახვა</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="works" aria-labelledby="h2w">
-    <div class="wrap">
-      <div class="head">
-        <h2 id="h2w" data-t="works.h">ყველა ნამუშევარი</h2>
-        <p data-t="works.p">დააჭირეთ ნამუშევარს, რომ ახლოდან ნახოთ. ზომები და ფასები ჯერჯერობით ნიმუშია.</p>
-      </div>
-      <div class="grid shut" id="grid"></div>
-      <div class="more"><button class="btn line" id="moreBtn" type="button" aria-expanded="false" aria-controls="grid"></button></div>
-    </div>
-  </section>
-
-  <section class="band on-board" id="commission" aria-labelledby="h2c">
-    <svg class="stitch t"><use href="#i-stitch"/></svg>
-    <img class="petal" src="brand/petal.svg" alt="">
-    <div class="wrap comm">
-      <div class="head">
-        <h2 id="h2c" data-t="comm.h">თქვენი ყვავილები, თქვენს ფერებში</h2>
-        <p data-t="comm.p">თუ მოგეწონათ უკვე გაყიდული ნამუშევარი, ან სხვა რამ გაქვთ ჩაფიქრებული, შეგიქმნით მსგავსს სასურველი ზომით და ფერებით.</p>
-      </div>
-      <div>
-        <ol class="steps">
-          <li><span class="n">1</span><h3 data-t="s1.h">მოგვწერეთ</h3><p data-t="s1.p">აირჩიეთ ნამუშევარი ან აღწერეთ ყვავილები, ფერები და ზომა.</p></li>
-          <li><span class="n">2</span><h3 data-t="s2.h">შევთანხმდეთ</h3><p data-t="s2.p">გიპასუხებთ ფასით, ჩარჩოს არჩევანითა და მზადების ვადით. გადახდა მხოლოდ შეთანხმების შემდეგ.</p></li>
-          <li><span class="n">3</span><h3 data-t="s3.h">მიიღეთ</h3><p data-t="s3.p">დასრულებულ ნამუშევარს ფრთხილად შევფუთავთ და გადმოგცემთ.</p></li>
-        </ol>
-        <button class="btn" type="button" id="commBtn" data-t="comm.cta">შეკვეთის აღწერა</button>
-      </div>
-    </div>
-    <svg class="stitch b"><use href="#i-stitch"/></svg>
-  </section>
-
-  <section class="band contact" id="contact" aria-labelledby="h2k">
-    <div class="wrap">
-      <div class="cinfo">
-        <h2 id="h2k" data-t="contact.h">დაგვიკავშირდით</h2>
-        <div class="brand">
-          <span class="mark" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span>
-          <div><p class="bname">თეart</p><p class="artist" id="artistLine" hidden></p></div>
-        </div>
-        <p class="edu" data-t="edu1">აბრეშუმის ლენტით ქარგვა XVIII საუკუნის საფრანგეთში გავრცელდა: მით სამეფო კარის კაბებსა და ბალიშებს ამშვენებდნენ. ლენტა ძაფზე გაცილებით ფართოა, ამიტომ ყოველი ფურცელი მოცულობითი და ბზინვარე გამოდის, ისევე როგორც ცოცხალი ყვავილი.</p>
-        <p class="edu" data-t="edu2">ხელით შექმნილ ნამუშევარში ის დრო და ზრუნვა ინახება, რაც მასში ჩაიდო. თუ ეძებთ საჩუქარს, რომელიც წლების შემდეგაც გაგახსენებთ ამ დღეს, მოგვწერეთ და ერთად შევქმნით.</p>
-        <ul class="clist" id="clist"></ul>
-        <div class="bow-spot" id="bowSpot" aria-hidden="true"></div>
-      </div>
-      <form id="form" novalidate>
-        <p class="form-intro" data-t="contact.p">შეკითხვა ნამუშევარზე, შეკვეთა ან საჩუქარი? დაწერეთ რამდენიმე სიტყვა და პირადად გიპასუხებთ.</p>
-        <div class="row2">
-          <label for="fname"><span data-t="f.name">სახელი</span><input id="fname" name="fname" autocomplete="name" required></label>
-          <label for="fcontact"><span data-t="f.contact">ელფოსტა ან ტელეფონი</span><input id="fcontact" name="fcontact" autocomplete="email" required></label>
-        </div>
-        <label for="fabout"><span data-t="f.about">რას ეხება</span><select id="fabout" name="fabout"></select></label>
-        <label for="fmsg"><span data-t="f.msg">შეტყობინება</span><textarea id="fmsg" name="fmsg" required data-t-ph="f.ph" placeholder="ზომა, ფერები, როდისთვის გჭირდებათ…"></textarea></label>
-        <div><button class="btn" type="submit" id="send" data-t="f.send">გაგზავნა</button></div>
-        <p class="note" id="note" role="status"></p>
-      </form>
-    </div>
-  </section>
+<img id="flat" src="img/poppy.webp" width="924" height="1400" alt="წითელი ყაყაჩო" loading="lazy">
+<header class="nav"><a href="#top"><img src="brand/lettering-plain.svg" width="920" height="432" alt="თეart"></a><a href="https://wa.me/995568260147" target="_blank" rel="noopener">მოგვწერეთ</a></header>
+<main class="track" id="top">
+  <div class="say" id="a"><h1>აბრეშუმის ლენტით ნაქარგი სურათები</h1></div>
+  <div class="say" id="b"><h2>წითელი ყაყაჩო</h2><p>ერთი დიდი ყაყაჩო ველური გვირილების თავზე.</p></div>
 </main>
-
-<footer>
-  <span class="mark foot-mark" role="img" aria-label="თეart"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span>
-  <p data-t="foot">აბრეშუმის ლენტით ნაქარგი სურათები, ხელით შექმნილი.</p>
-  <p>© 2026 თეart</p>
-</footer>
-
-<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
-  <button class="icon x" id="pClose" type="button" data-t-aria="close" aria-label="დახურვა"><svg><use href="#i-close"/></svg></button>
-  <img class="flat-only" id="pImg" src="img/sunflowers.webp" alt="" loading="lazy">
-  <h2 id="pTitle"></h2>
-  <p id="pDesc"></p>
-  <dl>
-    <dt data-t="d.tech">ტექნიკა</dt><dd data-t="d.techv">აბრეშუმის ლენტით ქარგვა მოხატულ ტილოზე</dd>
-    <dt data-t="d.size">ზომა</dt><dd id="pSize"></dd>
-    <dt data-t="d.ed">ეგზემპლარი</dt><dd data-t="d.edv">ორიგინალი, ერთადერთი</dd>
-  </dl>
-  <div class="price" id="pPrice"></div>
-  <div><button class="btn" type="button" id="pAsk" data-t="d.ask">ამ ნამუშევარზე შეკითხვა</button></div>
-  <div class="pnav">
-    <button class="icon" id="pPrev" type="button" data-t-aria="prev" aria-label="წინა ნამუშევარი"><svg><use href="#i-prev"/></svg></button>
-    <span class="count" id="pCount"></span>
-    <button class="icon" id="pNext" type="button" data-t-aria="next" aria-label="შემდეგი ნამუშევარი"><svg><use href="#i-next"/></svg></button>
-  </div>
-  <p class="small" data-t="d.sample">ზომა და ფასი ნიმუშია.</p>
-</aside>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
 <script>
-{
-/* Fill these in to switch the contact block on. Empty values stay hidden. */
-const CONTACT = {
-  artist: {ka: "თეა კვერნაძე", en: "Tea Kvernadze"},
-  formEndpoint: "",   /* e.g. a Formspree endpoint; without one the form opens the visitor's mail app */
-  email: "tea.kvernadze@gmail.com",
-  phone: "+995 568 260 147",
-  whatsapp: "+995 568 260 147",
-  viber: "",
-  instagram: "kvernadze_tea",
-  facebook: "tea.kvernadze27"
-};
+(async () => {
+const $ = id => document.getElementById(id), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x)), mix = (a,b,t) => a+(b-a)*t, ss = (x,a,b) => { const t = clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+const T3 = window.THREE; let R;
+try { R = new T3.WebGLRenderer({canvas:$("gl"), antialias:true, alpha:true}); } catch(e) { document.documentElement.classList.add("flat"); $("a").style.opacity = 1; $("b").hidden = true; return; }
 
-const ART = [
-  {f:"sunflowers",s:"50 × 37",p:900,ka:["მზესუმზირები კალათში","სამი მზესუმზირა და გვირილები წნულ კალათში. ფურცლები ოქროსფერი ატლასის ლენტითაა ნაქარგი."],en:["Sunflowers in a basket","Three sunflowers and daisies in a woven basket, petals stitched from golden satin ribbon."]},
-  {f:"lilac-jar",s:"40 × 40",p:750,ka:["იასამანი მინის ქილაში","ორი ელფერის იასამანი ატლასის ფოთლებით, მუქ მწვანე ჩარჩოში."],en:["Lilac in a glass jar","Two shades of lilac with satin leaves, in a deep green frame."]},
-  {f:"lilac-gold-vase",s:"30 × 40",p:700,ka:["იასამანი ლურჯ ხავერდზე","იასამანი მაღალ ოქროსფერ ლარნაკში, მოხატულ ლურჯ ხავერდზე, ჩამოცვენილი ყვავილებით."],en:["Lilac on blue velvet","Lilac in a tall gold vase over painted blue velvet, with fallen sprigs."]},
-  {f:"poppy",s:"30 × 45",p:520,ka:["წითელი ყაყაჩო","ერთი დიდი ყაყაჩო ველური გვირილების თავზე."],en:["A red poppy","One large poppy rising over wild chamomile."]},
-  {f:"rose-dancer",s:"40 × 40",p:950,ka:["ვარდების მოცეკვავე","მოცეკვავე, რომლის კაბაც წითელი ლენტის ვარდების ნამგალად იქცევა."],en:["The rose dancer","A dancer whose skirt turns into a crescent of red ribbon roses."]},
-  {f:"hydrangea",s:"50 × 35",p:820,ka:["ვარდისფერი ჰორტენზიები","ჰორტენზიის მრგვალი ყვავილედები ფერმკრთალ ფაიფურის თასში."],en:["Pink hydrangeas","Round heads of pink hydrangea in a pale porcelain bowl."]},
-  {f:"lilac-blue-vase",s:"45 × 45",p:850,ka:["ვარდისფერი და ლურჯი იასამანი","ვარდისფერი და ლურჯი იასამანი მრგვალ ლარნაკში."],en:["Pink and blue lilac","Pink and blue lilac spilling from a round vase."]},
-  {f:"winter-bird",s:"30 × 42",p:650,ka:["ზამთრის სტუმარი","პატარა ჩიტი თოვლიან ფიჭვზე, გირჩებსა და წითელ კენკრას შორის."],en:["Winter guest","A small bird on snowy pine, among cones and red berries."]},
-  {f:"white-blossom",s:"30 × 40",p:680,ka:["თეთრი ყვავილობა","თეთრი და ვარდისფერი ყვავილობა კობალტისფერ ლარნაკში."],en:["White blossom","White and pink blossom in a cobalt vase."]},
-  {f:"peach-roses",s:"30 × 40",p:620,ka:["ატმისფერი ვარდები","ატმისფერი ვარდები მინის ჭიქაში, ჯერ კიდევ საქარგავ რგოლში."],en:["Peach roses","Peach roses in a glass goblet, still in the embroidery hoop."]},
-  {f:"pomegranates",s:"40 × 30",p:720,ka:["ბროწეულები","მწიფე ბროწეულები აყვავებული ტოტის ქვეშ, მარცვლები მძივებითაა ნაქარგი."],en:["Pomegranates","Ripe pomegranates under a flowering branch, seeds stitched in beads."]},
-  {f:"spring-basket",s:"30 × 40",p:780,ka:["გაზაფხულის კალათა","იასამანი, მიმოზა, გვირილები და ვარდები წნულ კალათში."],en:["Spring basket","Lilac, mimosa, daisies and roses heaped in a wicker basket."]}
-];
-const AR = {"sunflowers":"1400/1039","lilac-jar":"1400/1380","lilac-gold-vase":"1039/1400","poppy":"924/1400","rose-dancer":"1367/1400","hydrangea":"1400/996","lilac-blue-vase":"1400/1392","winter-bird":"985/1400","white-blossom":"1027/1400","peach-roses":"970/1400","pomegranates":"1400/1031","spring-basket":"1050/1400"};
-const T = {
-  ka:{"nav.works":"ნამუშევრები","call":"დაგვირეკეთ","c.call":"დარეკვა","c.wa":"მოგვწერეთ WhatsApp-ში","soon":"მალე დაემატება","l.email":"ელფოსტა","by":"ავტორი:",
-    "edu1":"აბრეშუმის ლენტით ქარგვა XVIII საუკუნის საფრანგეთში გავრცელდა: მით სამეფო კარის კაბებსა და ბალიშებს ამშვენებდნენ. ლენტა ძაფზე გაცილებით ფართოა, ამიტომ ყოველი ფურცელი მოცულობითი და ბზინვარე გამოდის, ისევე როგორც ცოცხალი ყვავილი.",
-    "edu2":"ხელით შექმნილ ნამუშევარში ის დრო და ზრუნვა ინახება, რაც მასში ჩაიდო. თუ ეძებთ საჩუქარს, რომელიც წლების შემდეგაც გაგახსენებთ ამ დღეს, მოგვწერეთ და ერთად შევქმნით.","menu":"მენიუ","more":"ყველა ნამუშევრის ნახვა ({n})","less":"ნაკლების ჩვენება","nav.commission":"შეკვეთით","nav.contact":"კონტაქტი","cta":"მოგვწერეთ",
-    "h1":"აბრეშუმის ლენტით ნაქარგი სურათები","lede":"ყოველი ფურცელი ხელით დაკეცილი და მიკერებული ლენტაა, მოხატულ ტილოზე. თითოეული ნამუშევარი ერთადერთია.",
-    "stage":"ნამუშევრები ლენტაზე. გამოიყენეთ ისრები.","hint":"გადაათრიეთ ლენტა ან დააჭირეთ ნამუშევარს.","prev":"წინა ნამუშევარი","next":"შემდეგი ნამუშევარი","open":"ახლოდან ნახვა",
-    "load":"ნამუშევრები იტვირთება… {n} / {t}",
-    "works.h":"ყველა ნამუშევარი","works.p":"დააჭირეთ ნამუშევარს, რომ ახლოდან ნახოთ. ზომები და ფასები ჯერჯერობით ნიმუშია.",
-    "comm.h":"თქვენი ყვავილები, თქვენს ფერებში","comm.p":"თუ მოგეწონათ უკვე გაყიდული ნამუშევარი, ან სხვა რამ გაქვთ ჩაფიქრებული, შეგიქმნით მსგავსს სასურველი ზომით და ფერებით.",
-    "s1.h":"მოგვწერეთ","s1.p":"აირჩიეთ ნამუშევარი ან აღწერეთ ყვავილები, ფერები და ზომა.",
-    "s2.h":"შევთანხმდეთ","s2.p":"გიპასუხებთ ფასით, ჩარჩოს არჩევანითა და მზადების ვადით. გადახდა მხოლოდ შეთანხმების შემდეგ.",
-    "s3.h":"მიიღეთ","s3.p":"დასრულებულ ნამუშევარს ფრთხილად შევფუთავთ და გადმოგცემთ.","comm.cta":"შეკვეთის აღწერა",
-    "contact.h":"დაგვიკავშირდით","contact.p":"შეკითხვა ნამუშევარზე, შეკვეთა ან საჩუქარი? დაწერეთ რამდენიმე სიტყვა და პირადად გიპასუხებთ.",
-    "f.name":"სახელი","f.contact":"ელფოსტა ან ტელეფონი","f.about":"რას ეხება","f.msg":"შეტყობინება","f.ph":"ზომა, ფერები, როდისთვის გჭირდებათ…","f.send":"გაგზავნა",
-    "o.comm":"ახალი შეკვეთა","o.other":"სხვა შეკითხვა",
-    "f.err":"შეავსეთ სახელი, ელფოსტა ან ტელეფონი და შეტყობინება.","f.sending":"იგზავნება…",
-    "f.ok":"გმადლობთ! შეტყობინება მივიღეთ და მალე გიპასუხებთ.","f.fail":"შეტყობინება ვერ გაიგზავნა. სცადეთ ცოტა ხანში ხელახლა.",
-    "f.mail":"გაიხსნა თქვენი ელფოსტის პროგრამა შევსებული წერილით. გასაგზავნად დააჭირეთ „გაგზავნას“.",
-    "f.none":"ფორმა ჯერ არ არის დაკავშირებული, ამიტომ შეტყობინება არ გაიგზავნა.",
-    "l.phone":"დარეკვა",
-    "foot":"აბრეშუმის ლენტით ნაქარგი სურათები, ხელით შექმნილი.",
-    "d.tech":"ტექნიკა","d.techv":"აბრეშუმის ლენტით ქარგვა მოხატულ ტილოზე","d.size":"ზომა","d.ed":"ეგზემპლარი","d.edv":"ორიგინალი, ერთადერთი","d.ask":"ამ ნამუშევარზე შეკითხვა","d.sample":"ზომა და ფასი ნიმუშია.","close":"დახურვა","cm":"სმ"},
-  en:{"nav.works":"Works","call":"Call us","c.call":"Call","c.wa":"Message us on WhatsApp","soon":"Coming soon","l.email":"Email","by":"by",
-    "edu1":"Silk ribbon embroidery spread through 18th-century France, where it decorated court gowns and cushions. A ribbon is far wider than thread, so every petal comes out with real volume and sheen, the way a living flower does.",
-    "edu2":"A piece made by hand keeps the time and care that went into it. If you're looking for a gift that will still bring back this day years from now, write to us and we'll make it together.","menu":"Menu","more":"See all {n} works","less":"Show fewer","nav.commission":"Commissions","nav.contact":"Contact","cta":"Write to us",
-    "h1":"Pictures embroidered with silk ribbon","lede":"Every petal is a ribbon folded and stitched by hand onto a painted canvas. Each piece is the only one of its kind.",
-    "stage":"Artworks on the ribbon. Use the arrow keys.","hint":"Drag the ribbon or tap a piece.","prev":"Previous artwork","next":"Next artwork","open":"See it close up",
-    "load":"Loading artworks… {n} / {t}",
-    "works.h":"All works","works.p":"Tap a piece to see it up close. Sizes and prices are examples for now.",
-    "comm.h":"Your flowers, in your colours","comm.p":"If a piece you love is already sold, or you have something else in mind, we can make a similar one in the size and colours you want.",
-    "s1.h":"Write to us","s1.p":"Choose a piece, or describe the flowers, colours and size.",
-    "s2.h":"Agree the details","s2.p":"You get a reply with the price, framing options and how long it takes. You pay only once we've agreed.",
-    "s3.h":"Receive it","s3.p":"The finished piece is packed with care and handed over to you.","comm.cta":"Describe a commission",
-    "contact.h":"Get in touch","contact.p":"A question about a piece, a commission or a gift? Write a few lines and you'll get a personal reply.",
-    "f.name":"Name","f.contact":"Email or phone","f.about":"About","f.msg":"Message","f.ph":"Size, colours, when you need it…","f.send":"Send",
-    "o.comm":"A new commission","o.other":"Something else",
-    "f.err":"Fill in your name, an email or phone number, and a message.","f.sending":"Sending…",
-    "f.ok":"Thank you! Your message arrived and you'll get a reply soon.","f.fail":"The message couldn't be sent. Please try again in a moment.",
-    "f.mail":"Your mail app opened with the message filled in. Press send there to deliver it.",
-    "f.none":"The form isn't connected yet, so the message wasn't sent.",
-    "l.phone":"Call",
-    "foot":"Pictures embroidered with silk ribbon, made by hand.",
-    "d.tech":"Technique","d.techv":"Silk ribbon embroidery on painted canvas","d.size":"Size","d.ed":"Edition","d.edv":"Original, one of a kind","d.ask":"Ask about this piece","d.sample":"Example size and price.","close":"Close","cm":"cm"}
-};
-const N = ART.length, $ = id => document.getElementById(id);
-const src = a => `img/${a.f}.webp`;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const M = window.Motion && !reduce ? window.Motion : null;
-const narrow = () => innerWidth < 760;
-let lang = "ka";
-try { const s = localStorage.getItem("teart-lang"); if (s === "en" || s === "ka") lang = s; } catch(e) {}
-const t = k => T[lang][k] ?? k;
-const name = a => a[lang][0];
-const price = a => `${a.p.toLocaleString("ka-GE")} ₾`;
-const size = a => `${a.s} ${t("cm")}`;
+/* where each cutout sits in the photo: left, top, right, bottom in pixels (40px of padding on top) */
+const PARTS = {"A": [223, 19, 510, 363], "C": [489, 89, 883, 378], "E": [369, 354, 645, 699], "G": [77, 288, 495, 494], "B": [467, 44, 796, 362], "D": [491, 266, 869, 563], "F": [151, 355, 506, 645], "H": [123, 148, 482, 395], "heart": [366, 233, 613, 474], "stem": [459, 690, 555, 1269], "bud": [504, 555, 729, 1269], "leaf": [172, 642, 515, 1236], "left": [0, 564, 427, 1275], "right": [606, 619, 902, 1270]}, PAD = 40, U = 200, CX = 492, CY = 318;
+const wx = x => (x-462)/U, wy = y => (700-(y-PAD))/U;
+const phone = innerWidth < 760;
 
-let active = 0, loadedCount = 0, focused = false, closing = false, pending = null, lastFocus = null;
-let gl = false;
-try { const c = document.createElement("canvas"); gl = !!(window.THREE && (c.getContext("webgl2") || c.getContext("webgl"))); } catch(e) {}
+R.setPixelRatio(Math.min(devicePixelRatio||1, 2)); R.outputEncoding = T3.sRGBEncoding;
+R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap;
+R.debug.checkShaderErrors = false; R.autoClear = false;
+const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(30,1,.5,80);
+const hemi = new T3.HemisphereLight(0xffffff,0xe9dcd6,.61), sun = new T3.DirectionalLight(0xfffaf3,.62);
+sun.castShadow = true; sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048); sun.shadow.normalBias = .035; sun.shadow.bias = -.0004; sun.shadow.radius = 5;
+Object.assign(sun.shadow.camera,{left:-5.5,right:5.5,top:5.5,bottom:-5.5,near:1,far:30}); scene.add(hemi,sun,sun.target);
 
+const load = async n => { const i = new Image(); i.src = `img/poppy3d/${n}.webp`; await i.decode(); return i; };
 
-/* ---------- text ---------- */
-const FIRST = 6;
-let cols = 0;
-const colCount = () => innerWidth >= 1000 ? 3 : innerWidth >= 620 ? 2 : 1;
-function renderGrid(){
-  cols = colCount();
-  const C = Array.from({length:cols}, () => ({h:0, html:""}));
-  const card = (a,i) => `<button class="piece${i >= FIRST ? " extra" : ""}" type="button" data-i="${i}"><div class="mat"><img src="${src(a)}" alt="" loading="lazy" style="--ar:${AR[a.f]}"></div><h3>${esc(name(a))}</h3><div class="meta"><span>${esc(size(a))}</span><b>${esc(price(a))}</b></div></button>`;
-  ART.forEach((a,i) => {
-    const [w,h] = AR[a.f].split("/").map(Number);
-    let k = 0; for (let j = 1; j < cols; j++) if (C[j].h < C[k].h) k = j;
-    C[k].h += h/w + 0.35; C[k].html += card(a,i);
-  });
-  $("grid").innerHTML = C.map(c => `<div class="col">${c.html}</div>`).join("");
-  const open = !$("grid").classList.contains("shut");
-  $("moreBtn").parentElement.hidden = N <= FIRST;
-  $("moreBtn").textContent = open ? t("less") : t("more").replace("{n}", N);
-  $("moreBtn").setAttribute("aria-expanded", open);
-  const cur = $("fabout").value;
-  $("fabout").innerHTML = `<option value="c">${esc(t("o.comm"))}</option><option value="o">${esc(t("o.other"))}</option>` + ART.map((a,i)=>`<option value="${i}">${esc(name(a))}</option>`).join("");
-  if (cur) $("fabout").value = cur;
-}
-function renderLinks(){
-  const C = CONTACT, dig = v => v.replace(/\D/g, ""), wa = C.whatsapp || C.phone;
-  const rows = [
-    ["i-phone", t("l.phone"), C.phone, C.phone && `tel:+${dig(C.phone)}`],
-    ["i-wa", "WhatsApp", wa, wa && `https://wa.me/${dig(wa)}`],
-    ["i-ig", "Instagram", C.instagram && "@" + C.instagram.replace(/^@/, ""), C.instagram && `https://instagram.com/${encodeURIComponent(C.instagram.replace(/^@/, ""))}`],
-    ["i-fb", "Facebook", C.facebook, C.facebook && `https://facebook.com/${encodeURIComponent(C.facebook)}`],
-    ["i-mail", t("l.email"), C.email, C.email && `mailto:${C.email}`]
-  ];
-  $("clist").innerHTML = rows.map(([ic, label, val, href]) => {
-    const inner = `<span class="cic"><svg><use href="#${ic}"/></svg></span><span><small>${esc(label)}</small><b>${esc(val || t("soon"))}</b></span>`;
-    return href ? `<li><a class="crow" href="${esc(href)}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${inner}</a></li>` : `<li><div class="crow off">${inner}</div></li>`;
-  }).join("");
-  const artist = C.artist && (C.artist[lang] || C.artist.en || C.artist);
-  $("artistLine").hidden = !artist;
-  $("artistLine").textContent = artist ? `${t("by")} ${artist}` : "";
-  const tel = $("callTel"), w = $("callWa");
-  if (C.phone) { tel.href = `tel:+${dig(C.phone)}`; $("callTelSub").textContent = C.phone; } else { tel.removeAttribute("href"); $("callTelSub").textContent = t("soon"); }
-  if (wa) { w.href = `https://wa.me/${dig(wa)}`; $("callWaSub").textContent = t("c.wa"); } else { w.removeAttribute("href"); $("callWaSub").textContent = t("soon"); }
-}
-function caption(){
-  const a = ART[active];
-  $("capTitle").textContent = name(a);
-  $("capSize").textContent = size(a);
-  $("capPrice").textContent = price(a);
-  $("count").textContent = $("pCount").textContent = `${active+1} / ${N}`;
-}
-function fillPanel(i){
-  const a = ART[i];
-  $("pTitle").textContent = name(a); $("pDesc").textContent = a[lang][1];
-  $("pSize").textContent = size(a); $("pPrice").textContent = price(a);
-  $("pImg").src = src(a); $("pImg").alt = name(a);
-}
-function setLang(l, animate){
-  lang = l; document.documentElement.lang = l;
-  try { localStorage.setItem("teart-lang", l); } catch(e) {}
-  for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", b.dataset.lang === l);
-  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
-  for (const el of document.querySelectorAll("[data-t-ph]")) el.placeholder = t(el.dataset.tPh);
-  for (const el of document.querySelectorAll("[data-t-aria]")) el.setAttribute("aria-label", t(el.dataset.tAria));
-  renderGrid(); renderLinks(); caption(); fillPanel(active);
-  if ($("loading")) $("loading").textContent = loadedCount < N && gl ? t("load").replace("{n}", loadedCount).replace("{t}", N) : "";
-  if (animate && M) M.animate("main, header nav, footer, .panel", {opacity:[.25,1]}, {duration:.3, ease:"easeOut"});
-}
-for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang, true); });
+const names = Object.keys(PARTS), imgs = Object.fromEntries(await Promise.all([...names,"canvas"].map(async n => [n, await load(n)])));
 
-/* ---------- moving along the ribbon ---------- */
-let target = 0, s = 0;
-const wrapI = i => ((i % N) + N) % N;
-const wrapU = u => ((u + N/2) % N + N) % N - N/2;
-function setActive(i){
-  if (i === active) return;
-  active = i; caption(); fillPanel(i);
-  if (focused && M) M.animate("#pTitle, #pDesc, #pSize, #pPrice", {opacity:[0,1], y:[8,0]}, {duration:.4, ease:[.2,.8,.2,1]});
-  if (!gl) $("flatImg").src = src(ART[i]);
+const tex = n => { const t = new T3.Texture(imgs[n]); t.encoding = T3.sRGBEncoding; t.anisotropy = 2; t.needsUpdate = true; return t; };
+/* a small readable copy of a cutout, for shape and height */
+function peek(n, step){ const i = imgs[n], w = Math.ceil(i.width/step), h = Math.ceil(i.height/step), c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(i,0,0,w,h); const d = x.getImageData(0,0,w,h).data;
+  return {w,h,at(px,py){ const X = clamp(Math.round(px/step-.5),0,w-1), Y = clamp(Math.round(py/step-.5),0,h-1), o = (Y*w+X)*4; return [d[o]/255,d[o+1]/255,d[o+2]/255,d[o+3]/255]; }}; }
+function mesh(n, geo, opt = {}){
+  const map = tex(n), m = new T3.Mesh(geo, new (opt.specular ? T3.MeshPhongMaterial : T3.MeshLambertMaterial)({map, alphaTest:.5, side:T3.DoubleSide, ...opt}));
+  m.material.alphaToCoverage = true; m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+  m.customDepthMaterial = new T3.MeshDepthMaterial({depthPacking:T3.RGBADepthPacking, map, alphaTest:.5, side:T3.DoubleSide}); return m;
 }
-function settle(){ if (reduce || !gl) { s = target; setActive(wrapI(Math.round(s))); } }
-function go(i){ const cur = Math.round(target); target = cur + Math.round(wrapU(i - wrapI(cur))); settle(); }
-function step(d){ target = Math.round(target) + d; settle(); }
-$("prev").onclick = $("pPrev").onclick = () => step(-1);
-$("next").onclick = $("pNext").onclick = () => step(1);
-$("hero").addEventListener("keydown", e => {
-  if (focused) return;
-  if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
-  if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
-  if (e.key === "Enter" && e.target === $("hero")) showPiece(active);
+function gridGeo(nu, nv){ const g = new T3.BufferGeometry(), n = (nu+1)*(nv+1), idx = []; g.setAttribute("position",new T3.BufferAttribute(new Float32Array(n*3),3)); g.setAttribute("uv",new T3.BufferAttribute(new Float32Array(n*2),2));
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j*(nu+1)+i, b = a+nu+1; idx.push(a,b,a+1,b,b+1,a+1); } g.setIndex(idx); return g; }
+
+/* fill unknown heights from their neighbours, then smooth, so edges stay clean */
+function relax(a, w, h, n){
+  const near = (b,x,y) => { let s = 0, k = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const X = x+i, Y = y+j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const v = b[Y*w+X]; if (v === v) { s += v; k++; } } return k ? s/k : NaN; };
+  for (let q = 0; q < 40 && a.some(v => v !== v); q++) { const b = a.slice(); for (let i = 0; i < a.length; i++) if (b[i] !== b[i]) a[i] = near(b,i%w,i/w|0); }
+  for (let q = 0; q < n; q++) { const b = a.slice(); for (let i = 0; i < a.length; i++) a[i] = near(b,i%w,i/w|0); }
+}
+
+/* ---------- springs: everything has weight ---------- */
+class Spring { constructor(x,k=60,c=9){ this.x = this.to = x; this.v = 0; this.k = k; this.c = c; } step(dt){ if (reduce) { this.x = this.to; return this.x; } const n = Math.ceil(dt/.008), h = n ? dt/n : 0; for (let i = 0; i < n; i++) { this.v += ((this.to-this.x)*this.k - this.v*this.c)*h; this.x += this.v*h; } return this.x; } }
+
+/* ---------- the flower: eight real petals, each bent along its own length ---------- */
+const head = new T3.Group(), art = new T3.Group(); scene.add(art); scene.add(head);
+const NS = 26, NW = 16;
+const petals = ["G","A","C","E","H","B","D","F"].map((n,i) => {
+  const [l,t] = PARTS[n], im = imgs[n], pk = peek(n,6), front = i < 4; let sx = 0, sy = 0, k = 0;
+  const inside = []; for (let y = 3; y < im.height; y += 6) for (let x = 3; x < im.width; x += 6) if (pk.at(x,y)[3] > .4) { const X = (l+x-CX)/U, Y = -(t+y-PAD-CY)/U; inside.push([X,Y]); sx += X; sy += Y; k++; }
+  const th = Math.atan2(sy,sx), c = Math.cos(th), s = Math.sin(th); let L = 0, w0 = 0, w1 = 0;
+  for (const [X,Y] of inside) { L = Math.max(L,X*c+Y*s); const w = -X*s+Y*c; w0 = Math.min(w0,w); w1 = Math.max(w1,w); }
+  L += .04; w0 -= .04; w1 += .04;
+  const g = gridGeo(NW,NS), uv = g.attributes.uv.array, rel = new Float32Array((NW+1)*(NS+1));
+  for (let j = 0, o = 0; j <= NS; j++) for (let q = 0; q <= NW; q++, o++) { const S = j/NS*L, w = mix(w0,w1,q/NW), px = (S*c-w*s)*U+CX-l, py = -(S*s+w*c)*U+CY+PAD-t; uv[o*2] = px/im.width; uv[o*2+1] = 1-py/im.height; const p = pk.at(px,py); rel[o] = p[3] > .75 ? (p[0]-.8)*.34*Math.min(1,j/8) : NaN; }
+  relax(rel,NW+1,NS+1,3);
+  const m = mesh(n,g,{specular:0x2b0f0c, shininess:26}); head.add(m);
+  return {m,g,c,s,L,w0,w1,rel,front,i, open:new Spring(0,front?26:22,front?6.2:5.6), delay:(front ? .1 : .55) + (i%4)*.17};
 });
-
-/* ---------- walking up to a piece ---------- */
-const others = () => document.querySelectorAll("#nav, main > section:not(.hero), footer, #heroCopy, #caption");
-function openPanel(){
-  if (focused) return;
-  focused = true; lastFocus = document.activeElement;
-  fillPanel(active);
-  const p = $("panel"); p.hidden = false;
-  document.documentElement.classList.add("focus");
-  for (const el of others()) el.inert = true;
-  if (M) M.animate(p, narrow() ? {y:[80,0], opacity:[0,1]} : {x:[48,0], opacity:[0,1]}, {type:"spring", visualDuration:.5, bounce:.12, delay:.12});
-  $("pClose").focus({preventScroll:true});
-}
-function closePanel(){
-  if (!focused || closing) return;
-  closing = true;
-  const p = $("panel");
-  document.documentElement.classList.remove("focus");
-  const done = () => {
-    p.hidden = true; p.style.cssText = ""; focused = false; closing = false;
-    for (const el of others()) el.inert = false;
-    if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
-  };
-  if (M) M.animate(p, narrow() ? {y:60, opacity:0} : {x:32, opacity:0}, {duration:.2, ease:"easeIn"}).then(done); else done();
-}
-$("pClose").onclick = closePanel;
-document.addEventListener("keydown", e => {
-  if (!focused) return;
-  if (e.key === "Escape") { closePanel(); e.preventDefault(); }
-  if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
-  if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
-});
-$("open").onclick = () => showPiece(active);
-function showPiece(i){
-  go(i);
-  if (scrollY < 4) { openPanel(); return; }
-  pending = i;
-  scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
-  if (scrollY < 4) { pending = null; openPanel(); }
-}
-addEventListener("scroll", () => { if (pending !== null && scrollY < 4) { pending = null; openPanel(); } }, {passive:true});
-$("grid").addEventListener("click", e => { const b = e.target.closest(".piece"); if (b) showPiece(+b.dataset.i); });
-$("pAsk").onclick = () => { const i = active; closePanel(); ask(String(i)); };
-$("commBtn").onclick = () => ask("c");
-function ask(v){
-  $("fabout").value = v;
-  setTimeout(() => {
-    $("contact").scrollIntoView({behavior: reduce ? "auto" : "smooth"});
-    setTimeout(() => $("fname").focus({preventScroll:true}), reduce ? 0 : 700);
-  }, focused ? 260 : 0);
-}
-
-/* ---------- contact form ---------- */
-$("form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const f = e.target, n = $("note"), show = k => { n.textContent = t(k); n.classList.add("on"); };
-  const nm = f.fname.value.trim(), ct = f.fcontact.value.trim(), msg = f.fmsg.value.trim();
-  const okContact = /^\S+@\S+\.\S+$/.test(ct) || ct.replace(/\D/g, "").length >= 9;
-  if (!nm || !okContact || !msg) return show("f.err");
-  const about = f.fabout.options[f.fabout.selectedIndex].text;
-  if (CONTACT.formEndpoint) {
-    show("f.sending"); $("send").disabled = true;
-    try {
-      const r = await fetch(CONTACT.formEndpoint, {method:"POST", headers:{"Content-Type":"application/json", "Accept":"application/json"}, body:JSON.stringify({name:nm, contact:ct, about, message:msg})});
-      if (!r.ok) throw new Error(r.status);
-      show("f.ok"); f.reset();
-    } catch(err) { show("f.fail"); }
-    $("send").disabled = false;
-    return;
+/* pose 0 is a closed bud, 1 an open cup, 2 almost flat on the canvas */
+const POSE = [[1.43,.3,.66,.42],[.5,-.34,.98,.10],[.13,-.1,1,.02]];
+function bend(p, o, t, wind){
+  const a = o < 1 ? 0 : 1, f = o - a, P = POSE[a].map((v,q) => mix(v,POSE[a+1][q],f));
+  const base = P[0] + (p.front ? 0 : -.05) + Math.sin(t*.8+p.i*1.7)*.018 + wind*Math.sin(p.i*2.4+t*2.2)*.05, k = P[1], pos = p.g.attributes.position.array, ds = p.L/NS, half = (p.w1-p.w0)/2;
+  let X = 0, Z = p.front ? .05 : 0;
+  for (let j = 0, v = 0; j <= NS; j++) {
+    const u = j/NS, ang = base + k*u*u*1.3; if (j) { X += Math.cos(ang)*ds; Z += Math.sin(ang)*ds; }
+    for (let q = 0; q <= NW; q++, v += 3) { const w = mix(p.w0,p.w1,q/NW)*mix(1,P[2],Math.min(1,u*2)), e = w/half, lift = P[3]*e*e*u + p.rel[v/3] + Math.sin(e*3+p.i*2+t*.7)*.018*u;
+      const r = X - Math.sin(ang)*lift, z = Z + Math.cos(ang)*lift; pos[v] = r*p.c - w*p.s; pos[v+1] = r*p.s + w*p.c; pos[v+2] = z; }
   }
-  if (CONTACT.email) {
-    location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent("თეart: " + about)}&body=${encodeURIComponent(`${msg}\n\n${nm}\n${ct}`)}`;
-    return show("f.mail");
-  }
-  show("f.none");
-});
+  p.g.attributes.position.needsUpdate = true; p.g.computeVertexNormals();
+}
+{ /* the heart: a raised pod in a ring of upturned stamens */
+  const [l,t] = PARTS.heart, im = imgs.heart, nu = 44, nv = 44, g = gridGeo(nu,nv), P = g.attributes.position.array, V = g.attributes.uv.array;
+  for (let j = 0, o = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, o++) { const x = i/nu*im.width, y = j/nv*im.height, X = l+x-CX, Y = t+y-PAD-CY, r = Math.hypot(X+1,Y-4);
+    P[o*3] = X/U; P[o*3+1] = -Y/U; P[o*3+2] = r < 60 ? .1 + .3*Math.sqrt(1-(r/60)**2) : .1 + .3*Math.pow((r-60)/64,1.2) + .05*Math.sin(Math.atan2(Y,X)*17); V[o*2] = i/nu; V[o*2+1] = 1-j/nv; }
+  g.computeVertexNormals(); var heart = mesh("heart",g); heart.position.z = .1; head.add(heart);
+}
+const stalk = new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3([[0,0,.02],[0,.02,-.7],[.05,.12,-1.7],[.2,.3,-3.4],[.3,.4,-6]].map(a => new T3.Vector3(...a))),60,.06,12), new T3.MeshLambertMaterial({color:0x5f7a34}));
+stalk.castShadow = true; head.add(stalk);
 
-setLang(lang, false);
-
-/* gallery: open and close the full set */
-$("moreBtn").onclick = () => {
-  const g = $("grid"), opening = g.classList.contains("shut");
-  g.classList.toggle("shut", !opening);
-  $("moreBtn").textContent = opening ? t("less") : t("more").replace("{n}", N);
-  $("moreBtn").setAttribute("aria-expanded", opening);
-  if (opening && M) M.animate(".grid .extra", {opacity:[0,1], y:[28,0]}, {duration:.5, delay:M.stagger(.05), ease:[.2,.8,.2,1]});
-  if (!opening) $("works").scrollIntoView({behavior: reduce ? "auto" : "smooth"});
+/* ---------- plants and canvas: they stand up like a pop-up book ---------- */
+const BASE = wy(1225+PAD), folds = [];
+const plant = (n, at, z) => {
+  const [l,t] = PARTS[n], im = imgs[n], pk = peek(n,8), nu = Math.ceil(im.width/8), nv = Math.ceil(im.height/8), g = gridGeo(nu,nv), P = g.attributes.position.array, V = g.attributes.uv.array, hz = new Float32Array((nu+1)*(nv+1));
+  for (let j = 0, o = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, o++) { const x = i/nu*im.width, y = j/nv*im.height, p = pk.at(x,y), w = Math.max(0,Math.min(p[0],p[1])-.45); P[o*3] = wx(l+x); P[o*3+1] = wy(t+y)-BASE; hz[o] = p[3] > .5 ? .06 + w*.26 : NaN; V[o*2] = i/nu; V[o*2+1] = 1-j/nv; }
+  relax(hz,nu+1,nv+1,1); hz.forEach((v,o) => P[o*3+2] = v); g.computeVertexNormals(); const piv = new T3.Group(); piv.position.set(0,BASE,z); piv.add(mesh(n,g,{color:0xdedede})); art.add(piv); folds.push({piv,at,dir:1,s:new Spring(1,42,6.4),tall:n === "stem" ? 1.05 : 0});
 };
-addEventListener("resize", () => { if (colCount() !== cols) renderGrid(); });
-
-/* nav: a pill follows the section you are in, and the hovered link */
-const tabs = $("tabs"), pill = $("pill"), tabLinks = [...tabs.querySelectorAll("a")];
-let current = null;
-function movePill(a){
-  for (const l of tabLinks) l.classList.toggle("lit", l === a);
-  if (!a) { pill.style.opacity = 0; return; }
-  pill.style.opacity = 1; pill.style.width = a.offsetWidth + "px"; pill.style.transform = `translateX(${a.offsetLeft}px)`;
-}
-tabs.addEventListener("pointerover", e => { const a = e.target.closest("a"); if (a) movePill(a); });
-tabs.addEventListener("pointerleave", () => movePill(current));
-const spy = new IntersectionObserver(es => {
-  for (const e of es) if (e.isIntersecting) current = tabLinks.find(l => l.dataset.sec === e.target.id) || null;
-  if (!es.some(e => e.isIntersecting) && scrollY < innerHeight*0.6) current = null;
-  movePill(current);
-}, {rootMargin:"-45% 0px -50% 0px"});
-for (const id of ["hero","works","commission","contact"]) spy.observe($(id));
-
-
-/* call popover */
-let callOpen = false;
-function setCall(open){
-  if (open === callOpen) return;
-  callOpen = open;
-  const p = $("callPop");
-  $("callBtn").setAttribute("aria-expanded", open);
-  if (open) {
-    p.hidden = false;
-    if (M) M.animate(p, {opacity:[0,1], scale:[.9,1], y:[-8,0]}, {type:"spring", visualDuration:.32, bounce:.18});
-  } else {
-    const done = () => { if (!callOpen) { p.hidden = true; p.style.cssText = ""; } };
-    if (M) M.animate(p, {opacity:0, scale:.95, y:-4}, {duration:.15, ease:"easeIn"}).then(done); else done();
-  }
-}
-$("callBtn").onclick = e => { e.stopPropagation(); setCall(!callOpen); };
-document.addEventListener("click", e => { if (callOpen && !e.target.closest(".call")) setCall(false); });
-document.addEventListener("keydown", e => { if (callOpen && e.key === "Escape") { setCall(false); $("callBtn").focus(); } });
-$("callPop").addEventListener("click", e => { if (e.target.closest("a[href]")) setCall(false); });
-
-/* phone menu */
-let menuOpen = false;
-function setMenu(open){
-  menuOpen = open;
-  const m = $("menu"), b = $("burger");
-  b.setAttribute("aria-expanded", open);
-  for (const el of document.querySelectorAll("main, footer")) el.inert = open;
-  if (open) {
-    m.hidden = false; document.documentElement.style.overflow = "hidden";
-    if (M) {
-      M.animate(m, {clipPath:["circle(0% at calc(100% - 60px) 40px)","circle(150% at calc(100% - 60px) 40px)"]}, {duration:.55, ease:[.6,0,.2,1]});
-      M.animate("#menu nav a, #menu .btn", {opacity:[0,1], y:[30,0]}, {duration:.5, delay:M.stagger(.06, {startDelay:.18}), ease:[.2,.8,.2,1]});
-    }
-  } else {
-    document.documentElement.style.overflow = "";
-    const done = () => { m.hidden = true; m.style.clipPath = ""; };
-    if (M) M.animate(m, {clipPath:"circle(0% at calc(100% - 60px) 40px)"}, {duration:.4, ease:[.6,0,.4,1]}).then(done); else done();
-  }
-}
-$("burger").onclick = () => setMenu(!menuOpen);
-$("menu").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
-document.addEventListener("keydown", e => { if (menuOpen && e.key === "Escape") setMenu(false); });
-
-if (M) {
-  M.animate(".hero h1", {opacity:[0,1], y:[24,0]}, {duration:.8, ease:[.2,.8,.2,1]});
-  M.animate(".hero .lede", {opacity:[0,1], y:[14,0]}, {duration:.8, delay:.15, ease:[.2,.8,.2,1]});
-  M.animate(".caption", {opacity:[0,1]}, {duration:.6, delay:.6});
+plant("stem",.34,.02); plant("leaf",.4,.12); plant("bud",.45,.06); plant("left",.49,.2); plant("right",.54,.16);
+{ const c = tex("canvas"), edge = new T3.MeshLambertMaterial({color:0xf3efe8}), b = new T3.Mesh(new T3.BoxGeometry(924/U,7,.16),[edge,edge,edge,edge,new T3.MeshLambertMaterial({map:c}),edge]);
+  b.position.set(0,3.5,-.08); b.castShadow = b.receiveShadow = true; const piv = new T3.Group(); piv.position.y = -3.5; piv.add(b); art.add(piv); folds.push({piv,at:.13,dir:-1,s:new Spring(1,26,6.6),board:true}); }
+/* the wall reads the same shadow map through a wide blur, wider the further the flower is */
+const wall = new T3.Mesh(new T3.PlaneGeometry(13,12), new T3.ShaderMaterial({transparent:true, depthWrite:false, uniforms:{taps:{value:20}, sm:{value:null}, mt:{value:sun.shadow.matrix}, blur:{value:.05}},
+  vertexShader:"uniform mat4 mt; varying vec3 q; void main(){ vec4 w = modelMatrix*vec4(position,1.); vec4 l = mt*w; q = l.xyz/l.w; gl_Position = projectionMatrix*viewMatrix*w; }",
+  fragmentShader:`#include <packing>
+uniform sampler2D sm; uniform float blur, taps; varying vec3 q;
+void main(){ float a = 6.2831*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))), s = 0.;
+  for (int i = 0; i < 32; i++) { if (float(i) >= taps) break; float f = (float(i)+.5)/taps, r = sqrt(f)*blur, g = float(i)*2.39996+a; vec2 u = q.xy + vec2(cos(g),sin(g))*r; if (u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) s += step(unpackRGBAToDepth(texture2D(sm,u)), q.z-.004); }
+  s /= taps; gl_FragColor = vec4(.23,.11,.09, s*s*(3.-2.*s)*.17); }`}));
+/* that blur is drawn small and stretched: it is soft anyway, and costs a fraction */
+const back = new T3.Scene(), film = new T3.Scene(), flat = new T3.OrthographicCamera(-1,1,1,-1,0,1), small = new T3.WebGLRenderTarget(4,4,{depthBuffer:false}); back.add(wall); wall.material.blending = T3.NoBlending;
+{ const m = new T3.Mesh(new T3.PlaneGeometry(2,2), new T3.ShaderMaterial({transparent:true, depthTest:false, depthWrite:false, uniforms:{im:{value:small.texture}}, vertexShader:"varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy,0.,1.); }", fragmentShader:"uniform sampler2D im; varying vec2 v; void main(){ gl_FragColor = vec4(.23,.11,.09,texture2D(im,v).a); }"})); m.frustumCulled = false; film.add(m); }
+function draw(){
+  if (sun.shadow.map) { wall.material.uniforms.sm.value = sun.shadow.map.texture; R.setRenderTarget(small); R.setClearColor(0,0); R.clear(); R.render(back,cam); R.setRenderTarget(null); }
+  R.clear(); if (sun.shadow.map) R.render(film,flat); R.render(scene,cam);
 }
 
-/* ---------- one ribbon through the whole page ---------- */
-if (!gl) {
-  document.documentElement.classList.add("flat");
-  $("flatImg").src = src(ART[0]); $("flatImg").alt = "";
-  $("loading").remove();
-} else {
-  const hero = $("hero"), canvas = $("gl");
-  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-  scene.add(new THREE.HemisphereLight(0xfff6ea, 0x5a4630, 1.0));
-  const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(-3, 6, 6); scene.add(key);
-
-  const V = THREE.Vector3, TAN = Math.tan(THREE.MathUtils.degToRad(20));
-  const R = 9, STEP = 0.34, RIB_Y = 1.55;
-  let D = 12, K = 0.01, Y0 = 0, tailW = 0.2, bowTop = 1e9;
-  const curve = (u, out) => { const th = u*STEP; return out.set(R*Math.sin(th), RIB_Y + 0.12*Math.sin((u + s)*1.3), R*Math.cos(th) - R); };
-
-  const satin = new THREE.MeshStandardMaterial({color:0xfdfbf7, roughness:0.3, metalness:0.12, side:THREE.DoubleSide});
-  const shade = new THREE.MeshBasicMaterial({color:0x2e2010, transparent:true, opacity:0.13, depthWrite:false, side:THREE.DoubleSide});
-
-  function makeStrip(max, withShadow){
-    const g = new THREE.BufferGeometry(), pos = new Float32Array(max*6);
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const idx = []; for (let i = 0; i < max-1; i++) { const a = i*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); } g.setIndex(idx);
-    const m = new THREE.Mesh(g, satin); m.frustumCulled = false; scene.add(m);
-    if (withShadow) { const sh = new THREE.Mesh(g, shade); sh.frustumCulled = false; sh.position.set(0.04, -0.06, -0.12); scene.add(sh); }
-    return {g, pos, max};
-  }
-  const TG = new V(), SD = new V(), BN = new V(), NZ = new V(0,0,1), DV = new V();
-  function fillStrip(st, P, n, width, amp, freq, phase){
-    const pos = st.pos, w = width/2;
-    for (let i = 0; i < n; i++) {
-      TG.subVectors(P[i < n-1 ? i+1 : n-1], P[i > 0 ? i-1 : 0]).normalize();
-      SD.crossVectors(TG, NZ); if (SD.lengthSq() < 1e-8) SD.set(1,0,0); SD.normalize();
-      BN.crossVectors(TG, SD);
-      const tw = amp*Math.sin(i*freq + phase);
-      DV.copy(SD).multiplyScalar(Math.cos(tw)*w).addScaledVector(BN, Math.sin(tw)*w);
-      const p = P[i], o = i*6;
-      pos[o] = p.x + DV.x; pos[o+1] = p.y + DV.y; pos[o+2] = p.z + DV.z;
-      pos[o+3] = p.x - DV.x; pos[o+4] = p.y - DV.y; pos[o+5] = p.z - DV.z;
-    }
-    st.g.attributes.position.needsUpdate = true; st.g.computeVertexNormals(); st.g.setDrawRange(0, (n-1)*6);
-  }
-  const pts = n => Array.from({length:n}, () => new V());
-
-  const SEG = 220, U0 = -4.6, U1 = 4.6;
-  const shelf = makeStrip(SEG+1, false), shelfPts = pts(SEG+1);
-  const TAILN = 480, tail = makeStrip(TAILN, true), tailPts = pts(TAILN), tailPy = new Float32Array(TAILN);
-  const BOWN = 200, bow = makeStrip(BOWN, true), bowPts = pts(BOWN);
-  const BOW2 = 60, bow2 = makeStrip(BOW2, true), bow2Pts = pts(BOW2);
-  const knot = makeStrip(2, false), knotPts = pts(2);
-  const tailT = pts(TAILN), bowT = pts(BOWN), bow2T = pts(BOW2), knotT = pts(2);
-
-  /* artworks */
-  const sc2 = document.createElement("canvas"); sc2.width = sc2.height = 128;
-  const sx = sc2.getContext("2d"), grd = sx.createRadialGradient(64,64,10,64,64,64);
-  grd.addColorStop(0, "rgba(40,26,12,.55)"); grd.addColorStop(1, "rgba(40,26,12,0)");
-  sx.fillStyle = grd; sx.fillRect(0,0,128,128);
-  const shadowTex = new THREE.CanvasTexture(sc2);
-  const loader = new THREE.TextureLoader(), clock = new THREE.Clock();
-  const items = ART.map((a,i) => {
-    const g = new THREE.Group(), body = new THREE.Group();
-    const mat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0});
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(1,1), mat); art.userData.i = i;
-    const mount = new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0}));
-    mount.position.z = -0.01;
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, opacity:0, depthWrite:false}));
-    shadow.position.set(0.06, -0.12, -0.06);
-    const tab = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 1), satin);
-    body.add(shadow, mount, art); g.add(tab, body); scene.add(g);
-    const it = {g, body, art, mount, shadow, tab, mat, h:2.3, w:1.8, born:Infinity, a:0, v:0};
-    loader.load(src(a), tex => {
-      tex.encoding = THREE.sRGBEncoding; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      mat.map = tex; mat.needsUpdate = true;
-      const r = tex.image.width / tex.image.height;
-      it.h = r > 1.15 ? 1.85 : 2.35; it.w = it.h*r; if (it.w > 2.45) { it.w = 2.45; it.h = it.w/r; }
-      art.scale.set(it.w, it.h, 1); mount.scale.set(it.w + 0.16, it.h + 0.16, 1); shadow.scale.set(it.w + 0.9, it.h + 0.9, 1);
-      it.born = clock.getElapsedTime() + (reduce ? -10 : 0.1 + 0.09*Math.min(Math.abs(wrapU(i)), 6));
-      loadedCount++;
-      const L = $("loading");
-      if (L) { L.textContent = t("load").replace("{n}", loadedCount).replace("{t}", N); if (loadedCount === N) { L.style.opacity = 0; setTimeout(() => L.remove(), 450); } }
-    });
-    return it;
-  });
-  const arts = items.map(it => it.art);
-
-  /* page pixels <-> world: the camera slides down with the scroll */
-  const pageRect = el => { const r = el.getBoundingClientRect(); return {top:r.top + scrollY, bottom:r.bottom + scrollY, left:r.left, right:r.right, h:r.height}; };
-  let laid = false, morphing = false;
-  const MORPH = [[tail, tailPts, tailT, TAILN, 1, 0.85, 0.05, 0], [bow, bowPts, bowT, BOWN, 1, 0.55, 0.06, 1], [bow2, bow2Pts, bow2T, BOW2, 1, 0.5, 0.1, 2], [knot, knotPts, knotT, 2, 1.5, 0, 0, 0]];
-  function morphTo(a){
-    let far = 0;
-    for (const [st, P, Tg, n, wk, amp, fq, ph] of MORPH) {
-      for (let i = 0; i < n; i++) {
-        const p = P[i], q = Tg[i];
-        far = Math.max(far, Math.abs(q.x - p.x) + Math.abs(q.y - p.y));
-        if (a >= 1) p.copy(q); else { p.x += (q.x - p.x)*a; p.y += (q.y - p.y)*a; p.z += (q.z - p.z)*a; }
-      }
-      fillStrip(st, P, n, tailW*wk, amp, fq, ph);
-    }
-    for (let i = 0; i < TAILN; i++) tailPy[i] = Y0 - tailPts[i].y/K;
-    return far;
-  }
-  function layout(){
-    const W = innerWidth, H = innerHeight;
-    renderer.setSize(W, H, false); camera.aspect = W/H; camera.updateProjectionMatrix();
-    const sp0 = pageRect($("shelfSpace")), cb = sp0.top, ct = sp0.bottom;
-    const ST = 1.85, SB = -1.45, avail = Math.max(200, ct - cb);
-    const Dw = 3.4/(2*TAN*(W/H)), need = Math.ceil((ST - SB)/(2*Dw*TAN/H));
-    const sps = $("shelfSpace").style, want = Math.min(need, Math.round(H*0.42)) + "px";
-    if (sps.minHeight !== want) { sps.minHeight = want; queueLayout(); }
-    D = Math.max((ST - SB)/avail*H/(2*TAN), Dw);
-    K = 2*D*TAN/H;
-    Y0 = (cb + ct)/2 + ((ST + SB)/2)/K;
-    const toW = (x, y, z) => new V((x - W/2)*K, (Y0 - y)*K, z);
-
-    const m = Math.max(16, Math.min(W*0.035, 64)), Lx = m, Rx = W - m;
-    const hr = pageRect(hero), wk = pageRect($("works")), cm = pageRect($("commission")), cn = pageRect($("contact")), bs = pageRect($("bowSpot"));
-    const bx = (bs.left + bs.right)/2, by = bs.top + bs.h*0.42;
-    const ctrl = [
-      toW(W + 140, Y0 - RIB_Y/K, -1.4),
-      toW(Rx, hr.bottom - H*0.03, 0.1),
-      toW(Rx - m*0.4, wk.top + 80, -0.2),
-      toW(Lx, wk.top + wk.h*0.36, 0.25),
-      toW(Rx, wk.top + wk.h*0.72, -0.25),
-      toW(W*0.5, cm.top + cm.h*0.5, -0.4),
-      toW(Lx*0.6, cn.top + 20, 0.2),
-      toW(Lx*0.6, bs.top + 10, 0.15),
-      toW(bx - 40, by - 50, 0.1),
-      toW(bx, by, 0.05)
-    ];
-    const sp = new THREE.CatmullRomCurve3(ctrl, false, "centripetal").getSpacedPoints(TAILN - 1);
-    for (let i = 0; i < TAILN; i++) tailT[i].copy(sp[i]);
-    tailW = (W < 760 ? 18 : 26)*K;
-
-    const cx = (bx - W/2)*K, cy = (Y0 - by)*K, A = (W < 760 ? 60 : 82)*K, B = A*1.1;
-    for (let i = 0; i < BOWN; i++) {
-      const f = i/(BOWN - 1);
-      if (f < 0.74) { const q = f/0.74*Math.PI*2, sn = Math.sin(q); bowT[i].set(cx + A*sn, cy + B*(0.275*Math.sin(2*q) + 0.45*sn*sn), 0.06*Math.cos(q)); }
-      else { const g = (f - 0.74)/0.26; bowT[i].set(cx + A*0.5*g + A*0.08*Math.sin(g*7), cy - B*1.2*g, 0.03); }
-    }
-    for (let i = 0; i < BOW2; i++) { const g = i/(BOW2 - 1); bow2T[i].set(cx - A*0.45*g - A*0.07*Math.sin(g*7), cy - B*1.1*g, 0.03); }
-    knotT[0].set(cx, cy + tailW*0.75, 0.1); knotT[1].set(cx, cy - tailW*0.75, 0.1);
-    if (!laid || reduce) { morphTo(1); laid = true; } else morphing = true;
-    bowTop = by - B*0.6/K;
-  }
-  let layoutQueued = false;
-  const queueLayout = () => { if (!layoutQueued) { layoutQueued = true; requestAnimationFrame(() => { layoutQueued = false; layout(); }); } };
-  new ResizeObserver(queueLayout).observe(document.body);
-  addEventListener("resize", queueLayout);
-  if (document.fonts) document.fonts.ready.then(queueLayout);
-
-  /* input */
-  let dragging = false, moved = 0, lastX = 0, vel = 0, wheelT = 0, ptrX = -1e4, pvx = 0, ptrIn = false;
-  const pxPerItem = () => Math.max(160, innerWidth*0.3);
-  const ray = new THREE.Raycaster(), mv = new THREE.Vector2();
-  const pick = e => { mv.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); ray.setFromCamera(mv, camera); return ray.intersectObjects(arts)[0]; };
-  addEventListener("pointermove", e => {
-    if (ptrX > -1e3) pvx += e.clientX - ptrX;
-    ptrX = e.clientX; ptrIn = e.clientY < hero.getBoundingClientRect().bottom;
-  }, {passive:true});
-  hero.addEventListener("pointerdown", e => {
-    if (focused || e.target.closest("button, a")) return;
-    dragging = true; moved = 0; lastX = e.clientX; vel = 0;
-    hero.setPointerCapture(e.pointerId); hero.classList.add("drag");
-  });
-  hero.addEventListener("pointermove", e => {
-    if (!dragging) { if (!focused && e.pointerType === "mouse") hero.style.cursor = pick(e) ? "pointer" : ""; return; }
-    const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
-    const du = -dx/pxPerItem(); target += du; vel = du; if (reduce) s = target;
-  });
-  hero.addEventListener("pointerup", e => {
-    if (focused) { if (!e.target.closest("button, a")) { const hit = pick(e); if (!hit || hit.object.userData.i !== active) closePanel(); } return; }
-    if (!dragging) return;
-    dragging = false; hero.classList.remove("drag");
-    if (moved < 6) { const hit = pick(e); if (hit) { const i = hit.object.userData.i; i === active ? showPiece(i) : go(i); } target = Math.round(target); }
-    else target = Math.round(target + (reduce ? 0 : vel*8));
-    if (reduce) s = target;
-  });
-  hero.addEventListener("pointercancel", () => { dragging = false; hero.classList.remove("drag"); target = Math.round(target); });
-  hero.addEventListener("wheel", e => {
-    if (focused) return;
-    const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    if (!side && !e.shiftKey) return;
-    e.preventDefault();
-    target += (side ? e.deltaX : (e.deltaY || e.deltaX))/400;
-    clearTimeout(wheelT); wheelT = setTimeout(() => { target = Math.round(target); if (reduce) s = target; }, 140);
-    if (reduce) s = target;
-  }, {passive:false});
-
-  const TOP = new V(), PJ = new V();
-  const backOut = x => { const c1 = 1.25, c3 = c1 + 1, y = x - 1; return 1 + c3*y*y*y + c1*y*y; };
-    let fb = 0, lastT = 0, fsReady = false;
-  const easeIO = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2;
-  const FT = new V(), FS = new V();
-  function frame(){
-    requestAnimationFrame(frame);
-    const time = clock.getElapsedTime(), tm = reduce ? 0 : time, W = innerWidth, H = innerHeight;
-    const dt = Math.min(0.05, time - lastT); lastT = time;
-    if (!reduce) s += (target - s)*(dragging ? 0.35 : 1 - Math.exp(-dt*(focused ? 3.2 : 5.5)));
-    setActive(wrapI(Math.round(s)));
-
-    /* camera: follows the scroll, or flies up to the front of the shelf */
-    const goal = focused && !closing ? 1 : 0;
-    fb = reduce ? goal : goal > fb ? Math.min(1, fb + dt/1.1) : Math.max(0, fb - dt/0.8);
-    const baseY = (Y0 - scrollY - H/2)*K;
-    if (fb > 0) {
-      const i0 = Math.floor(s), fr = s - i0, a = items[wrapI(i0)], b = items[wrapI(i0 + 1)];
-      const h = (a.h + (b.h - a.h)*fr)*1.1, w = (a.w + (b.w - a.w)*fr)*1.1, mob = W < 760, asp = W/H;
-      const py = RIB_Y + 0.12*Math.sin(s*1.3) - 0.3 - h/2;
-      const dz = Math.max(h/(mob ? 0.4 : 0.74)/(2*TAN), w/(mob ? 0.86 : 0.46)/(2*TAN*asp));
-      FT.set(mob ? 0 : 2*dz*TAN*asp*0.2, py - (mob ? 2*dz*TAN*0.27 : 0), dz);
-      if (!fsReady || reduce) { FS.copy(FT); fsReady = true; } else FS.lerp(FT, 1 - Math.exp(-dt*5));
-    } else fsReady = false;
-    const e = easeIO(fb);
-    camera.position.set(FS.x*e, baseY + (FS.y - baseY)*e, D + (FS.z - D)*e);
-    camera.updateMatrixWorld();
-
-    /* shelf ribbon */
-    const du = (U1 - U0)/SEG;
-    for (let i = 0; i <= SEG; i++) curve(U0 + du*i, shelfPts[i]);
-    fillStrip(shelf, shelfPts, SEG + 1, 0.24, 0.55, 0.9*du, (U0 + s)*0.9 + tm*0.4);
-
-    /* pieces hang and swing */
-    for (let i = 0; i < N; i++) {
-      const it = items[i], u = wrapU(i - s), au = Math.abs(u);
-      const k = Math.min(1, Math.max(0, (time - it.born)/0.95)), drop = 1 - backOut(k);
-      curve(u, TOP);
-      const near = Math.max(0, 1 - au), scl = 1 + 0.1*near, hang = 0.3;
-      it.g.position.set(TOP.x, TOP.y + drop*1.6, TOP.z);
-      it.g.scale.setScalar(scl);
-      it.body.position.y = -(hang/scl + it.h/2);
-      it.tab.scale.y = hang/scl + 0.06;
-      it.tab.position.set(0, -it.tab.scale.y/2 + 0.03, -0.02);
-      if (!reduce) {
-        PJ.copy(it.g.position).project(camera);
-        const dd = ((PJ.x + 1)/2*W - ptrX)/220, fall = ptrIn && !focused ? Math.exp(-dd*dd) : 0;
-        it.v += -pvx*fall*0.00018 - it.a*0.05; it.v *= 0.84;
-        it.a = Math.max(-0.05, Math.min(0.05, it.a + it.v));
-      }
-      it.g.rotation.set(0, u*STEP, it.a + (reduce ? 0 : 0.012*Math.sin(tm*0.6 + i))*(1 - near*0.6) + drop*0.25);
-      const fade = Math.min(1, Math.max(0, (4.2 - au)/1.2))*Math.min(1, k*2.5)*(1 - 0.8*e*Math.min(1, au*1.6));
-      const dim = 0.82 + 0.18*Math.max(0, 1 - Math.min(au, 1.6)/1.6);
-      it.mat.opacity = fade; it.mount.material.opacity = fade; it.shadow.material.opacity = fade*0.9;
-      it.mat.color.setScalar(dim);
-      it.g.visible = fade > 0.01;
-      it.g.renderOrder = -Math.round(au*10);
-    }
-    pvx = 0;
-
-    /* the ribbon glides to a new path when the page changes length */
-    if (morphing && morphTo(1 - Math.exp(-dt*4.5)) < 1e-4) morphing = false;
-
-    /* the ribbon unrolls ahead of the reader and ties a bow at the form */
-    const lim = reduce ? 1e9 : scrollY + H*0.92;
-    let c = 0; while (c < TAILN && tailPy[c] < lim) c++;
-    tail.g.setDrawRange(0, Math.max(0, c - 1)*6);
-    const bp = reduce ? 1 : Math.min(1, Math.max(0, (scrollY + H*0.86 - bowTop)/(H*0.35)));
-    const be = 1 - Math.pow(1 - bp, 2);
-    bow.g.setDrawRange(0, Math.max(0, Math.floor(be*(BOWN - 1)))*6);
-    const b2 = Math.max(0, (bp - 0.7)/0.3);
-    bow2.g.setDrawRange(0, Math.floor(b2*(BOW2 - 1))*6);
-    knot.g.setDrawRange(0, bp > 0.55 ? 6 : 0);
-
-    renderer.render(scene, camera);
-  }
-  layout(); frame();
+/* ---------- stage ---------- */
+let W,H,vw,vh,D; const box = {};
+function size(){ W = innerWidth; H = innerHeight; R.setSize(W,H,false); cam.aspect = W/H; D = 17; vh = 2*D*Math.tan(Math.PI/12); vw = vh*cam.aspect; const m = W < 760;
+  Object.assign(box, m ? {hx:0,hy:vh*.09,hs:Math.min(1.25,vw/4.5),ax:0,ay:vh*.09,as:Math.min(vw*.8/4.62,vh*.62/7)} : {hx:vw*.17,hy:.1,hs:1.42,ax:vw*.19,ay:-.1,as:vh*.8/7});
+  cam.updateProjectionMatrix(); }
+addEventListener("resize",() => { size(); quality(); }); size();
+let mx = 0, my = 0, wind = 0, lx = 0; const px = new Spring(0,30,9), py = new Spring(0,30,9);
+addEventListener("pointermove", e => { mx = e.clientX/W*2-1; my = e.clientY/H*2-1; wind = Math.min(1,wind+Math.abs(mx-lx)*1.4); lx = mx; },{passive:true});
+const tilt = new Spring(-1.38,13,5.2), turn = new Spring(.9,13,5.4), rise = new Spring(-7,16,6), sp = new Spring(0,70,17);
+let t = reduce ? 9 : 0, last = 0;
+function pose(dt){
+  t += dt; wind *= Math.exp(-dt*1.6);
+  sp.to = clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-H)); const p = clamp(sp.step(dt));
+  px.to = mx; py.to = my; const X = px.step(dt), Y = py.step(dt), calm = reduce ? 0 : 1;
+  /* opening */
+  rise.to = 0; if (t > .5) { tilt.to = -.3; turn.to = -.42; }
+  rise.step(dt); tilt.step(dt); turn.step(dt);
+  const fly = ss(p,.1,.62), sway = calm*(1-fly);
+  for (const q of petals) { if (reduce || t > .55 + q.delay || p > .02) q.open.to = 1 + ss(p,.3,.66); bend(q, clamp(q.open.step(dt),0,2), t, wind*calm); }
+  const bloom = clamp(petals[3].open.x); heart.scale.set(mix(.5,1,bloom),mix(.5,1,bloom),mix(.8,1,bloom)*mix(1,.72,fly));
+  /* the artwork, turned so you see how far everything stands off the canvas */
+  const face = ss(p,.62,.94), ry = mix(-.72,0,face) + X*.2*calm*mix(.4,1,face), rx = mix(.2,0,face) + Y*.12*calm*mix(.4,1,face);
+  art.position.set(box.ax, box.ay, mix(-1.5,0,face)); art.rotation.set(rx,ry,0); art.scale.setScalar(box.as);
+  for (const f of folds) { f.s.to = 1 - ss(p,f.at,f.at+.13); const v = f.s.step(dt), k = ss(1-v,.0,.3); f.piv.visible = v < .985; f.piv.rotation.x = f.dir*v*Math.PI/2; f.piv.scale.setScalar(Math.max(.001,k)); if (f.tall) f.piv.scale.y *= f.tall; }
+  /* the poppy flies from open air to its place above the stem */
+  const seat = new T3.Vector3(wx(CX),wy(CY+PAD),.3).applyEuler(art.rotation).multiplyScalar(box.as).add(art.position);
+  head.position.set(mix(box.hx,seat.x,fly), mix(box.hy + rise.x*mix(1,0,fly) + Math.sin(t*.9)*.05*sway, seat.y, fly), mix(.6,seat.z,fly) + Math.sin(fly*Math.PI)*2.2);
+  head.rotation.set(mix(tilt.x + Y*.3*calm,rx,fly), mix(turn.x + X*.55*calm,ry,fly), Math.sin(t*.6)*.03*sway + Math.sin(fly*Math.PI)*.5);
+  head.scale.setScalar(mix(box.hs,box.as,fly)); stalk.scale.z = Math.max(.001,1-ss(fly,.1,.6)); stalk.visible = fly < .6;
+  wall.position.set(sun.target.position.x+1.6,-1.6,mix(-1.9,-2.6,ss(p,.1,.4))); wall.material.uniforms.blur.value = mix(.075,.06,p);
+  sun.position.set(-4.5 + X*5, 6.5 - Y*3.5, 9); sun.target.position.set(mix(box.hx,box.ax,fly)*.9,0,0); 
+  cam.position.set(0,0,D); cam.lookAt(0,0,0);
+  const A = ss(t,1.7,2.6)*(1-ss(p,.04,.13)), B = ss(p,.8,.92), a = $("a").style, b = $("b").style; a.opacity = reduce ? 1-ss(p,.04,.13) : A; b.opacity = B; a.visibility = a.opacity > 0 ? "visible" : "hidden"; b.visibility = B ? "visible" : "hidden";
+  a.transform = `translateY(${(1-ss(t,1.7,2.9))*26*calm - ss(p,.0,.13)*50*calm}px)`; b.transform = `translateY(${(1-B)*30*calm}px)`;
 }
-}
+/* if a device struggles, give up sharpness before smoothness */
+const Q = [[2,2048,32],[1.5,1024,32],[1,1024,24],[.8,1024,24],[.65,1024,20]]; let q = 0, slow = 0, seen = 0, tick = 0;
+function quality(){ const [pr,sm,n] = Q[q]; R.setPixelRatio(Math.min(devicePixelRatio||1,pr)); R.setSize(W,H,false);
+  sun.shadow.mapSize.set(sm,sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } wall.material.uniforms.taps.value = n; const k = Math.min(1,360/H); small.setSize(Math.round(W*k),Math.round(H*k)); }
+quality();
+/* time a few real frames before the curtain goes up, and pick the sharpest setting that stays smooth */
+{ const g = R.getContext(), one = new Uint8Array(4), shot = () => { draw(); g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,one); };
+  for (const p of petals) p.open.x = p.open.to = 1; rise.x = 0; tilt.x = -.3; pose(0);
+  const time = () => { shot(); const a = performance.now(); shot(); shot(); return (performance.now()-a)/2; };
+  /* start in the middle, then step down if it strains or up if there is room */
+ q = 2; quality(); shot(); let ms = time();
+  if (ms > 15) q = ms > 24 ? 4 : 3; else while (q > 0 && ms < 7) { q--; quality(); ms = time(); if (ms > 13) { q++; break; } }
+  quality();
+  if (!reduce) { for (const p of petals) p.open.x = p.open.to = p.open.v = 0; rise.x = -7; tilt.x = -1.38; } last = performance.now(); }
+function frame(now){ requestAnimationFrame(frame); const raw = (now-last)/1000||0; last = now;
+  if (raw < .5) { slow += raw; if (++seen === 24) { if (slow/seen > .024 && q < Q.length-1) { q++; quality(); } slow = seen = 0; } }
+  pose(Math.min(.06,raw)); if (q > 1) { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = (tick ^= 1) === 1; } draw(); }
+requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
