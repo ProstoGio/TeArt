@@ -36,7 +36,9 @@ export function AdminShell({ lang, admin, demo, unread, panels }: { lang: Lang; 
             {demo && <p className="demo">{t.demo}</p>}
             {/* Secondary actions live here rather than in the header, which has to fit a 360px phone. */}
             <div className="who">
-              <span>{tpl(t.common.signedInAs, { email: admin.email })}</span>
+              <span className="who-mail" title={tpl(t.common.signedInAs, { email: admin.email })}>
+                {admin.email}
+              </span>
               <span className="who-links">
                 <a href="/" target="_blank" rel="noopener">
                   {t.nav.viewSite}
@@ -44,15 +46,17 @@ export function AdminShell({ lang, admin, demo, unread, panels }: { lang: Lang; 
                 <SignOutButton />
               </span>
             </div>
-            <details className="help">
-              <summary>{t.help.title}</summary>
-              <ul>
-                {t.help.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </details>
           </>
+        }
+        outro={
+          <details className="help">
+            <summary>{t.help.title}</summary>
+            <ul>
+              {t.help.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </details>
         }
       />
     </AdminProviders>
@@ -71,28 +75,5 @@ export function SetupNotice({ lang }: { lang: Lang }) {
         <p className="lead">{t.setup.text}</p>
       </div>
     </main>
-  )
-}
-
-/** Shown while the session is checked and the data loads: the header and a few placeholder rows. */
-export function AdminLoading() {
-  return (
-    <>
-      <header className="a-top">
-        <div className="a-bar">
-          <span className="a-brand" translate="no">
-            <Logo />
-          </span>
-        </div>
-        <div className="a-tabs a-tabs-skel" aria-hidden="true" />
-      </header>
-      <main className="a-main" aria-busy="true">
-        <div className="a-skel" aria-hidden="true">
-          {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} />
-          ))}
-        </div>
-      </main>
-    </>
   )
 }

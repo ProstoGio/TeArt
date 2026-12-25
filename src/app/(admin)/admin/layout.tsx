@@ -15,10 +15,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#A78760' }
 
 /** The admin shares no CSS or scripts with the public page. */
+/** Runs before anything is drawn: tells the loading screen which tab is opening. */
+const markTab = "document.documentElement.dataset.tab=new URLSearchParams(location.search).get('tab')||'works'"
+
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ka" className={`${serif.variable} ${sans.variable}`}>
-      <body className="admin">{children}</body>
+    <html lang="ka" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+      <body className="admin">
+        <script dangerouslySetInnerHTML={{ __html: markTab }} />
+        {children}
+      </body>
     </html>
   )
 }

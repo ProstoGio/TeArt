@@ -34,13 +34,16 @@ export function LoginForm() {
       })
       await signOut(auth)
       if (res.ok) {
+        // The button stays busy until the admin page replaces this one.
         router.replace('/admin')
         router.refresh()
         return
       }
       const body = (await res.json().catch(() => ({}))) as { error?: string }
+      setBusy(false)
       setError(body.error === 'not-admin' ? t.login.errors.notAdmin : body.error === 'not-configured' ? t.login.errors.notConfigured : t.login.errors.generic)
     } catch (err) {
+      setBusy(false)
       const code = (err as { code?: string }).code ?? ''
       setError(
         ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(code)
@@ -49,8 +52,6 @@ export function LoginForm() {
             ? t.login.errors.tooMany
             : t.login.errors.generic,
       )
-    } finally {
-      setBusy(false)
     }
   }
 

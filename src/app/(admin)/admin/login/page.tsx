@@ -1,14 +1,14 @@
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
-import { AdminLoading } from '@/components/admin/AdminShell'
+import { LoginLoading } from '@/components/admin/Loading'
 import { LoginForm } from '@/components/admin/LoginForm'
 import { AdminProviders, LangSwitch } from '@/components/admin/ui'
 import { getAdmin, adminLang } from '@/lib/server/session'
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<AdminLoading />}>
+    <Suspense fallback={<LoginLoading />}>
       <Login />
     </Suspense>
   )

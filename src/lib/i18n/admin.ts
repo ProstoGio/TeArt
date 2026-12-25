@@ -57,7 +57,7 @@ const en = {
   },
   works: {
     title: 'Works',
-    add: 'Add a work',
+    add: 'Add',
     search: 'Search works',
     empty: 'No works yet. Add the first one.',
     noMatch: 'No works match your search.',
@@ -121,7 +121,7 @@ const en = {
     gone: 'A deleted work',
   },
   info: {
-    title: 'Site info and texts',
+    title: 'Site info',
     contact: 'Contact and links',
     phone: 'Phone for calling',
     phoneHint: 'With the country code, for example +995568260147.',
@@ -267,7 +267,7 @@ const ka: AdminDict = {
   },
   works: {
     title: 'ნამუშევრები',
-    add: 'ნამუშევრის დამატება',
+    add: 'დამატება',
     search: 'ნამუშევრის ძებნა',
     empty: 'ნამუშევრები ჯერ არ არის. დაამატეთ პირველი.',
     noMatch: 'ძებნის შედეგად არაფერი მოიძებნა.',
@@ -331,7 +331,7 @@ const ka: AdminDict = {
     gone: 'წაშლილი ნამუშევარი',
   },
   info: {
-    title: 'ინფორმაცია და ტექსტები',
+    title: 'ინფორმაცია',
     contact: 'კონტაქტი და ბმულები',
     phone: 'ტელეფონი დასარეკად',
     phoneHint: 'ქვეყნის კოდით, მაგალითად +995568260147.',

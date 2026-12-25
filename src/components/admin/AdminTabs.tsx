@@ -17,6 +17,7 @@ export const tabHref = (tab: AdminTab) => (tab === 'works' ? '/admin' : `/admin?
 export function AdminTabs({
   bar,
   intro,
+  outro,
   navLabel,
   labels,
   unread,
@@ -24,6 +25,7 @@ export function AdminTabs({
 }: {
   bar: ReactNode
   intro: ReactNode
+  outro: ReactNode
   navLabel: string
   labels: Record<AdminTab, string>
   unread: number
@@ -60,6 +62,7 @@ export function AdminTabs({
             {panels[tab]}
           </div>
         ))}
+        {outro}
       </main>
     </>
   )
