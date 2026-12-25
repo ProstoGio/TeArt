@@ -16,12 +16,17 @@ const Head = ({ w, button }: { w: string; button?: string }) => (
     {button && <Pill w={button} />}
   </div>
 )
-const Field = ({ w }: { w: string }) => (
+const Field = ({ w, hint }: { w: string; hint?: boolean }) => (
   <div className="field">
     <span className="label">
       <Line w={w} />
     </span>
     <span className="sk sk-input" />
+    {hint && (
+      <p className="hint">
+        <Line w="75%" />
+      </p>
+    )}
   </div>
 )
 const times = (n: number, item: (i: number) => ReactNode) => Array.from({ length: n }, (_, i) => item(i))
@@ -128,15 +133,19 @@ export function AdminLoading() {
             <h3>
               <Line w="11rem" />
             </h3>
-            <div className="row2">{times(4, (i) => <Field key={i} w="9rem" />)}</div>
+            <div className="row2">{times(4, (i) => <Field key={i} w="9rem" hint={i % 2 === 0} />)}</div>
             {times(3, (i) => <Field key={i} w="5rem" />)}
           </div>
         </div>
         <div data-sk="admins">
           <Head w="8rem" />
           <div className="policy">
-            <Line w="95%" />
-            <Line w="60%" />
+            <Line w="97%" />
+            <span className="sk-phone">
+              <Line w="92%" />
+              <Line w="96%" />
+            </span>
+            <Line w="50%" />
           </div>
           <div className="card rcard">
             <b>
