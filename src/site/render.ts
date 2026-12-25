@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import depth from '../data/depth.json'
+import { formatPrice } from '../lib/format'
+import { sizedUrl } from '../lib/images'
+import type { Localized, PublicData, TextKey, Work } from '../lib/schema'
+
+/* Builds the public page: page.html is the layout, site.css and site.js go inside it, and the
+   {{…}} marks are filled with what the owner saved. Everything from the database is escaped. */
+
+const file = (name: string) => readFileSync(path.join(process.cwd(), 'src', 'site', name), 'utf8')
+const page = file('page.html')
+const css = file('site.css')
+const js = file('site.js')
+
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+const lines = (s: string) => esc(s).replace(/\r?\n/g, '<br>')
+const en = (v: Localized) => v.en || v.ka
+/** Both languages in one place; the page's lang attribute decides which one shows. */
+const both = (ka: string, english: string) => `<span class="tt"><span data-l="ka" lang="ka">${ka}</span><span data-l="en" lang="en">${english}</span></span>`
+
+const ratio = (w: Work) => Math.round((w.image!.width / w.image!.height) * 10_000) / 10_000
+const caption = (w: Work, cm: string, sold: string) => esc([w.size && `${w.size} ${cm}`, w.available ? formatPrice(w.price) : sold].filter(Boolean).join(', '))
+
+function card(w: Work) {
+  const ar = ratio(w)
+  const [width, height] = ar >= 1 ? [760, Math.round(760 / ar)] : [Math.round(760 * ar), 760]
+  const text = (name: string, small: string) => `<b>${esc(name)}</b><small>${small}</small>`
+  return `<button class="work" type="button" data-w="${w.id}" style="--ar:${ar}"><span class="im"><img src="${esc(sizedUrl(w.image!, 760))}" width="${width}" height="${height}" alt="" loading="lazy"></span>${both(text(w.name.ka, caption(w, 'სმ', 'გაყიდულია')), text(en(w.name), caption(w, 'cm', 'Sold')))}</button>`
+}
+
+/** Rows of three. A last row with one or two pictures gets an empty space, so they don't grow huge. */
+export function wall(works: Work[]) {
+  const rows: string[] = []
+  for (let i = 0; i < works.length; i += 3) {
+    const row = works.slice(i, i + 3)
+    const space = row.length < 3 && works.length > 3 ? Math.max(0, 2.9 - row.reduce((n, w) => n + ratio(w), 0)) : 0
+    rows.push(`<div class="row rv">${row.map(card).join('')}${space ? `<i style="flex:${space.toFixed(3)} 1 0"></i>` : ''}</div>`)
+  }
+  return rows.join('\n')
+}
+
+/* The three overlapping pictures. Each place has a fixed area, so a photo of any shape fits:
+   the first hangs from the left edge, the other two from the right. */
+const PLACES = [{ area: 0.28844, left: 0 }, { area: 0.28529, right: 1 }, { area: 0.27348, right: 0.98 }]
+type Depth = { src: string; width: number; height: number; layers: { src: string; width: number; height: number; style: string }[] }
+
+export function hero(works: Work[]) {
+  return works
+    .map((w, i) => {
+      const place = PLACES[i]
+      const width = Math.min(0.62, Math.sqrt(place.area * ratio(w)))
+      const left = place.left ?? place.right! - width
+      // The photos that came with the site have flowers cut out as separate raised layers.
+      const layered = (depth as Record<string, Depth>)[w.image!.publicId]
+      const img = (cls: string, p: { src: string; width: number; height: number }, style = '') =>
+        `<img class="${cls}" src="${esc(p.src)}" width="${p.width}" height="${p.height}" alt="" draggable="false"${style && ` style="${style}"`}>`
+      const base = layered ?? { src: sizedUrl(w.image!, 1400), width: w.image!.width, height: w.image!.height, layers: [] }
+      return `<button class="rb" type="button" style="--i:${i};left:${(left * 100).toFixed(1)}%;width:${(width * 100).toFixed(1)}%"><span class="card">${img('ph', base)}${base.layers.map((l) => img('ly', l, l.style)).join('')}</span></button>`
+    })
+    .join('')
+}
+
+const icon = {
+  instagram: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle class="fill" cx="17.4" cy="6.6" r="1.2"/>',
+  facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  tiktok: '<path d="M14 3v12.2a4.3 4.3 0 1 1-4.3-4.3M14 3c.3 3 2.3 5 5.5 5.2"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6.5l9 6.5 9-6.5"/>',
+}
+function social({ social: s, email }: PublicData['site']) {
+  const item = (href: string, art: string, label: string, out = true) =>
+    `<li><a href="${esc(href)}"${out ? ' target="_blank" rel="noopener me"' : ''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${art}</svg>${label}</a></li>`
+  return [
+    s.instagram && item(s.instagram, icon.instagram, 'Instagram'),
+    s.facebook && item(s.facebook, icon.facebook, 'Facebook'),
+    s.tiktok && item(s.tiktok, icon.tiktok, 'TikTok'),
+    email && item(`mailto:${email}`, icon.mail, `<span>${both('ელფოსტა', 'Email')}</span>`, false),
+  ].filter(Boolean).join('')
+}
+
+export function renderPage({ site, works, year }: PublicData): string {
+  const front = works.filter((w) => w.heroSlot !== null).sort((a, b) => a.heroSlot! - b.heroSlot!).slice(0, 3)
+  const data = {
+    front: front.map((w) => w.id),
+    line: [site.texts.line.ka, en(site.texts.line)],
+    works: works.map((w) => ({
+      f: w.id, s: w.size, p: formatPrice(w.price), sold: !w.available, ar: ratio(w), th: sizedUrl(w.image!, 760), im: sizedUrl(w.image!, 1800),
+      ka: [w.name.ka, w.desc.ka], en: [en(w.name), en(w.desc)],
+    })),
+  }
+  const fill: Record<string, string> = {
+    css, js, hero: hero(front), wall: wall(works), social: social(site), year: String(year),
+    phone: esc(site.phone), phoneDisplay: esc(site.phoneDisplay), whatsapp: (site.whatsapp || site.phone).replace(/\D/g, ''),
+    // "<" is written as \u003c so no text can close the script element.
+    data: JSON.stringify(data).replace(/[<\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`),
+  }
+  return page.replace(/\{\{(?:(t|ka|en):)?(\w+)\}\}/g, (_, kind: string | undefined, key: string) => {
+    if (!kind) return fill[key]
+    const v = site.texts[key as TextKey]
+    return kind === 't' ? both(lines(v.ka), lines(en(v))) : lines(kind === 'ka' ? v.ka : en(v))
+  })
+}

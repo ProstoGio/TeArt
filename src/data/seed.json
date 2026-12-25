@@ -1,0 +1,357 @@
+{
+  "settings": {
+    "phone": "+995568260147",
+    "phoneDisplay": "+995 568 260 147",
+    "whatsapp": "",
+    "email": "tea.kvernadze@gmail.com",
+    "social": {
+      "instagram": "https://instagram.com/kvernadze_tea",
+      "facebook": "https://facebook.com/tea.kvernadze27",
+      "tiktok": ""
+    },
+    "texts": {
+      "worksTitle": {
+        "ka": "ყველა ნამუშევარი",
+        "en": "All works"
+      },
+      "step1Title": {
+        "ka": "მოგვწერეთ",
+        "en": "Write to us"
+      },
+      "step1Text": {
+        "ka": "აირჩიეთ ნამუშევარი ან აღწერეთ ყვავილები, ფერები და ზომა.",
+        "en": "Choose a piece, or describe the flowers, colours and size."
+      },
+      "step2Title": {
+        "ka": "შევთანხმდეთ",
+        "en": "Agree the details"
+      },
+      "step2Text": {
+        "ka": "გიპასუხებთ ფასით, ჩარჩოს არჩევანითა და მზადების ვადით. გადახდა მხოლოდ შეთანხმების შემდეგ.",
+        "en": "You get a reply with the price, framing options and how long it takes. You pay only once we've agreed."
+      },
+      "step3Title": {
+        "ka": "მიიღეთ",
+        "en": "Receive it"
+      },
+      "step3Text": {
+        "ka": "დასრულებულ ნამუშევარს ფრთხილად შევფუთავთ და გადმოგცემთ.",
+        "en": "The finished piece is packed with care and handed over to you."
+      },
+      "commissionButton": {
+        "ka": "შეკვეთის აღწერა",
+        "en": "Describe a commission"
+      },
+      "contactTitle": {
+        "ka": "დაგვიკავშირდით",
+        "en": "Get in touch"
+      },
+      "contactLead": {
+        "ka": "შეკითხვა ნამუშევარზე, შეკვეთა ან საჩუქარი? დაწერეთ რამდენიმე სიტყვა და პირადად გიპასუხებთ.",
+        "en": "A question about a piece, a commission or a gift? Write a few lines and you'll get a personal reply."
+      },
+      "about": {
+        "ka": "აბრეშუმის ლენტით ქარგვა XVIII საუკუნის საფრანგეთში გავრცელდა: მით სამეფო კარის კაბებსა და ბალიშებს ამშვენებდნენ. ლენტა ძაფზე გაცილებით ფართოა, ამიტომ ყოველი ფურცელი მოცულობითი და ბზინვარე გამოდის, ისევე როგორც ცოცხალი ყვავილი.",
+        "en": "Silk ribbon embroidery spread through 18th-century France, where it decorated court gowns and cushions. A ribbon is far wider than thread, so every petal comes out with real volume and sheen, the way a living flower does."
+      },
+      "footer": {
+        "ka": "აბრეშუმის ლენტით ნაქარგი სურათები, ხელით შექმნილი.",
+        "en": "Pictures embroidered with silk ribbon, made by hand."
+      },
+      "technique": {
+        "ka": "აბრეშუმის ლენტით ქარგვა მოხატულ ტილოზე",
+        "en": "Silk ribbon embroidery on painted canvas"
+      },
+      "edition": {
+        "ka": "ორიგინალი, ერთადერთი",
+        "en": "Original, one of a kind"
+      },
+      "commissionTitle": {
+        "ka": "თქვენი ყვავილები, თქვენს ფერებში",
+        "en": "Your flowers, in your colours"
+      },
+      "commissionLead": {
+        "ka": "თუ მოგეწონათ უკვე გაყიდული ნამუშევარი, ან სხვა რამ გაქვთ ჩაფიქრებული, შეგიქმნით მსგავსს სასურველი ზომით და ფერებით.",
+        "en": "If a piece you love is already sold, or you have something else in mind, we can make a similar one in the size and colours you want."
+      },
+      "artist": {
+        "ka": "თეა კვერნაძე",
+        "en": "Tea Kvernadze"
+      },
+      "line": {
+        "ka": "აბრეშუმის ლენტით ნაქარგი ყვავილები",
+        "en": "Flowers embroidered in silk ribbon"
+      },
+      "searchText": {
+        "ka": "აბრეშუმის ლენტით ნაქარგი სურათები. ორიგინალები და შეკვეთით შექმნილი ნამუშევრები.",
+        "en": "Pictures embroidered with silk ribbon. Originals and pieces made to order."
+      }
+    }
+  },
+  "works": [
+    {
+      "id": "sunflowers",
+      "name": {
+        "ka": "მზესუმზირები კალათში",
+        "en": "Sunflowers in a basket"
+      },
+      "desc": {
+        "ka": "სამი მზესუმზირა და გვირილები წნულ კალათში. ფურცლები ოქროსფერი ატლასის ლენტითაა ნაქარგი.",
+        "en": "Three sunflowers and daisies in a woven basket, petals stitched from golden satin ribbon."
+      },
+      "size": "50 × 37",
+      "price": 900,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/sunflowers.webp",
+        "width": 1400,
+        "height": 1039
+      },
+      "heroSlot": 2,
+      "order": 1
+    },
+    {
+      "id": "white-blossom",
+      "name": {
+        "ka": "თეთრი ყვავილობა",
+        "en": "White blossom"
+      },
+      "desc": {
+        "ka": "თეთრი და ვარდისფერი ყვავილობა კობალტისფერ ლარნაკში.",
+        "en": "White and pink blossom in a cobalt vase."
+      },
+      "size": "30 × 40",
+      "price": 680,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/white-blossom.webp",
+        "width": 1027,
+        "height": 1400
+      },
+      "heroSlot": 1,
+      "order": 2
+    },
+    {
+      "id": "rose-dancer",
+      "name": {
+        "ka": "ვარდების მოცეკვავე",
+        "en": "The rose dancer"
+      },
+      "desc": {
+        "ka": "მოცეკვავე, რომლის კაბაც წითელი ლენტის ვარდების ნამგალად იქცევა.",
+        "en": "A dancer whose skirt turns into a crescent of red ribbon roses."
+      },
+      "size": "40 × 40",
+      "price": 950,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/rose-dancer.webp",
+        "width": 1367,
+        "height": 1400
+      },
+      "heroSlot": null,
+      "order": 3
+    },
+    {
+      "id": "poppy",
+      "name": {
+        "ka": "წითელი ყაყაჩო",
+        "en": "A red poppy"
+      },
+      "desc": {
+        "ka": "ერთი დიდი ყაყაჩო ველური გვირილების თავზე.",
+        "en": "One large poppy rising over wild chamomile."
+      },
+      "size": "30 × 45",
+      "price": 520,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/poppy.webp",
+        "width": 924,
+        "height": 1400
+      },
+      "heroSlot": null,
+      "order": 4
+    },
+    {
+      "id": "hydrangea",
+      "name": {
+        "ka": "ვარდისფერი ჰორტენზიები",
+        "en": "Pink hydrangeas"
+      },
+      "desc": {
+        "ka": "ჰორტენზიის მრგვალი ყვავილედები ფერმკრთალ ფაიფურის თასში.",
+        "en": "Round heads of pink hydrangea in a pale porcelain bowl."
+      },
+      "size": "50 × 35",
+      "price": 820,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/hydrangea.webp",
+        "width": 1400,
+        "height": 996
+      },
+      "heroSlot": 3,
+      "order": 5
+    },
+    {
+      "id": "spring-basket",
+      "name": {
+        "ka": "გაზაფხულის კალათა",
+        "en": "Spring basket"
+      },
+      "desc": {
+        "ka": "იასამანი, მიმოზა, გვირილები და ვარდები წნულ კალათში.",
+        "en": "Lilac, mimosa, daisies and roses heaped in a wicker basket."
+      },
+      "size": "30 × 40",
+      "price": 780,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/spring-basket.webp",
+        "width": 1050,
+        "height": 1400
+      },
+      "heroSlot": null,
+      "order": 6
+    },
+    {
+      "id": "lilac-jar",
+      "name": {
+        "ka": "იასამანი მინის ქილაში",
+        "en": "Lilac in a glass jar"
+      },
+      "desc": {
+        "ka": "ორი ელფერის იასამანი ატლასის ფოთლებით, მუქ მწვანე ჩარჩოში.",
+        "en": "Two shades of lilac with satin leaves, in a deep green frame."
+      },
+      "size": "40 × 40",
+      "price": 750,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/lilac-jar.webp",
+        "width": 1400,
+        "height": 1380
+      },
+      "heroSlot": null,
+      "order": 7
+    },
+    {
+      "id": "peach-roses",
+      "name": {
+        "ka": "ატმისფერი ვარდები",
+        "en": "Peach roses"
+      },
+      "desc": {
+        "ka": "ატმისფერი ვარდები მინის ჭიქაში, ჯერ კიდევ საქარგავ რგოლში.",
+        "en": "Peach roses in a glass goblet, still in the embroidery hoop."
+      },
+      "size": "30 × 40",
+      "price": 620,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/peach-roses.webp",
+        "width": 970,
+        "height": 1400
+      },
+      "heroSlot": null,
+      "order": 8
+    },
+    {
+      "id": "pomegranates",
+      "name": {
+        "ka": "ბროწეულები",
+        "en": "Pomegranates"
+      },
+      "desc": {
+        "ka": "მწიფე ბროწეულები აყვავებული ტოტის ქვეშ, მარცვლები მძივებითაა ნაქარგი.",
+        "en": "Ripe pomegranates under a flowering branch, seeds stitched in beads."
+      },
+      "size": "40 × 30",
+      "price": 720,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/pomegranates.webp",
+        "width": 1400,
+        "height": 1031
+      },
+      "heroSlot": null,
+      "order": 9
+    },
+    {
+      "id": "winter-bird",
+      "name": {
+        "ka": "ზამთრის სტუმარი",
+        "en": "Winter guest"
+      },
+      "desc": {
+        "ka": "პატარა ჩიტი თოვლიან ფიჭვზე, გირჩებსა და წითელ კენკრას შორის.",
+        "en": "A small bird on snowy pine, among cones and red berries."
+      },
+      "size": "30 × 42",
+      "price": 650,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/winter-bird.webp",
+        "width": 985,
+        "height": 1400
+      },
+      "heroSlot": null,
+      "order": 10
+    },
+    {
+      "id": "lilac-blue-vase",
+      "name": {
+        "ka": "ვარდისფერი და ლურჯი იასამანი",
+        "en": "Pink and blue lilac"
+      },
+      "desc": {
+        "ka": "ვარდისფერი და ლურჯი იასამანი მრგვალ ლარნაკში.",
+        "en": "Pink and blue lilac spilling from a round vase."
+      },
+      "size": "45 × 45",
+      "price": 850,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/lilac-blue-vase.webp",
+        "width": 1400,
+        "height": 1392
+      },
+      "heroSlot": null,
+      "order": 11
+    },
+    {
+      "id": "lilac-gold-vase",
+      "name": {
+        "ka": "იასამანი ლურჯ ხავერდზე",
+        "en": "Lilac on blue velvet"
+      },
+      "desc": {
+        "ka": "იასამანი მაღალ ოქროსფერ ლარნაკში, მოხატულ ლურჯ ხავერდზე, ჩამოცვენილი ყვავილებით.",
+        "en": "Lilac in a tall gold vase over painted blue velvet, with fallen sprigs."
+      },
+      "size": "30 × 40",
+      "price": 700,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/lilac-gold-vase.webp",
+        "width": 1039,
+        "height": 1400
+      },
+      "heroSlot": null,
+      "order": 12
+    }
+  ]
+}

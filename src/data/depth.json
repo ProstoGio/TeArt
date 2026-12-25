@@ -1,0 +1,65 @@
+{
+ "/img/white-blossom.webp": {
+  "src": "/img/depth/white-blossom.webp",
+  "width": 1027,
+  "height": 1400,
+  "layers": [
+   {
+    "src": "/img/depth/blo1.webp",
+    "width": 734,
+    "height": 576,
+    "style": "left:0.00%;top:12.60%;width:100.00%;--z:26"
+   },
+   {
+    "src": "/img/depth/blo2.webp",
+    "width": 364,
+    "height": 310,
+    "style": "left:21.66%;top:35.30%;width:49.59%;--z:54"
+   },
+   {
+    "src": "/img/depth/blo3.webp",
+    "width": 174,
+    "height": 179,
+    "style": "left:17.17%;top:76.40%;width:23.71%;--z:40"
+   }
+  ]
+ },
+ "/img/sunflowers.webp": {
+  "src": "/img/depth/sunflowers.webp",
+  "width": 1400,
+  "height": 1039,
+  "layers": [
+   {
+    "src": "/img/depth/sun1.webp",
+    "width": 697,
+    "height": 467,
+    "style": "left:10.00%;top:3.50%;width:69.70%;--z:26"
+   },
+   {
+    "src": "/img/depth/sun2.webp",
+    "width": 360,
+    "height": 331,
+    "style": "left:43.60%;top:21.83%;width:36.00%;--z:54"
+   }
+  ]
+ },
+ "/img/hydrangea.webp": {
+  "src": "/img/depth/hydrangea.webp",
+  "width": 1400,
+  "height": 996,
+  "layers": [
+   {
+    "src": "/img/depth/hyd1.webp",
+    "width": 678,
+    "height": 527,
+    "style": "left:26.90%;top:0.00%;width:67.80%;--z:26"
+   },
+   {
+    "src": "/img/depth/hyd2.webp",
+    "width": 296,
+    "height": 313,
+    "style": "left:39.90%;top:29.40%;width:29.60%;--z:54"
+   }
+  ]
+ }
+}

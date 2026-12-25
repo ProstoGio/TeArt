@@ -1,0 +1,172 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import seed from '@/data/seed.json'
+import type { MessageInput } from '@/lib/schema'
+
+/* The admin actions, first sign-in, and contact form, against an in-memory Firestore. */
+
+vi.mock('server-only', () => ({}))
+const updateTag = vi.fn()
+vi.mock('next/cache', () => ({ updateTag: (t: string) => updateTag(t) }))
+const after = vi.fn<(fn: () => unknown) => void>()
+vi.mock('next/server', () => ({ after: (fn: () => unknown) => after(fn) }))
+vi.mock('@/lib/server/data', () => ({ SITE_TAG: 'site' }))
+const destroyImage = vi.fn(async (id: string) => void id)
+vi.mock('@/lib/server/cloudinary', () => ({ destroyImage: (id: string) => destroyImage(id), signUploadParams: () => null }))
+
+const { memoryFirestore, seedStore } = await import('@/lib/server/demo-store')
+let mem = memoryFirestore()
+let configured = true
+const auth = {
+  getUserByEmail: vi.fn(async () => Promise.reject(new Error('none'))),
+  createUser: vi.fn(async () => ({ uid: 'new-uid' })),
+  getUser: vi.fn(async () => ({ email: 'x@example.com' })),
+  generatePasswordResetLink: vi.fn(async () => 'https://link'),
+  revokeRefreshTokens: vi.fn(async () => {}),
+  deleteUser: vi.fn(async () => {}),
+}
+vi.mock('@/lib/server/firebase', () => ({ db: () => mem.db, adminAuth: async () => auth, demoMode: () => false, firebaseConfigured: () => configured }))
+class AdminAuthError extends Error {}
+const requireAdmin = vi.fn()
+vi.mock('@/lib/server/session', () => ({ AdminAuthError, requireAdmin: () => requireAdmin() }))
+
+const actions = await import('@/lib/server/actions/admin')
+const { POST } = await import('@/app/api/message/route')
+const { firstSetup } = await import('@/lib/server/first-setup')
+const { readMessages, readWorks } = await import('@/lib/server/records')
+
+const work = (id: string) => structuredClone(seed.works.find((w) => w.id === id)!)
+const stored = (path: string) => mem.store.get(path) as Record<string, unknown>
+
+beforeEach(() => {
+  mem = memoryFirestore()
+  seedStore(mem.store)
+  configured = true
+  vi.clearAllMocks()
+  requireAdmin.mockResolvedValue({ uid: 'owner', email: 'o@example.com' })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+describe('without a sign-in', () => {
+  const args: Record<string, unknown[]> = {
+    getWorkForEdit: ['poppy'], saveWork: [work('poppy')], setWorkFlag: ['poppy', 'available', false], moveWork: ['poppy', 1], deleteWork: ['poppy'], signUpload: ['x'],
+    setMessageStatus: ['m1', 'answered'], deleteMessage: ['m1'], saveSettings: [seed.settings], inviteAdmin: ['a@example.com'], adminPasswordLink: ['someone'], removeAdmin: ['someone'],
+  }
+  const exported = Object.entries(actions).filter(([, v]) => typeof v === 'function')
+  it('every action is covered here', () => expect(exported.map(([n]) => n).sort()).toEqual(Object.keys(args).sort()))
+  it.each(exported)('%s is refused and changes nothing', async (name, fn) => {
+    requireAdmin.mockRejectedValue(new AdminAuthError())
+    const before = JSON.stringify([...mem.store])
+    expect(await (fn as (...a: unknown[]) => Promise<unknown>)(...args[name])).toEqual({ ok: false, error: 'auth' })
+    expect(JSON.stringify([...mem.store])).toBe(before)
+    expect(updateTag).not.toHaveBeenCalled()
+    expect(auth.createUser).not.toHaveBeenCalled()
+  })
+})
+
+describe('works', () => {
+  it('adds a work at the end with a readable id, and refreshes the site', async () => {
+    const { id: _, order: __, ...input } = work('poppy')
+    void _, __
+    expect(await actions.saveWork({ ...input, name: { ka: 'ახალი ია', en: '' }, size: '30x40 სმ' })).toEqual({ ok: true, data: { id: 'akhali-ia' } })
+    expect(stored('works/akhali-ia')).toMatchObject({ order: 13, size: '30 × 40' })
+    expect(updateTag).toHaveBeenCalledWith('site')
+  })
+  it('never overwrites a work with the same name, or takes a reserved id', async () => {
+    const { id: _, ...input } = work('poppy')
+    void _
+    expect(await actions.saveWork({ ...input, name: { ka: 'ა', en: 'Hydrangea' } })).toMatchObject({ data: { id: 'hydrangea-2' } })
+    expect(await actions.saveWork({ ...input, name: { ka: 'ა', en: 'Contact' } })).toMatchObject({ data: { id: 'contact-2' } })
+  })
+  it('keeps the place in the gallery when editing', async () => {
+    await actions.saveWork({ ...work('poppy'), order: 99, price: 1 })
+    expect(stored('works/poppy')).toMatchObject({ order: work('poppy').order, price: 1 })
+  })
+  it('gives a hero place to one work only', async () => {
+    await actions.saveWork({ ...work('poppy'), heroSlot: 1 })
+    expect(stored('works/poppy').heroSlot).toBe(1)
+    expect(stored('works/white-blossom').heroSlot).toBeNull()
+  })
+  it('refuses a visible work without a photo, a bad price and an empty name', async () => {
+    expect(await actions.saveWork({ ...work('poppy'), image: null })).toEqual({ ok: false, error: 'invalid:image' })
+    expect(await actions.saveWork({ ...work('poppy'), price: -1 })).toEqual({ ok: false, error: 'invalid:price' })
+    expect(await actions.saveWork({ ...work('poppy'), name: { ka: ' ', en: 'x' } })).toEqual({ ok: false, error: 'invalid:name.ka' })
+    await actions.saveWork({ ...work('poppy'), image: null, visible: false })
+    expect(await actions.setWorkFlag('poppy', 'visible', true)).toEqual({ ok: false, error: 'invalid:image' })
+  })
+  it('moves works past each other, and stops at the ends', async () => {
+    await actions.moveWork('white-blossom', -1)
+    expect((await readWorks()).slice(0, 2).map((w) => w.id)).toEqual(['white-blossom', 'sunflowers'])
+    await actions.moveWork('white-blossom', -1)
+    expect((await readWorks())[0].id).toBe('white-blossom')
+  })
+  it('removes the old photo only after a replacement is saved', async () => {
+    await actions.saveWork({ ...work('poppy'), image: { publicId: 'teart/works/a-1', width: 10, height: 10 } })
+    await actions.deleteWork('poppy')
+    for (const [fn] of after.mock.calls) await fn()
+    expect(destroyImage.mock.calls.map((c) => c[0])).toEqual(['/img/poppy.webp', 'teart/works/a-1'])
+    expect(mem.store.has('works/poppy')).toBe(false)
+  })
+})
+
+describe('settings and admins', () => {
+  it('saves texts, and refuses an unsafe link or a missing Georgian text', async () => {
+    const s = structuredClone(seed.settings)
+    s.texts.line.ka = 'ახალი'
+    expect(await actions.saveSettings(s)).toEqual({ ok: true, data: null })
+    expect((stored('settings/site').texts as typeof s.texts).line.ka).toBe('ახალი')
+    expect(await actions.saveSettings({ ...s, social: { ...s.social, instagram: 'javascript:alert(1)' } })).toEqual({ ok: false, error: 'invalid:social.instagram' })
+    s.texts.line.ka = ''
+    expect(await actions.saveSettings(s)).toEqual({ ok: false, error: 'invalid:texts.line.ka' })
+  })
+  it('you can’t remove yourself or someone who isn’t an admin', async () => {
+    mem.store.set('admins/owner', {})
+    mem.store.set('admins/b', {})
+    expect(await actions.removeAdmin('owner')).toEqual({ ok: false, error: 'self' })
+    await actions.removeAdmin('stranger')
+    expect(auth.deleteUser).not.toHaveBeenCalled()
+    await actions.removeAdmin('b')
+    expect(mem.store.has('admins/b')).toBe(false)
+  })
+  it('the first sign-in sets everything up once, and only for the chosen email', async () => {
+    mem.store.clear()
+    expect(await firstSetup({ uid: 'u', email: 'tea@example.com' })).toBe(false)
+    vi.stubEnv('FIRST_ADMIN_EMAIL', 'Tea@example.com')
+    expect(await firstSetup({ uid: 'x', email: 'other@example.com' })).toBe(false)
+    expect(mem.store.size).toBe(0)
+    expect(await firstSetup({ uid: 'u', email: 'tea@example.com' })).toBe(true)
+    expect(mem.store.size).toBe(14)
+    expect(await firstSetup({ uid: 'u2', email: 'tea@example.com' })).toBe(false)
+    vi.unstubAllEnvs()
+  })
+})
+
+describe('contact form', () => {
+  const good: Partial<MessageInput> & Record<string, unknown> = { name: 'Nino', phone: '+995555123456', country: 'GE', email: '', social: '', about: 'poppy', message: 'Hello', lang: 'en', website: '', elapsedMs: 9000 }
+  let ip = 0
+  const send = (body: unknown, headers: Record<string, string> = {}) =>
+    POST(new Request('https://teart.test/api/message', { method: 'POST', headers: { origin: 'https://teart.test', host: 'teart.test', 'x-forwarded-for': `1.1.1.${++ip}`, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }))
+
+  it('saves a message for the admin page without extra fields', async () => {
+    expect(await (await send(good)).json()).toEqual({ ok: true })
+    const [m] = await readMessages()
+    expect(m).toMatchObject({ name: 'Nino', phone: '+995555123456', about: 'poppy', status: 'new' })
+    expect(m).not.toHaveProperty('website')
+  })
+  it('needs a name, a message and one contact', async () => {
+    for (const bad of [{ name: '' }, { message: ' ' }, { phone: '' }, { email: 'nope' }, { phone: '555' }]) expect((await send({ ...good, ...bad })).status).toBe(400)
+    expect((await send('not json')).status).toBe(400)
+    expect(await readMessages()).toHaveLength(0)
+  })
+  it('refuses other sites, drops bots quietly and slows down repeats', async () => {
+    expect((await send(good, { origin: 'https://evil.test' })).status).toBe(403)
+    expect((await send({ ...good, website: 'x' })).status).toBe(200)
+    expect((await send({ ...good, elapsedMs: 200 })).status).toBe(200)
+    expect(await readMessages()).toHaveLength(0)
+    expect((await send(good, { 'x-forwarded-for': '9.9.9.9' })).status).toBe(200)
+    expect((await send(good, { 'x-forwarded-for': '9.9.9.9' })).status).toBe(429)
+  })
+  it('says so honestly when the database isn’t connected', async () => {
+    configured = false
+    expect(await (await send(good)).json()).toEqual({ ok: false, error: 'unavailable' })
+  })
+})

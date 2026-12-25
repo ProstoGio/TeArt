@@ -1,4 +1,18 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# keys and secrets: never commit these
+.env
+.env.*
+!.env.example
+*service-account*.json
+*firebase-adminsdk*.json
 .vercel
+
 .DS_Store
 Thumbs.db
 *.txt
+!fonts/README.txt
+!public/fonts/README.txt

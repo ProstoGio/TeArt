@@ -1,0 +1,77 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import seed from '@/data/seed.json'
+import { adminDict } from '@/lib/i18n/admin'
+import { settingsSchema, TEXT_KEYS, workSchema } from '@/lib/schema'
+import { hero, renderPage, wall } from '@/site/render'
+
+vi.mock('server-only', () => ({}))
+const site = () => settingsSchema.parse(structuredClone(seed.settings))
+const works = () => seed.works.map((w) => workSchema.parse(w))
+const render = (s = site(), w = works()) => renderPage({ site: s, works: w, year: 2026 })
+afterEach(() => vi.unstubAllEnvs())
+
+describe('public page', () => {
+  it('fills every mark and shows every work', () => {
+    const html = render()
+    expect(html.match(/\{\{(t|ka|en)?:?\w+\}\}/g)).toBeNull()
+    expect(html.match(/class="work"/g)).toHaveLength(12)
+    expect(html.match(/class="rb"/g)).toHaveLength(3)
+    expect(html).toContain('50 × 37 სმ, 900 ₾')
+  })
+  it('uses every editable text', () => {
+    const s = site()
+    for (const k of TEXT_KEYS) s.texts[k] = { ka: `KA-${k}`, en: `EN-${k}` }
+    const html = render(s)
+    for (const k of TEXT_KEYS) expect(html).toContain(`KA-${k}`)
+  })
+  it('never lets a saved text become code', () => {
+    const s = site()
+    const w = works()
+    s.texts.about.ka = '<img src=x onerror=alert(1)>'
+    s.texts.line.ka = '</script><script>alert(2)</script>'
+    w[0].name.ka = '"><script>alert(3)</script>{{css}}'
+    const html = render(s, w)
+    expect(html).not.toContain('<img src=x')
+    expect(html).not.toMatch(/<script>alert/)
+    expect(html.match(/<\/script>/g)).toHaveLength(2)
+  })
+  it('shows sold, no price, no size and missing English', () => {
+    const [a, b] = works()
+    const row = wall([{ ...a, available: false }, { ...b, price: null, size: '', name: { ka: 'ია', en: '' } }])
+    expect(row).toContain('50 × 37 სმ, გაყიდულია')
+    expect(row).toContain('<b>ია</b><small></small></span><span data-l="en" lang="en"><b>ია</b>')
+  })
+  it('uses a photo uploaded to Cloudinary, whole, in any shape', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'demo')
+    const tall = { ...works()[0], image: { publicId: 'teart/works/x-1', version: 5, width: 1000, height: 2000 } }
+    expect(hero([tall, tall, tall])).toContain('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1400,h_1400/v5/teart/works/x-1')
+    expect(render(site(), [])).toContain('"works":[]')
+  })
+  it('hides links left empty', () => {
+    const s = site()
+    s.email = ''
+    s.social.facebook = ''
+    const html = render(s)
+    expect(html).not.toContain('mailto:')
+    expect(html).not.toContain('facebook.com')
+  })
+})
+
+describe('safety', () => {
+  it('the demo admin opens only on previews without a Firebase key', async () => {
+    const { demoMode } = await import('@/lib/server/firebase')
+    const state = (env: string, key: string) => {
+      vi.stubEnv('VERCEL_ENV', env)
+      vi.stubEnv('FIREBASE_SERVICE_ACCOUNT', key)
+      return demoMode()
+    }
+    expect(state('preview', '')).toBe(true)
+    expect(state('preview', '{}')).toBe(false)
+    expect(state('production', '')).toBe(false)
+    expect(state('', '')).toBe(false)
+  })
+  it('both admin languages have the same texts', () => {
+    const keys = (o: object, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]))
+    expect(keys(adminDict.ka)).toEqual(keys(adminDict.en))
+  })
+})

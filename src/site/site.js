@@ -1,0 +1,294 @@
+// Small texts the script needs, [Georgian, English]. Texts the owner edits come from the database (see render.ts).
+const U={
+ "cm": [
+  "სმ",
+  "cm"
+ ],
+ "other": [
+  "English",
+  "ქართული"
+ ],
+ "f.ph": [
+  "ზომა, ფერები, როდისთვის გჭირდებათ…",
+  "Size, colours, when you need it…"
+ ],
+ "o.comm": [
+  "ახალი შეკვეთა",
+  "A new commission"
+ ],
+ "o.other": [
+  "სხვა შეკითხვა",
+  "Something else"
+ ],
+ "prev": [
+  "წინა ნამუშევარი",
+  "Previous artwork"
+ ],
+ "next": [
+  "შემდეგი ნამუშევარი",
+  "Next artwork"
+ ],
+ "close": [
+  "დახურვა",
+  "Close"
+ ],
+ "sold": [
+  "გაყიდულია",
+  "Sold"
+ ],
+ "f.sending": [
+  "იგზავნება…",
+  "Sending…"
+ ],
+ "f.ok": [
+  "გმადლობთ! შეტყობინება მივიღეთ და მალე გიპასუხებთ.",
+  "Thank you! Your message arrived and you’ll get a reply soon."
+ ],
+ "n.fail": [
+  "შეტყობინება ვერ გაიგზავნა. სცადეთ ცოტა ხანში ხელახლა ან დაგვირეკეთ.",
+  "The message couldn’t be sent. Try again in a moment, or call us."
+ ],
+ "n.limit": [
+  "ამ მოწყობილობიდან უკვე მივიღეთ შეტყობინება. სცადეთ ცოტა ხანში ან დაგვირეკეთ.",
+  "We already have a message from you. Try again a little later, or call us."
+ ],
+ "f.country": [
+  "ქვეყნის კოდი",
+  "Country code"
+ ],
+ "n.name": [
+  "დაწერეთ თქვენი სახელი.",
+  "Write your name."
+ ],
+ "n.one": [
+  "დატოვეთ ტელეფონი, ელფოსტა ან სოციალური ქსელი, რომ გიპასუხოთ.",
+  "Leave a phone number, email or social account so we can reply."
+ ],
+ "n.phone": [
+  "შეამოწმეთ ტელეფონის ნომერი.",
+  "Check the phone number."
+ ],
+ "n.mail": [
+  "შეამოწმეთ ელფოსტის მისამართი.",
+  "Check the email address."
+ ],
+ "n.msg": [
+  "დაწერეთ შეტყობინება.",
+  "Write a message."
+ ],
+ "n.off": [
+  "ფორმა ჯერ არ მუშაობს და შეტყობინება არ გაიგზავნა. ამასობაში დაგვირეკეთ ან მოგვწერეთ WhatsApp-ზე: ტელეფონის ღილაკი ზემოთაა.",
+  "The form isn’t working yet, so your message was not sent. For now, call or write on WhatsApp with the phone button at the top."
+ ],
+ "c.aria": [
+  "დაგვირეკეთ ან მოგვწერეთ",
+  "Call or message us"
+ ]
+};
+const ART=D.works;
+const CC=[["AF","93","ავღანეთი","Afghanistan"],["AL","355","ალბანეთი","Albania"],["DZ","213","ალჟირი","Algeria"],["AD","376","ანდორა","Andorra"],["AO","244","ანგოლა","Angola"],["AG","1268","ანტიგუა და ბარბუდა","Antigua & Barbuda"],["AR","54","არგენტინა","Argentina"],["AM","374","სომხეთი","Armenia"],["AW","297","არუბა","Aruba"],["AU","61","ავსტრალია","Australia"],["AT","43","ავსტრია","Austria"],["AZ","994","აზერბაიჯანი","Azerbaijan"],["BS","1242","ბაჰამის კუნძულები","Bahamas"],["BH","973","ბაჰრეინი","Bahrain"],["BD","880","ბანგლადეში","Bangladesh"],["BB","1246","ბარბადოსი","Barbados"],["BY","375","ბელარუსი","Belarus"],["BE","32","ბელგია","Belgium"],["BZ","501","ბელიზი","Belize"],["BJ","229","ბენინი","Benin"],["BM","1441","ბერმუდა","Bermuda"],["BT","975","ბუტანი","Bhutan"],["BO","591","ბოლივია","Bolivia"],["BA","387","ბოსნია და ჰერცეგოვინა","Bosnia & Herzegovina"],["BW","267","ბოტსვანა","Botswana"],["BR","55","ბრაზილია","Brazil"],["BN","673","ბრუნეი","Brunei"],["BG","359","ბულგარეთი","Bulgaria"],["BF","226","ბურკინა-ფასო","Burkina Faso"],["BI","257","ბურუნდი","Burundi"],["KH","855","კამბოჯა","Cambodia"],["CM","237","კამერუნი","Cameroon"],["CA","1","კანადა","Canada"],["CV","238","კაბო-ვერდე","Cape Verde"],["KY","1345","კაიმანის კუნძულები","Cayman Islands"],["CF","236","ცენტრალური აფრიკის რესპუბლიკა","Central African Republic"],["TD","235","ჩადი","Chad"],["CL","56","ჩილე","Chile"],["CN","86","ჩინეთი","China"],["CO","57","კოლუმბია","Colombia"],["KM","269","კომორის კუნძულები","Comoros"],["CG","242","კონგო - ბრაზავილი","Congo - Brazzaville"],["CD","243","კონგო - კინშასა","Congo - Kinshasa"],["CR","506","კოსტა-რიკა","Costa Rica"],["CI","225","კოტ-დივუარი","Côte d’Ivoire"],["HR","385","ხორვატია","Croatia"],["CU","53","კუბა","Cuba"],["CW","599","კიურასაო","Curaçao"],["CY","357","კვიპროსი","Cyprus"],["CZ","420","ჩეხეთი","Czechia"],["DK","45","დანია","Denmark"],["DJ","253","ჯიბუტი","Djibouti"],["DM","1767","დომინიკა","Dominica"],["DO","1809","დომინიკელთა რესპუბლიკა","Dominican Republic"],["EC","593","ეკვადორი","Ecuador"],["EG","20","ეგვიპტე","Egypt"],["SV","503","სალვადორი","El Salvador"],["GQ","240","ეკვატორული გვინეა","Equatorial Guinea"],["ER","291","ერიტრეა","Eritrea"],["EE","372","ესტონეთი","Estonia"],["SZ","268","სვაზილენდი","Eswatini"],["ET","251","ეთიოპია","Ethiopia"],["FO","298","ფარერის კუნძულები","Faroe Islands"],["FJ","679","ფიჯი","Fiji"],["FI","358","ფინეთი","Finland"],["FR","33","საფრანგეთი","France"],["GF","594","საფრანგეთის გვიანა","French Guiana"],["PF","689","საფრანგეთის პოლინეზია","French Polynesia"],["GA","241","გაბონი","Gabon"],["GM","220","გამბია","Gambia"],["GE","995","საქართველო","Georgia"],["DE","49","გერმანია","Germany"],["GH","233","განა","Ghana"],["GI","350","გიბრალტარი","Gibraltar"],["GR","30","საბერძნეთი","Greece"],["GL","299","გრენლანდია","Greenland"],["GD","1473","გრენადა","Grenada"],["GP","590","გვადელუპა","Guadeloupe"],["GT","502","გვატემალა","Guatemala"],["GN","224","გვინეა","Guinea"],["GW","245","გვინეა-ბისაუ","Guinea-Bissau"],["GY","592","გაიანა","Guyana"],["HT","509","ჰაიტი","Haiti"],["HN","504","ჰონდურასი","Honduras"],["HK","852","ჰონკონგის სპეციალური ადმინისტრაციული რეგიონი, ჩინეთი","Hong Kong SAR China"],["HU","36","უნგრეთი","Hungary"],["IS","354","ისლანდია","Iceland"],["IN","91","ინდოეთი","India"],["ID","62","ინდონეზია","Indonesia"],["IR","98","ირანი","Iran"],["IQ","964","ერაყი","Iraq"],["IE","353","ირლანდია","Ireland"],["IL","972","ისრაელი","Israel"],["IT","39","იტალია","Italy"],["JM","1876","იამაიკა","Jamaica"],["JP","81","იაპონია","Japan"],["JO","962","იორდანია","Jordan"],["KZ","7","ყაზახეთი","Kazakhstan"],["KE","254","კენია","Kenya"],["KI","686","კირიბატი","Kiribati"],["XK","383","კოსოვო","Kosovo"],["KW","965","ქუვეითი","Kuwait"],["KG","996","ყირგიზეთი","Kyrgyzstan"],["LA","856","ლაოსი","Laos"],["LV","371","ლატვია","Latvia"],["LB","961","ლიბანი","Lebanon"],["LS","266","ლესოთო","Lesotho"],["LR","231","ლიბერია","Liberia"],["LY","218","ლიბია","Libya"],["LI","423","ლიხტენშტაინი","Liechtenstein"],["LT","370","ლიეტუვა","Lithuania"],["LU","352","ლუქსემბურგი","Luxembourg"],["MO","853","მაკაოს სპეციალური ადმინისტრაციული რეგიონი, ჩინეთი","Macao SAR China"],["MG","261","მადაგასკარი","Madagascar"],["MW","265","მალავი","Malawi"],["MY","60","მალაიზია","Malaysia"],["MV","960","მალდივები","Maldives"],["ML","223","მალი","Mali"],["MT","356","მალტა","Malta"],["MH","692","მარშალის კუნძულები","Marshall Islands"],["MQ","596","მარტინიკა","Martinique"],["MR","222","მავრიტანია","Mauritania"],["MU","230","მავრიკი","Mauritius"],["MX","52","მექსიკა","Mexico"],["FM","691","მიკრონეზია","Micronesia"],["MD","373","მოლდოვა","Moldova"],["MC","377","მონაკო","Monaco"],["MN","976","მონღოლეთი","Mongolia"],["ME","382","მონტენეგრო","Montenegro"],["MA","212","მაროკო","Morocco"],["MZ","258","მოზამბიკი","Mozambique"],["MM","95","მიანმარი (ბირმა)","Myanmar (Burma)"],["NA","264","ნამიბია","Namibia"],["NR","674","ნაურუ","Nauru"],["NP","977","ნეპალი","Nepal"],["NL","31","ნიდერლანდები","Netherlands"],["NC","687","ახალი კალედონია","New Caledonia"],["NZ","64","ახალი ზელანდია","New Zealand"],["NI","505","ნიკარაგუა","Nicaragua"],["NE","227","ნიგერი","Niger"],["NG","234","ნიგერია","Nigeria"],["KP","850","ჩრდილოეთ კორეა","North Korea"],["MK","389","ჩრდილოეთ მაკედონია","North Macedonia"],["NO","47","ნორვეგია","Norway"],["OM","968","ომანი","Oman"],["PK","92","პაკისტანი","Pakistan"],["PW","680","პალაუ","Palau"],["PS","970","პალესტინის ტერიტორიები","Palestinian Territories"],["PA","507","პანამა","Panama"],["PG","675","პაპუა-ახალი გვინეა","Papua New Guinea"],["PY","595","პარაგვაი","Paraguay"],["PE","51","პერუ","Peru"],["PH","63","ფილიპინები","Philippines"],["PL","48","პოლონეთი","Poland"],["PT","351","პორტუგალია","Portugal"],["PR","1787","პუერტო-რიკო","Puerto Rico"],["QA","974","კატარი","Qatar"],["RE","262","რეუნიონი","Réunion"],["RO","40","რუმინეთი","Romania"],["RU","7","რუსეთი","Russia"],["RW","250","რუანდა","Rwanda"],["KN","1869","სენტ-კიტსი და ნევისი","St. Kitts & Nevis"],["LC","1758","სენტ-ლუსია","St. Lucia"],["VC","1784","სენტ-ვინსენტი და გრენადინები","St. Vincent & Grenadines"],["WS","685","სამოა","Samoa"],["SM","378","სან-მარინო","San Marino"],["ST","239","სან-ტომე და პრინსიპი","São Tomé & Príncipe"],["SA","966","საუდის არაბეთი","Saudi Arabia"],["SN","221","სენეგალი","Senegal"],["RS","381","სერბეთი","Serbia"],["SC","248","სეიშელის კუნძულები","Seychelles"],["SL","232","სიერა-ლეონე","Sierra Leone"],["SG","65","სინგაპური","Singapore"],["SK","421","სლოვაკეთი","Slovakia"],["SI","386","სლოვენია","Slovenia"],["SB","677","სოლომონის კუნძულები","Solomon Islands"],["SO","252","სომალი","Somalia"],["ZA","27","სამხრეთ აფრიკის რესპუბლიკა","South Africa"],["KR","82","სამხრეთ კორეა","South Korea"],["SS","211","სამხრეთ სუდანი","South Sudan"],["ES","34","ესპანეთი","Spain"],["LK","94","შრი-ლანკა","Sri Lanka"],["SD","249","სუდანი","Sudan"],["SR","597","სურინამი","Suriname"],["SE","46","შვედეთი","Sweden"],["CH","41","შვეიცარია","Switzerland"],["SY","963","სირია","Syria"],["TW","886","ტაივანი","Taiwan"],["TJ","992","ტაჯიკეთი","Tajikistan"],["TZ","255","ტანზანია","Tanzania"],["TH","66","ტაილანდი","Thailand"],["TL","670","ტიმორ-ლესტე","Timor-Leste"],["TG","228","ტოგო","Togo"],["TO","676","ტონგა","Tonga"],["TT","1868","ტრინიდადი და ტობაგო","Trinidad & Tobago"],["TN","216","ტუნისი","Tunisia"],["TR","90","თურქეთი","Türkiye"],["TM","993","თურქმენეთი","Turkmenistan"],["TV","688","ტუვალუ","Tuvalu"],["UG","256","უგანდა","Uganda"],["UA","380","უკრაინა","Ukraine"],["AE","971","არაბთა გაერთიანებული საამიროები","United Arab Emirates"],["GB","44","გაერთიანებული სამეფო","United Kingdom"],["US","1","ამერიკის შეერთებული შტატები","United States"],["UY","598","ურუგვაი","Uruguay"],["UZ","998","უზბეკეთი","Uzbekistan"],["VU","678","ვანუატუ","Vanuatu"],["VA","379","ქალაქი ვატიკანი","Vatican City"],["VE","58","ვენესუელა","Venezuela"],["VN","84","ვიეტნამი","Vietnam"],["YE","967","იემენი","Yemen"],["ZM","260","ზამბია","Zambia"],["ZW","263","ზიმბაბვე","Zimbabwe"]]; // country, dial code, name in Georgian and English
+const $=id=>document.getElementById(id),all=(s,r=document)=>[...r.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const hero=$('hero'),dlg=$('dlg'),dimg=$('dimg'),nav=$('nav'),lang=$('lang');
+const cards=all('.work'),order=cards.map(c=>c.dataset.w),art=n=>ART.find(a=>a.f===n),rbs=all('.rb'),front=D.front;
+let L='ka',on=-1,cur=null,heroSeen=true;
+const t=k=>U[k][L==='ka'?0:1];
+// Puts both languages into an element; the page's lang attribute decides which one shows.
+const duo=(e,ka,en,flip)=>{const b=document.createElement('span');b.className='tt';
+  for(const [l,x] of [['ka',ka],['en',en]]){const s=document.createElement('span');s.dataset.l=l;s.lang=flip?(l==='ka'?'en':'ka'):l;s.textContent=x;b.append(s)}
+  e.replaceChildren(b)};
+const say=(e,k)=>duo(e,...U[k]);
+
+/* ---- opening ---- */
+// The line at the bottom works like a museum label: it names the picture being pointed at.
+function label(){const a=on<0?null:art(front[on]);a?duo($('line'),a.ka[0],a.en[0]):duo($('line'),...D.line);rbs.forEach((r,i)=>r.classList.toggle('on',i===on))}
+rbs.forEach((r,i)=>{
+  const set=v=>{on=v;label()};
+  r.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&set(i));
+  r.addEventListener('pointerleave',()=>set(-1));
+  r.addEventListener('focus',()=>r.matches(':focus-visible')&&set(i));
+  r.addEventListener('blur',()=>set(-1));
+  r.addEventListener('click',()=>open(front[i],r.querySelector('.ph')));
+});
+// The pictures follow the mouse; without one (phones) they sway slowly by themselves.
+function tilt(){
+  const w=document.getElementById('stack');let x=0,y=0,tx=0,ty=0,seen=-1e9;
+  hero.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v));tx=c((e.clientX-r.left-r.width/2)/r.width);ty=c((e.clientY-r.top-r.height/2)/r.height);seen=performance.now()});
+  (function step(t){
+    requestAnimationFrame(step);
+    if(!heroSeen||dlg.open)return; // nothing to move while it is out of view
+    const idle=t-seen>2500,gx=idle?Math.sin(t/2100)*.6:tx,gy=idle?Math.cos(t/2900)*.4:ty;
+    x+=(gx-x)*.06;y+=(gy-y)*.06;
+    w.style.setProperty('--ry',(x*13).toFixed(2));w.style.setProperty('--rx',(-y*10).toFixed(2));
+  })(performance.now());
+}
+
+// The flower finishes first, then the logo moves aside and the pictures come in.
+Promise.all([wait(calm?0:3000),Promise.race([wait(8000),Promise.all(all('.rb img').map(i=>i.decode().catch(()=>{})))])]).then(()=>{
+  hero.classList.add('still');if(!front.length)return;hero.classList.add('open');setTimeout(()=>hero.classList.add('ready'),calm?0:2700);if(!calm)tilt();
+});
+
+// Both background flowers turn with the scroll, forwards and back.
+const flowers=[document.querySelector('.sun'),document.querySelector('.comm .bg')];
+let turning=0;
+const turn=()=>{turning=0;const y=scrollY,h=innerHeight,c=$('commission');
+  if(y<h*1.2)flowers[0].style.rotate=y*.08+'deg';
+  const d=y-c.offsetTop;if(Math.abs(d)<h*1.6)flowers[1].style.rotate=d*.08+'deg'};
+if(!calm){addEventListener('scroll',()=>{turning=turning||requestAnimationFrame(turn)},{passive:true});turn()}
+
+/* ---- navigation ---- */
+let here=null;
+function dot(){
+  const d=nav.querySelector('.dot'),a=here&&nav.querySelector(`a[href="#${here}"]`);
+  all('a',nav).forEach(x=>x===a?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
+  d.style.opacity=a?1:0;if(a){d.style.width=a.offsetWidth+'px';d.style.transform=`translateX(${a.offsetLeft}px)`}
+}
+new IntersectionObserver(([e])=>{heroSeen=e.isIntersecting;document.body.classList.toggle('past',e.intersectionRatio<.35)},{threshold:[0,.35]}).observe(hero);
+const spy=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)here=e.target.id==='hero'?null:e.target.id}dot()},{rootMargin:'-45% 0px -54% 0px'});
+['hero','works','commission','contact'].forEach(i=>spy.observe($(i)));
+addEventListener('resize',dot);document.fonts&&document.fonts.addEventListener('loadingdone',dot);
+const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');rise.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+all('.rv').forEach(e=>rise.observe(e));
+all('.work img').forEach(i=>{const ok=()=>i.parentNode.classList.add('ok');i.complete&&i.naturalWidth?ok():i.addEventListener('load',ok)});
+
+/* ---- one work, close up: it grows out of the picture you pressed and returns to it ---- */
+const spring={duration:460,easing:'cubic-bezier(.32,.72,0,1)'};
+let from=null,leaving=false,shown=0;
+// A slow computer may skip frames; never let the page wait on an animation longer than it should take.
+const ended=(a,ms)=>Promise.race([a.finished.catch(()=>{}),wait(ms+120)]);
+const fly=(a,b)=>`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`;
+function fill(n){
+  const a=art(n),id=++shown;cur=n;
+  dimg.style.setProperty('--ar',a.ar);dimg.src=a.th;dimg.alt=a[L][0];
+  const big=new Image();big.src=a.im;big.decode().then(()=>{if(id===shown)dimg.src=big.src}).catch(()=>{});
+  duo($('dt'),a.ka[0],a.en[0]);duo($('dd'),a.ka[1],a.en[1]);$('ds').parentNode.classList.toggle('nosize',!a.s);duo($('ds'),`${a.s} ${U.cm[0]}`,`${a.s} ${U.cm[1]}`);a.sold?say($('dp'),'sold'):$('dp').textContent=a.p;$('dn').textContent=`${order.indexOf(n)+1} / ${order.length}`;
+}
+function open(n,el,push=true){
+  if(dlg.open)return;
+  from=el;fill(n);dlg.classList.remove('bye');dlg.showModal();document.documentElement.style.overflow='hidden';
+  if(push)history.pushState({w:n},'','#'+n);
+  if(el&&!calm)dimg.animate([{transform:fly(el.getBoundingClientRect(),dimg.getBoundingClientRect())},{transform:'none'}],spring);
+}
+function hide(){
+  if(!dlg.open||leaving)return;leaving=true;
+  const at=dimg.getBoundingClientRect();dimg.getAnimations().forEach(a=>a.cancel());dimg.style.transform='';
+  const home=dimg.getBoundingClientRect(),el=from&&(front.includes(cur)&&from.classList.contains('ph')&&from===rbs[front.indexOf(cur)].querySelector('.ph')?from:cards[order.indexOf(cur)].querySelector('.im')),b=el&&el.getBoundingClientRect();
+  const near=b&&b.bottom>0&&b.top<innerHeight;dlg.classList.add('bye');
+  const end=calm||!near?[{opacity:1,transform:fly(at,home)},{opacity:0,transform:fly(at,home)}]:[{transform:fly(at,home)},{transform:fly(b,home)}];
+  const done=()=>{leaving=false;dlg.close();dimg.getAnimations().forEach(a=>a.cancel());document.documentElement.style.overflow=''};
+  const ms=calm?150:near?380:220;ended(dimg.animate(end,{duration:ms,easing:spring.easing,fill:'forwards'}),ms).then(done);
+}
+const shut=()=>history.state&&history.state.w?history.back():hide();
+addEventListener('popstate',()=>{const n=location.hash.slice(1);order.includes(n)?dlg.open?fill(n):open(n,null,false):hide()});
+dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
+$('shut').addEventListener('click',shut);
+document.querySelector('.pic').addEventListener('click',e=>e.target!==dimg&&shut());
+cards.forEach(c=>c.addEventListener('click',()=>open(c.dataset.w,c.querySelector('.im'))));
+function go(d,x=0){
+  const n=order[(order.indexOf(cur)+d+order.length)%order.length],w=innerWidth;
+  const swap=()=>{fill(n);history.replaceState({w:n},'','#'+n);dimg.style.transform='';if(!calm)dimg.animate([{transform:`translateX(${d*w*.35}px)`,opacity:0},{transform:'none',opacity:1}],{duration:340,easing:spring.easing})};
+  if(calm)return swap();
+  ended(dimg.animate([{transform:`translateX(${x}px)`,opacity:1},{transform:`translateX(${-d*w*.45+x*.3}px)`,opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'}),150).then(()=>{if(leaving||!dlg.open)return;dimg.getAnimations().forEach(a=>a.cancel());swap()});
+}
+$('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+// Swipe: the picture stays under the finger; how fast it is let go decides whether it changes.
+let drag=null;
+dimg.addEventListener('pointerdown',e=>{if(leaving)return;dimg.getAnimations().forEach(a=>a.finish());dimg.setPointerCapture(e.pointerId);drag={x:e.clientX,p:[[e.clientX,e.timeStamp]]}});
+dimg.addEventListener('pointermove',e=>{if(!drag)return;drag.p.push([e.clientX,e.timeStamp]);if(drag.p.length>5)drag.p.shift();dimg.style.transform=`translateX(${e.clientX-drag.x}px)`});
+const drop=e=>{
+  if(!drag)return;const x=e.clientX-drag.x,[a,b]=[drag.p[0],drag.p[drag.p.length-1]],v=(b[0]-a[0])/Math.max(1,b[1]-a[1])*1000;drag=null;
+  const goal=x+v*.12;
+  if(e.type==='pointerup'&&Math.abs(goal)>innerWidth*.18)return go(goal<0?1:-1,x);
+  dimg.style.transform='';if(x)dimg.animate([{transform:`translateX(${x}px)`},{transform:'none'}],{duration:400,easing:spring.easing});
+};
+dimg.addEventListener('pointerup',drop);dimg.addEventListener('pointercancel',drop);
+
+/* ---- contact ---- */
+// The phone button opens a small menu: a normal call or WhatsApp. Without JavaScript it simply calls.
+const callm=$('callm'),tel=$('tel'),pop=$('callpop'),items=all('a',pop);
+const menu=(o,focus)=>{pop.hidden=!o;tel.setAttribute('aria-expanded',o);if(focus)(o?items[0]:tel).focus()};
+tel.addEventListener('click',e=>{e.preventDefault();menu(pop.hidden,e.detail===0)});
+tel.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();menu(true,true)}});
+callm.addEventListener('keydown',e=>{
+  if(pop.hidden)return;const i=items.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();menu(false,true)}
+  else if(e.key==='Tab')menu(false);
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(i+1)%2].focus()}
+});
+items.forEach(a=>a.addEventListener('click',()=>menu(false)));
+document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!callm.contains(e.target))menu(false)});
+addEventListener('scroll',()=>{if(!pop.hidden)menu(false)},{passive:true});addEventListener('blur',()=>menu(false));
+
+const country=$('country'),phone=$('phone');
+function countries(){
+  const keep=country.value||'GE',i=L==='ka'?2:3,sort=new Intl.Collator(L).compare;country.textContent='';
+  for(const c of [...CC].sort((a,b)=>(b[0]==='GE')-(a[0]==='GE')||sort(a[i],b[i])))country.add(new Option(`${c[i]} +${c[1]}`,c[0]));
+  country.value=keep;code();
+}
+const dial=()=>CC.find(c=>c[0]===country.value)[1];
+function code(){$('cc').textContent='+'+dial();phone.placeholder=country.value==='GE'?'5XX XX XX XX':''}
+country.addEventListener('change',code);
+// A number pasted or autofilled with its country code picks the country by itself.
+phone.addEventListener('change',()=>{
+  const v=phone.value.trim();if(!/^(\+|00)/.test(v))return;
+  const n=v.replace(/^00/,'').replace(/\D/g,''),hit=CC.filter(c=>n.startsWith(c[1])).sort((a,b)=>b[1].length-a[1].length||(['US','RU'].includes(b[0])-['US','RU'].includes(a[0])))[0];
+  if(hit){if(dial()!==hit[1])country.value=hit[0];code();phone.value=n.slice(hit[1].length)}
+});
+
+function about(v){
+  const s=$('about'),keep=v??s.value;s.textContent='';
+  for(const [k,x] of [['comm',t('o.comm')],...order.map(n=>[n,art(n)[L][0]]),['other',t('o.other')]])s.add(new Option(x,k));
+  s.value=keep||'comm';
+}
+function write(v){about(v);$('contact').scrollIntoView({behavior:calm?'auto':'smooth'});$('form').elements.nm.focus({preventScroll:true})}
+$('ask').addEventListener('click',()=>write('comm'));
+$('dask').addEventListener('click',()=>{const n=cur;history.replaceState(null,'',location.pathname);from=null;hide();setTimeout(()=>write(n),260)});
+// One object with everything the visitor wrote; it is sent to /api/message and shows up in the admin page.
+function read(){
+  const f=$('form').elements,v=k=>f[k].value.trim(),n=v('phone').replace(/\D/g,'').replace(/^0+/,'');
+  return {name:v('nm'),phone:n&&'+'+dial()+n,country:country.value,email:v('mail'),social:v('soc').replace(/^@$/,''),about:f.about.value,message:v('msg'),lang:L,website:v('website'),elapsedMs:Math.round(performance.now()-born)};
+}
+function wrong(d){
+  const n=d.phone.length-1-dial().length;
+  if(!d.name)return['nm','n.name'];
+  if(!d.phone&&!d.email&&!d.social)return['phone','n.one'];
+  if(d.phone&&(d.country==='GE'?n!==9:n<4||n>12))return['phone','n.phone'];
+  if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))return['mail','n.mail'];
+  if(!d.message)return['msg','n.msg'];
+}
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target.elements,bad=wrong(read());
+  all('[aria-invalid]',e.target).forEach(x=>x.removeAttribute('aria-invalid'));
+  if(bad){f[bad[0]].setAttribute('aria-invalid','true');f[bad[0]].focus()}
+  if(bad)return say($('note'),bad[1]);
+  send(e.target);
+});
+let sending=false;const born=performance.now();
+async function send(form){
+  if(sending)return;sending=true;say($('note'),'f.sending');
+  let error='fail';
+  try{
+    const r=await fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(read())}),b=await r.json();
+    error=b.ok?'':b.error;
+  }catch{}
+  sending=false;
+  if(!error){form.reset();countries();about('comm')}
+  say($('note'),!error?'f.ok':error==='unavailable'?'n.off':error==='limit'?'n.limit':'n.fail');
+}
+$('form').addEventListener('input',e=>e.target.removeAttribute('aria-invalid'));
+
+/* ---- language ---- */
+function paint(){
+  document.documentElement.lang=L;
+  $('msg').placeholder=t('f.ph');
+  cards.forEach(c=>{c.querySelector('img').alt=art(c.dataset.w)[L][1]});if(cur)dimg.alt=art(cur)[L][0];
+  rbs.forEach((r,i)=>r.setAttribute('aria-label',art(front[i])[L][0]));
+  $('prev').setAttribute('aria-label',t('prev'));$('next').setAttribute('aria-label',t('next'));$('shut').setAttribute('aria-label',t('close'));
+  tel.setAttribute('aria-label',t('c.aria'));pop.setAttribute('aria-label',t('c.aria'));country.setAttribute('aria-label',t('f.country'));
+  about();countries();
+}
+duo(lang,...U.other,true);label();
+lang.addEventListener('click',()=>{L=L==='ka'?'en':'ka';paint()});
+paint();
+if(order.includes(location.hash.slice(1))){const n=location.hash.slice(1);history.replaceState(null,'',location.pathname);open(n,null)}
