@@ -32,7 +32,8 @@ vi.mock('@/lib/server/session', () => ({ AdminAuthError, requireAdmin: () => req
 const actions = await import('@/lib/server/actions/admin')
 const { POST } = await import('@/app/api/message/route')
 const { firstSetup } = await import('@/lib/server/first-setup')
-const { readMessages, readWorks } = await import('@/lib/server/records')
+const { renderPage } = await import('@/site/render')
+const { readMessages, readSettings, readWorks } = await import('@/lib/server/records')
 
 const work = (id: string) => structuredClone(seed.works.find((w) => w.id === id)!)
 const stored = (path: string) => mem.store.get(path) as Record<string, unknown>
@@ -98,6 +99,13 @@ describe('works', () => {
     expect((await readWorks()).slice(0, 2).map((w) => w.id)).toEqual(['white-blossom', 'sunflowers'])
     await actions.moveWork('white-blossom', -1)
     expect((await readWorks())[0].id).toBe('white-blossom')
+  })
+  it('a saved change is on the public page', async () => {
+    await actions.saveWork({ ...work('poppy'), name: { ka: 'ახალი სახელი', en: '' } })
+    await actions.setWorkFlag('hydrangea', 'visible', false)
+    const html = renderPage({ site: await readSettings(), works: (await readWorks()).filter((w) => w.visible), year: 2026 })
+    expect(html).toContain('ახალი სახელი')
+    expect(html).not.toContain('hydrangea.webp')
   })
   it('removes the old photo only after a replacement is saved', async () => {
     await actions.saveWork({ ...work('poppy'), image: { publicId: 'teart/works/a-1', width: 10, height: 10 } })

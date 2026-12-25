@@ -4,7 +4,7 @@ import type { Lang } from '../schema'
 
 const en = {
   title: 'TeArt admin',
-  demo: 'Demo: try anything here. Changes aren’t kept and never reach the real site.',
+  demo: 'Demo: try anything here. Changes disappear after a while, and the demo isn’t connected to the site or its contact form.',
   nav: {
     admin: 'Admin',
     works: 'Works',
@@ -214,7 +214,7 @@ export type AdminDict = typeof en
 
 const ka: AdminDict = {
   title: 'TeArt, მართვის პანელი',
-  demo: 'სატესტო ვერსია: აქ ყველაფერი შეგიძლიათ სცადოთ, ცვლილებები არ ინახება და ნამდვილ საიტზე არ გამოჩნდება.',
+  demo: 'სატესტო ვერსია: აქ ყველაფერი შეგიძლიათ სცადოთ, ცვლილებები მალე ქრება. ის საიტსა და საკონტაქტო ფორმას არ უკავშირდება.',
   nav: {
     admin: 'ადმინი',
     works: 'ნამუშევრები',
