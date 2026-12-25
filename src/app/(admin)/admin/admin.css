@@ -35,6 +35,8 @@ h1{font-size:clamp(1.6rem,5vw,2.2rem)}h2{font-size:1.35rem}h3{font-size:1.1rem}
 .sk.icon{border-color:transparent;background:var(--blush)}
 .a-top .sk-line{background:rgba(43,26,18,.22)}
 @media(min-width:720px){.sk-phone{display:none}}
+/* real text with ₾ and × in it sets slightly taller lines than an empty block */
+.a-loading .prow .pmeta{margin-bottom:.75rem}@media(max-width:600px){.a-loading .prow .pmeta{margin-bottom:1.125rem}}
 .sk-pulse{animation:sk-pulse .9s ease-in-out .3s infinite alternate}
 @keyframes sk-pulse{to{opacity:.55}}
 [data-sk]{display:none}
