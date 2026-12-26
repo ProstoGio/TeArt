@@ -102,7 +102,7 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
       <form onSubmit={onSubmit} noValidate>
         <div className="sheet-head">
           <h2 id="we-title">{draft.id ? tx.form.titleEdit : tx.form.titleNew}</h2>
-          <button type="button" className="icon" onClick={requestClose} aria-label={tx.common.close}>
+          <button type="button" className="icon" onClick={requestClose} aria-label={t.common.close}>
             <Icon name="close" />
           </button>
         </div>

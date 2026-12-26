@@ -54,7 +54,7 @@ export function PhotoField({
           <p className="hint" aria-live="polite">
             {tx.form.photoUploading} {Math.round(progress * 100)}%
           </p>
-          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={tx.form.photoUploading}>
+          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={t.form.photoUploading}>
             <i style={{ transform: `scaleX(${progress})` }} />
           </div>
         </div>
