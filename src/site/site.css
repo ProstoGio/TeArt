@@ -38,6 +38,8 @@ h1 svg{display:block;width:100%;aspect-ratio:936/450;overflow:visible;--te:#fff;
 .tt{display:grid;grid-template-columns:minmax(0,1fr)}
 .tt>*{grid-area:1/1;text-wrap:inherit}
 html[lang=ka] .tt>[data-l=en],html[lang=en] .tt>[data-l=ka]{visibility:hidden}
+/* Except in the filter panel and the artwork card: they are closed while the language changes, so they fit their own words. */
+html[lang=ka] :is(.fp,.info) .tt>[data-l=en],html[lang=en] :is(.fp,.info) .tt>[data-l=ka]{display:none}
 .nav{width:max-content}
 .nav .tt,.btn .tt,.lang .tt{text-align:center;grid-template-columns:auto}
 
@@ -155,10 +157,12 @@ dialog.bye::backdrop{opacity:0;transition:opacity .28s}
 .pic img{display:block;width:min(100%,calc((100vh - 72px)*var(--ar)));aspect-ratio:var(--ar);height:auto;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;box-shadow:0 30px 70px rgba(0,0,0,.45);transform-origin:0 0}
 .info{display:flex;flex-direction:column;background:var(--cream);padding:92px 36px 32px;overflow:auto;animation:slide .45s var(--ease)}
 .bye .info{opacity:0;transform:translateX(40px);transition:opacity .22s,transform .28s}
+/* Every work gets the room of the longest one (measured in site.js), so the card never changes height between works. */
+.info>*{flex:none}.tall{display:grid;visibility:hidden}.tall>*{grid-area:1/1;min-width:0}
 .info h2{font-size:1.8rem}
-.info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:26px 0;font-size:.9375rem}
+.info dl{display:grid;grid-template-columns:auto 1fr;align-content:start;gap:8px 20px;margin:26px 0;font-size:.9375rem}
 .info dt{color:#5f4a3b}.info dd{margin:0}
-.info .price{font:500 1.7rem/1.2 var(--serif);margin:0 0 24px}
+.info .price{min-height:1.2em;font:500 1.7rem/1.2 var(--serif);margin:0 0 24px}
 .info p{margin:12px 0 0}
 .step{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:28px}
 .round{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--dark);cursor:pointer}

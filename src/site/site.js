@@ -210,9 +210,22 @@ function fill(n){
   const big=new Image();big.src=a.im;big.decode().then(()=>{if(id===shown)dimg.src=big.src}).catch(()=>{});
   duo($('dt'),a.ka[0],a.en[0]);duo($('dd'),a.ka[1],a.en[1]);$('ds').parentNode.classList.toggle('nosize',!a.s);duo($('ds'),`${a.s} ${U.cm[0]}`,`${a.s} ${U.cm[1]}`);a.sold?say($('dp'),'sold'):$('dp').textContent=a.p;$('dn').textContent=`${ring().indexOf(n)+1} / ${ring().length}`;
 }
+// Name with description, and the details, each keep the height of the tallest work.
+function room(){
+  const said=$('said'),ds=$('ds'),dl=ds.parentNode,box=document.createElement('div');
+  box.className='tall';
+  for(const a of ART){const d=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p');h.textContent=a[L][0];p.textContent=a[L][1];d.append(h,p);box.append(d)}
+  said.before(box);said.style.minHeight=box.offsetHeight+'px';box.remove();
+  const was=[...ds.childNodes],no=dl.classList.contains('nosize'),cm=U.cm[L==='ka'?0:1];
+  dl.style.minHeight='';dl.classList.toggle('nosize',!ART.some(a=>a.s));
+  ds.textContent=ART.map(a=>`${a.s} ${cm}`).sort((a,b)=>b.length-a.length)[0];
+  dl.style.minHeight=dl.offsetHeight+'px';
+  dl.classList.toggle('nosize',no);ds.replaceChildren(...was);
+}
+addEventListener('resize',()=>dlg.open&&room());
 function open(n,el,push=true){
   if(dlg.open)return;
-  from=el;fill(n);dlg.classList.remove('bye');dlg.showModal();document.documentElement.style.overflow='hidden';
+  from=el;fill(n);dlg.classList.remove('bye');dlg.showModal();room();document.documentElement.style.overflow='hidden';
   if(push)history.pushState({w:n},'','#'+n);
   if(el&&!calm)dimg.animate([{transform:fly(el.getBoundingClientRect(),dimg.getBoundingClientRect())},{transform:'none'}],spring);
 }
