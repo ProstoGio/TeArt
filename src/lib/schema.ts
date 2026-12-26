@@ -76,13 +76,24 @@ export type WorkImage = z.infer<typeof imageSchema>
 
 export const HERO_SLOTS = [1, 2, 3] as const
 
-/** Tags the owner ticks on a work; each one in use becomes a filter in the gallery. [Georgian, English] */
-export const TAGS = {
-  new: ['ახალი', 'New'],
-  popular: ['პოპულარული', 'Popular'],
-  seasonal: ['სეზონური', 'Seasonal'],
-  gift: ['საჩუქრად', 'For a gift'],
+/** Tags the owner ticks on a work; each one in use becomes a filter in the gallery, in this order. [Georgian, English] */
+export const TAG_GROUPS = {
+  general: { new: ['ახალი', 'New'], popular: ['პოპულარული', 'Popular'], gift: ['საჩუქრად', 'For a gift'] },
+  season: { spring: ['გაზაფხული', 'Spring'], summer: ['ზაფხული', 'Summer'], autumn: ['შემოდგომა', 'Autumn'], winter: ['ზამთარი', 'Winter'] },
+  subject: {
+    roses: ['ვარდები', 'Roses'],
+    lilac: ['იასამანი', 'Lilac'],
+    daisies: ['გვირილები', 'Daisies'],
+    vase: ['ლარნაკით', 'In a vase'],
+    basket: ['კალათით', 'In a basket'],
+    fruit: ['ხილი', 'Fruit'],
+    birds: ['ფრინველები', 'Birds'],
+    people: ['ადამიანები', 'People'],
+  },
+  occasion: { birthday: ['დაბადების დღე', 'Birthday'], wedding: ['ქორწილი', 'Wedding'], march8: ['8 მარტი', '8 March'], newyear: ['ახალი წელი', 'New Year'] },
 } as const
+export type TagGroup = keyof typeof TAG_GROUPS
+export const TAGS = { ...TAG_GROUPS.general, ...TAG_GROUPS.season, ...TAG_GROUPS.subject, ...TAG_GROUPS.occasion }
 export type Tag = keyof typeof TAGS
 export const TAG_KEYS = Object.keys(TAGS) as Tag[]
 

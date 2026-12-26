@@ -161,6 +161,7 @@ let picked=order; // the works on show, in order
 if(chips)chips.addEventListener('click',e=>{
   const b=e.target.closest('.chip');if(!b||b.getAttribute('aria-pressed')==='true')return;
   all('.chip',chips).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  chips.scrollTo({left:b.offsetLeft-(chips.clientWidth-b.offsetWidth)/2,behavior:calm?'auto':'smooth'});
   const f=b.dataset.f;picked=order.filter(n=>{const a=art(n);return f==='all'||(f==='sale'?!a.sold:a.g.includes(f))});
   const show=cards.filter(c=>picked.includes(c.dataset.w)),rows=[];
   for(let i=0;i<show.length;i+=3){

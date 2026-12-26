@@ -130,7 +130,7 @@ input:focus,select:focus,textarea:focus{outline:.1875rem solid var(--wine);outli
 .pair .lang{display:flex;align-items:center;gap:.3rem;margin:0 0 .3rem;font-size:.8rem;font-weight:600;color:var(--muted)}
 @media(min-width:720px){.pair{grid-template-columns:1fr 1fr}}
 fieldset{margin:0 0 1rem;padding:0;border:0;min-inline-size:0}
-.checks{display:flex;flex-wrap:wrap;gap:.4rem}.checks+.hint{margin-top:.6rem}
+.checks{display:flex;flex-wrap:wrap;gap:.4rem}.tagset{margin-top:1rem}.tagset h4{margin:0 0 .4rem;font-size:.9rem;font-weight:600;line-height:1.4}
 .chk{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:0 .8rem;border:1px solid var(--line);border-radius:6.1875rem;background:#fff;cursor:pointer;font-size:.9rem}
 .chk input{width:1.125rem;height:1.125rem;accent-color:var(--wine)}
 .row2{display:grid;grid-template-columns:1fr;gap:0 1rem}@media(min-width:560px){.row2{grid-template-columns:1fr 1fr}}

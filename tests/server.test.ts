@@ -83,9 +83,12 @@ describe('works', () => {
     expect(stored('works/poppy')).toMatchObject({ order: work('poppy').order, price: 1 })
   })
   it('saves tags, ignores unknown ones, and reads older works without any', async () => {
+    const { tags: _, ...older } = work('sunflowers')
+    void _
+    mem.store.set('works/sunflowers', older)
     expect((await readWorks())[0].tags).toEqual([])
-    await actions.saveWork({ ...work('poppy'), tags: ['seasonal', 'nonsense', 'new', 'new'] })
-    expect(stored('works/poppy').tags).toEqual(['new', 'seasonal'])
+    await actions.saveWork({ ...work('poppy'), tags: ['winter', 'nonsense', 'new', 'new'] })
+    expect(stored('works/poppy').tags).toEqual(['new', 'winter'])
   })
   it('gives a hero place to one work only', async () => {
     await actions.saveWork({ ...work('poppy'), heroSlot: 1 })

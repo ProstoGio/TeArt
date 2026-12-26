@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { pick, tpl } from '@/lib/format'
-import { HERO_SLOTS, TAG_KEYS, TAGS, workInputSchema, type Localized, type Tag, type Work, type WorkImage } from '@/lib/schema'
+import { HERO_SLOTS, TAG_GROUPS, TAG_KEYS, TAGS, workInputSchema, type Localized, type Tag, type TagGroup, type Work, type WorkImage } from '@/lib/schema'
 import { deleteWork, saveWork } from '@/lib/server/actions/admin'
 import { PhotoField } from './PhotoField'
 import { BiField, ErrorSummary, Icon, both, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
@@ -149,17 +149,22 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
 
           <section className="sect" role="group" aria-labelledby="we-tags" aria-describedby="we-tags-hint">
             <h3 id="we-tags">{tx.form.sectionTags}</h3>
-            <div className="checks">
-              {TAG_KEYS.map((k) => (
-                <label key={k} className="chk">
-                  <input type="checkbox" checked={draft.tags.includes(k)} onChange={(e) => set('tags', TAG_KEYS.filter((x) => (x === k ? e.target.checked : draft.tags.includes(x))))} />
-                  {both((_, l) => TAGS[k][l === 'ka' ? 0 : 1])}
-                </label>
-              ))}
-            </div>
             <p className="hint" id="we-tags-hint">
               {tx.form.tagsHint}
             </p>
+            {(Object.keys(TAG_GROUPS) as TagGroup[]).map((g) => (
+              <div key={g} className="tagset" role="group" aria-labelledby={`we-tags-${g}`}>
+                <h4 id={`we-tags-${g}`}>{tx.form.tagGroups[g]}</h4>
+                <div className="checks">
+                  {(Object.keys(TAG_GROUPS[g]) as Tag[]).map((k) => (
+                    <label key={k} className="chk">
+                      <input type="checkbox" checked={draft.tags.includes(k)} onChange={(e) => set('tags', TAG_KEYS.filter((x) => (x === k ? e.target.checked : draft.tags.includes(x))))} />
+                      {both((_, l) => TAGS[k][l === 'ka' ? 0 : 1])}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
           </section>
 
           <section className="sect">

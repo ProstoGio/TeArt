@@ -48,13 +48,13 @@ describe('public page', () => {
     expect(render(site(), [])).toContain('"works":[]')
   })
   it('shows filters only for tags in use', () => {
-    const w = works()
+    const w = works().map((x) => ({ ...x, tags: [] as typeof x.tags }))
     expect(filters(w)).toBe('')
-    w[0].tags = ['seasonal']
-    expect([...filters(w).matchAll(/data-f="(\w+)"/g)].map((m) => m[1])).toEqual(['all', 'seasonal'])
+    w[0].tags = ['winter']
+    expect([...filters(w).matchAll(/data-f="(\w+)"/g)].map((m) => m[1])).toEqual(['all', 'winter'])
     w[1].available = false
     expect(filters(w)).toContain('data-f="sale"')
-    expect(render(site(), w)).toContain('"g":["seasonal"]')
+    expect(render(site(), w)).toContain('"g":["winter"]')
   })
   it('hides links left empty', () => {
     const s = site()
