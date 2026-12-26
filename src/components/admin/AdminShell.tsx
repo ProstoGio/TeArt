@@ -1,47 +1,45 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { tpl } from '@/lib/format'
 import { adminDict } from '@/lib/i18n/admin'
 import type { Lang } from '@/lib/schema'
 import type { Admin } from '@/lib/server/session'
 import { AdminTabs, type AdminTab } from './AdminTabs'
+import { both, tx } from './both'
 import { Logo } from './Logo'
 import { AdminProviders, LangSwitch, SignOutButton } from './ui'
 
 export function AdminShell({ lang, admin, demo, unread, panels }: { lang: Lang; admin: Admin; demo: boolean; unread: number; panels: Record<AdminTab, ReactNode> }) {
-  const t = adminDict[lang]
   return (
     <AdminProviders lang={lang}>
       <a className="skip" href="#main">
-        {t.nav.skip}
+        {tx.nav.skip}
       </a>
       <AdminTabs
         bar={
           <div className="a-bar">
             <Link className="a-brand" href="/admin" translate="no">
               <Logo />
-              <small>{t.nav.admin}</small>
+              <small>{tx.nav.admin}</small>
             </Link>
             <div className="a-tools">
               <LangSwitch />
             </div>
           </div>
         }
-        navLabel={t.title}
-        labels={{ works: t.nav.works, messages: t.nav.messages, info: t.nav.info, admins: t.nav.admins }}
+        labels={{ works: tx.nav.works, messages: tx.nav.messages, info: tx.nav.info, admins: tx.nav.admins }}
         unread={unread}
         panels={panels}
         intro={
           <>
-            {demo && <p className="demo">{t.demo}</p>}
+            {demo && <p className="demo">{tx.demo}</p>}
             {/* Secondary actions live here rather than in the header, which has to fit a 360px phone. */}
             <div className="who">
-              <span className="who-mail" title={tpl(t.common.signedInAs, { email: admin.email })}>
+              <span className="who-mail">
                 {admin.email}
               </span>
               <span className="who-links">
                 <a href="/" target="_blank" rel="noopener">
-                  {t.nav.viewSite}
+                  {tx.nav.viewSite}
                 </a>
                 <SignOutButton />
               </span>
@@ -50,10 +48,10 @@ export function AdminShell({ lang, admin, demo, unread, panels }: { lang: Lang; 
         }
         outro={
           <details className="help">
-            <summary>{t.help.title}</summary>
+            <summary>{tx.help.title}</summary>
             <ul>
-              {t.help.items.map((item) => (
-                <li key={item}>{item}</li>
+              {adminDict.ka.help.items.map((_, i) => (
+                <li key={i}>{both((t) => t.help.items[i])}</li>
               ))}
             </ul>
           </details>
@@ -64,15 +62,14 @@ export function AdminShell({ lang, admin, demo, unread, panels }: { lang: Lang; 
 }
 
 export function SetupNotice({ lang }: { lang: Lang }) {
-  const t = adminDict[lang]
   return (
-    <main className="login">
+    <main className="login" data-lang={lang}>
       <div className="card">
         <p className="a-brand">
           <Logo />
         </p>
-        <h1>{t.setup.title}</h1>
-        <p className="lead">{t.setup.text}</p>
+        <h1>{tx.setup.title}</h1>
+        <p className="lead">{tx.setup.text}</p>
       </div>
     </main>
   )

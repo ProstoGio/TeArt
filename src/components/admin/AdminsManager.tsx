@@ -3,10 +3,10 @@ import { useState, type FormEvent } from 'react'
 import { formatDate, tpl } from '@/lib/format'
 import type { AdminRow } from '@/lib/server/admins'
 import { adminPasswordLink, inviteAdmin, removeAdmin } from '@/lib/server/actions/admin'
-import { useAdmin, useRunAction } from './ui'
+import { both, tx, useAdmin, useRunAction } from './ui'
 
 export function AdminsManager({ admins, myUid }: { admins: AdminRow[]; myUid: string }) {
-  const { t, lang, confirm, toast } = useAdmin()
+  const { t, confirm, toast } = useAdmin()
   const run = useRunAction()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
@@ -57,17 +57,17 @@ export function AdminsManager({ admins, myUid }: { admins: AdminRow[]; myUid: st
   return (
     <>
       <div className="a-head">
-        <h1>{a.title}</h1>
+        <h1>{tx.admins.title}</h1>
       </div>
-      <p className="policy">{a.lead}</p>
+      <p className="policy">{tx.admins.lead}</p>
 
       {shared && (
         <section className="sect" aria-live="polite">
-          <h3>{tpl(a.linkTitle, { email: shared.email })}</h3>
-          <p className="hint">{a.linkHint}</p>
+          <h3>{both((d) => tpl(d.admins.linkTitle, { email: shared.email }))}</h3>
+          <p className="hint">{tx.admins.linkHint}</p>
           <input type="text" readOnly value={shared.link} aria-label={a.copy} onFocus={(e) => e.currentTarget.select()} style={{ margin: '.75rem 0' }} />
           <button type="button" className="b" onClick={copy}>
-            {copied ? a.copied : a.copy}
+            {copied ? tx.admins.copied : tx.admins.copy}
           </button>
         </section>
       )}
@@ -78,20 +78,20 @@ export function AdminsManager({ admins, myUid }: { admins: AdminRow[]; myUid: st
             <header>
               <b>
                 {row.email}
-                {row.uid === myUid && <> ({a.you})</>}
+                {row.uid === myUid && <> ({tx.admins.you})</>}
               </b>
             </header>
             <small>
-              {!row.hasPassword ? a.waiting : row.lastSignIn ? tpl(a.lastSignIn, { date: formatDate(row.lastSignIn, lang) }) : a.never}
+              {both(({ admins: d }, l) => (!row.hasPassword ? d.waiting : row.lastSignIn ? tpl(d.lastSignIn, { date: formatDate(row.lastSignIn, l) }) : d.never))}
             </small>
             <div className="pactions">
               <button type="button" className="b alt small" onClick={() => onNewLink(row.uid)}>
-                {a.newLink}
+                {tx.admins.newLink}
               </button>
               <span className="spacer" />
               {row.uid !== myUid && (
                 <button type="button" className="b danger alt small" onClick={() => onRemove(row)}>
-                  {a.remove}
+                  {tx.admins.remove}
                 </button>
               )}
             </div>
@@ -100,9 +100,9 @@ export function AdminsManager({ admins, myUid }: { admins: AdminRow[]; myUid: st
       </ul>
 
       <form className="sect" style={{ marginTop: '1.25rem' }} onSubmit={onInvite} noValidate>
-        <h3>{a.addTitle}</h3>
+        <h3>{tx.admins.addTitle}</h3>
         <div className="field">
-          <label htmlFor="f-email">{a.email}</label>
+          <label htmlFor="f-email">{tx.admins.email}</label>
           <input
             id="f-email"
             type="email"
@@ -121,7 +121,7 @@ export function AdminsManager({ admins, myUid }: { admins: AdminRow[]; myUid: st
           )}
         </div>
         <button type="submit" className="b" aria-disabled={busy}>
-          {busy ? a.adding : a.add}
+          {busy ? tx.admins.adding : tx.admins.add}
         </button>
       </form>
     </>

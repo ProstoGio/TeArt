@@ -4,7 +4,7 @@ import { pick, tpl } from '@/lib/format'
 import { HERO_SLOTS, workInputSchema, type Localized, type Work, type WorkImage } from '@/lib/schema'
 import { deleteWork, saveWork } from '@/lib/server/actions/admin'
 import { PhotoField } from './PhotoField'
-import { BiField, ErrorSummary, Icon, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
+import { BiField, ErrorSummary, Icon, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
 
 interface Draft {
   id?: string
@@ -101,41 +101,41 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
     >
       <form onSubmit={onSubmit} noValidate>
         <div className="sheet-head">
-          <h2 id="we-title">{draft.id ? t.form.titleEdit : t.form.titleNew}</h2>
-          <button type="button" className="icon" onClick={requestClose} aria-label={t.common.close}>
+          <h2 id="we-title">{draft.id ? tx.form.titleEdit : tx.form.titleNew}</h2>
+          <button type="button" className="icon" onClick={requestClose} aria-label={tx.common.close}>
             <Icon name="close" />
           </button>
         </div>
         <div className="sheet-body">
-          <ErrorSummary errors={errors} title={t.form.errors.generic} />
+          <ErrorSummary errors={errors} title={tx.form.errors.generic} />
 
           <section className="sect" id="f-photo">
-            <h3>{t.form.photo}</h3>
+            <h3>{tx.form.photo}</h3>
             <PhotoField image={draft.image} nameHint={draft.id ?? 'work'} onImage={(img) => set('image', img)} />
             {errors.photo && <p className="ferr">{errors.photo}</p>}
           </section>
 
           <section className="sect">
-            <h3>{t.form.sectionText}</h3>
-            <BiField name="name" label={t.form.name} value={draft.name} onChange={(v) => set('name', v)} errors={errors} maxLength={80} required />
-            <BiField name="desc" label={t.form.desc} value={draft.desc} onChange={(v) => set('desc', v)} multiline maxLength={400} />
+            <h3>{tx.form.sectionText}</h3>
+            <BiField name="name" label={tx.form.name} value={draft.name} onChange={(v) => set('name', v)} errors={errors} maxLength={80} required />
+            <BiField name="desc" label={tx.form.desc} value={draft.desc} onChange={(v) => set('desc', v)} multiline maxLength={400} />
           </section>
 
           <section className="sect">
-            <h3>{t.form.sectionDetails}</h3>
+            <h3>{tx.form.sectionDetails}</h3>
             <div className="row2">
               <div className="field">
-                <label htmlFor="f-size">{t.form.size}</label>
+                <label htmlFor="f-size">{tx.form.size}</label>
                 <input id="f-size" type="text" autoComplete="off" maxLength={40} placeholder="50 × 37" value={draft.size} onChange={(e) => set('size', e.target.value)} aria-describedby="f-size-hint" />
                 <p className="hint" id="f-size-hint">
-                  {t.form.sizeHint}
+                  {tx.form.sizeHint}
                 </p>
               </div>
               <div className="field">
-                <label htmlFor="f-price">{t.form.price}</label>
+                <label htmlFor="f-price">{tx.form.price}</label>
                 <input id="f-price" type="text" inputMode="decimal" autoComplete="off" value={draft.price} onChange={(e) => set('price', e.target.value)} aria-describedby={errors.price ? 'f-price-err' : 'f-price-hint'} aria-invalid={errors.price ? true : undefined} />
                 <p className="hint" id="f-price-hint">
-                  {t.form.priceHint}
+                  {tx.form.priceHint}
                 </p>
                 {errors.price && (
                   <p className="ferr" id="f-price-err">
@@ -147,11 +147,11 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
           </section>
 
           <section className="sect">
-            <h3>{t.form.sectionShow}</h3>
+            <h3>{tx.form.sectionShow}</h3>
             <div className="field">
-              <label htmlFor="f-heroSlot">{t.form.hero}</label>
+              <label htmlFor="f-heroSlot">{tx.form.hero}</label>
               <select id="f-heroSlot" value={draft.heroSlot ?? ''} onChange={(e) => set('heroSlot', e.target.value ? Number(e.target.value) : null)} aria-describedby="f-heroSlot-hint">
-                <option value="">{t.form.heroNone}</option>
+                <option value="">{tx.form.heroNone}</option>
                 {HERO_SLOTS.map((n) => {
                   const other = holder(n)
                   return (
@@ -162,17 +162,17 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
                 })}
               </select>
               <p className="hint" id="f-heroSlot-hint">
-                {t.form.heroHint}
+                {tx.form.heroHint}
               </p>
             </div>
             <div className="checks">
               <label className="chk">
                 <input type="checkbox" checked={draft.available} onChange={(e) => set('available', e.target.checked)} />
-                {t.works.available}
+                {tx.works.available}
               </label>
               <label className="chk">
                 <input type="checkbox" checked={draft.visible} onChange={(e) => set('visible', e.target.checked)} />
-                {t.works.visible}
+                {tx.works.visible}
               </label>
             </div>
           </section>
@@ -180,14 +180,14 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
         <div className="sheet-foot">
           {draft.id && (
             <button type="button" className="b danger alt grow" onClick={remove}>
-              {t.common.delete}
+              {tx.common.delete}
             </button>
           )}
           <button type="button" className="b alt" onClick={requestClose}>
-            {t.common.cancel}
+            {tx.common.cancel}
           </button>
           <button type="submit" className="b" aria-disabled={saving}>
-            {saving ? t.common.saving : t.common.save}
+            {saving ? tx.common.saving : tx.common.save}
           </button>
         </div>
       </form>

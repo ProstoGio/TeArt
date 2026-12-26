@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { formatDate, pick } from '@/lib/format'
 import { MESSAGE_STATUSES, type Message, type MessageStatus, type Work } from '@/lib/schema'
 import { deleteMessage, setMessageStatus } from '@/lib/server/actions/admin'
-import { Icon, useAdmin, useRunAction } from './ui'
+import { Icon, both, tx, useAdmin, useRunAction } from './ui'
 
 export function MessagesManager({ messages, works }: { messages: Message[]; works: Work[] }) {
-  const { t, lang, confirm } = useAdmin()
+  const { t, confirm } = useAdmin()
   const run = useRunAction()
   const [tab, setTab] = useState<MessageStatus>('new')
   const [busy, setBusy] = useState<string | null>(null)
@@ -18,68 +18,68 @@ export function MessagesManager({ messages, works }: { messages: Message[]; work
     await run(fn, { success })
     setBusy(null)
   }
-  const about = (id: string) => {
-    if (id === 'comm') return m.commission
-    const work = works.find((w) => w.id === id)
-    return work ? pick(work.name, lang) : id === 'other' ? m.other : m.gone
-  }
+  const about = (id: string) =>
+    both((d, l) => {
+      if (id === 'comm') return d.messages.commission
+      const work = works.find((w) => w.id === id)
+      return work ? pick(work.name, l) : id === 'other' ? d.messages.other : d.messages.gone
+    })
 
   const list = messages.filter((x) => x.status === tab)
   return (
     <>
       <div className="a-head">
-        <h1>{m.title}</h1>
+        <h1>{tx.messages.title}</h1>
       </div>
       <div className="rtabs" role="group" aria-label={m.title}>
         {MESSAGE_STATUSES.map((s) => (
           <button key={s} type="button" aria-pressed={tab === s} onClick={() => setTab(s)}>
-            {m[s]}
+            {tx.messages[s]}
             <span className="count">{messages.filter((x) => x.status === s).length}</span>
           </button>
         ))}
       </div>
-      {!list.length && <p className="empty card">{m.empty[tab]}</p>}
+      {!list.length && <p className="empty card">{tx.messages.empty[tab]}</p>}
       <ul className="plist">
         {list.map((x) => (
           <li key={x.id} className="card rcard msg" aria-busy={busy === x.id}>
             <header>
               <b>{x.name}</b>
               <small>
-                <time dateTime={x.createdAt}>{formatDate(x.createdAt, lang, true)}</time>
+                <time dateTime={x.createdAt}>{both((_, l) => formatDate(x.createdAt, l, true))}</time>
               </small>
             </header>
             <p lang={x.lang}>{x.message}</p>
             <dl className="facts">
-              <dt>{m.about}</dt>
+              <dt>{tx.messages.about}</dt>
               <dd>{about(x.about)}</dd>
               {x.phone && (
                 <>
-                  <dt>{m.phone}</dt>
+                  <dt>{tx.messages.phone}</dt>
                   <dd>{x.phone}</dd>
                 </>
               )}
               {x.email && (
                 <>
-                  <dt>{m.email}</dt>
+                  <dt>{tx.messages.email}</dt>
                   <dd>{x.email}</dd>
                 </>
               )}
               {x.social && (
                 <>
-                  <dt>{m.social}</dt>
+                  <dt>{tx.messages.social}</dt>
                   <dd>{x.social}</dd>
                 </>
               )}
-              <dt>{m.language}</dt>
-              <dd>{x.lang === 'ka' ? t.common.ka : t.common.en}</dd>
+              <dt>{tx.messages.language}</dt>
+              <dd>{x.lang === 'ka' ? tx.common.ka : tx.common.en}</dd>
             </dl>
             {(x.phone || x.email) && (
               <div className="pactions">
                 {x.phone && (
                   <>
                     <a className="b small" href={`tel:${x.phone}`}>
-                      <Icon name="phone" />
-                      {m.call}
+                      {both((d) => d.messages.call, 'phone')}
                     </a>
                     <a className="b small" href={`https://wa.me/${x.phone.slice(1)}`} target="_blank" rel="noopener">
                       <Icon name="chat" />
@@ -89,8 +89,7 @@ export function MessagesManager({ messages, works }: { messages: Message[]; work
                 )}
                 {x.email && (
                   <a className="b small" href={`mailto:${x.email}`}>
-                    <Icon name="mail" />
-                    {m.write}
+                    {both((d) => d.messages.write, 'mail')}
                   </a>
                 )}
               </div>
@@ -98,7 +97,7 @@ export function MessagesManager({ messages, works }: { messages: Message[]; work
             <div className="pactions">
               {MESSAGE_STATUSES.filter((s) => s !== x.status).map((s) => (
                 <button key={s} type="button" className="b alt small" onClick={() => act(x.id, () => setMessageStatus(x.id, s), m.moved)}>
-                  {m.move[s]}
+                  {tx.messages.move[s]}
                 </button>
               ))}
               <span className="spacer" />
@@ -109,7 +108,7 @@ export function MessagesManager({ messages, works }: { messages: Message[]; work
                   if (await confirm(m.deleteConfirm)) await act(x.id, () => deleteMessage(x.id), m.deleted)
                 }}
               >
-                {t.common.delete}
+                {tx.common.delete}
               </button>
             </div>
           </li>

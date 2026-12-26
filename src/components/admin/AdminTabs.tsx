@@ -1,6 +1,7 @@
 'use client'
 import { useSearchParams } from 'next/navigation'
 import type { MouseEvent, ReactNode } from 'react'
+import { useAdmin } from './ui'
 
 export const ADMIN_TABS = ['works', 'messages', 'info', 'admins'] as const
 export type AdminTab = (typeof ADMIN_TABS)[number]
@@ -18,7 +19,6 @@ export function AdminTabs({
   bar,
   intro,
   outro,
-  navLabel,
   labels,
   unread,
   panels,
@@ -26,11 +26,11 @@ export function AdminTabs({
   bar: ReactNode
   intro: ReactNode
   outro: ReactNode
-  navLabel: string
-  labels: Record<AdminTab, string>
+  labels: Record<AdminTab, ReactNode>
   unread: number
   panels: Record<AdminTab, ReactNode>
 }) {
+  const { t } = useAdmin()
   const param = useSearchParams().get('tab')
   const active: AdminTab = isAdminTab(param) ? param : 'works'
 
@@ -46,7 +46,7 @@ export function AdminTabs({
     <>
       <header className="a-top">
         {bar}
-        <nav className="a-tabs" aria-label={navLabel}>
+        <nav className="a-tabs" aria-label={t.title}>
           {ADMIN_TABS.map((tab) => (
             <a key={tab} href={tabHref(tab)} data-tab onClick={open(tab)} aria-current={tab === active ? 'page' : undefined}>
               {labels[tab]}

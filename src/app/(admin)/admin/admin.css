@@ -15,6 +15,15 @@ a,button,label,select,summary{touch-action:manipulation;-webkit-tap-highlight-co
 h1,h2,h3{font-family:var(--serif);color:var(--wine);line-height:1.15;margin:0}
 h1{font-size:clamp(1.6rem,5vw,2.2rem)}h2{font-size:1.35rem}h3{font-size:1.1rem}
 
+/* both languages in one place, only one visible: switching never changes a size (both.tsx) */
+.lang-root{display:contents}
+.tt{display:inline-grid;grid-template-columns:minmax(0,auto);max-width:100%;vertical-align:top}
+.tt>*{grid-area:1/1;min-width:0}
+[data-lang=ka] .tt>[data-l=en],[data-lang=en] .tt>[data-l=ka]{visibility:hidden}
+.b .tt,.a-tabs .tt,.a-tools .tt,.rtabs .tt{text-align:center}
+.b .tt>*{display:flex;align-items:center;justify-content:center;gap:.45rem}.b .tt svg{flex:none}
+.rcard time .tt{text-align:right}
+
 /* shell */
 .a-top{position:sticky;top:0;z-index:20;background:var(--brown);color:var(--ink);padding:calc(.5rem + env(safe-area-inset-top,0px)) max(1rem,env(safe-area-inset-right,0px)) 0 max(1rem,env(safe-area-inset-left,0px));box-shadow:0 .125rem .625rem rgba(0,0,0,.15)}
 .a-bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;max-width:60rem;margin:0 auto}

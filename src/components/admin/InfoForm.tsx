@@ -1,8 +1,8 @@
 'use client'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { settingsSchema, TEXTS, type SiteSettings, type TextKey } from '@/lib/schema'
 import { saveSettings } from '@/lib/server/actions/admin'
-import { BiField, ErrorSummary, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
+import { BiField, ErrorSummary, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
 
 /** The texts in the order they appear on the page. */
 const SECTIONS: { id: 'top' | 'commission' | 'contactPart' | 'workView' | 'bottom'; keys: TextKey[] }[] = [
@@ -55,7 +55,7 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
     }
   }
 
-  const field = (key: string, label: string, value: string, onChange: (v: string) => void, type: 'text' | 'tel' | 'email' | 'url', hint?: string) => {
+  const field = (key: string, label: ReactNode, value: string, onChange: (v: string) => void, type: 'text' | 'tel' | 'email' | 'url', hint?: ReactNode) => {
     const id = `f-${key.replace('.', '-')}`
     const err = errors[key]
     return (
@@ -88,40 +88,40 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
   }
   const submit = (
     <button type="submit" className="b" aria-disabled={saving}>
-      {saving ? t.common.saving : t.common.save}
+      {saving ? tx.common.saving : tx.common.save}
     </button>
   )
 
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="a-head">
-        <h1>{t.info.title}</h1>
+        <h1>{tx.info.title}</h1>
         {submit}
       </div>
-      <ErrorSummary errors={errors} title={t.form.errors.generic} />
+      <ErrorSummary errors={errors} title={tx.form.errors.generic} />
 
       <section className="sect">
-        <h3>{t.info.contact}</h3>
+        <h3>{tx.info.contact}</h3>
         <div className="row2">
-          {field('phone', t.info.phone, draft.phone, (v) => set('phone', v), 'tel', t.info.phoneHint)}
-          {field('phoneDisplay', t.info.phoneDisplay, draft.phoneDisplay, (v) => set('phoneDisplay', v), 'text')}
-          {field('whatsapp', t.info.whatsapp, draft.whatsapp, (v) => set('whatsapp', v), 'tel', t.info.whatsappHint)}
-          {field('email', t.info.email, draft.email, (v) => set('email', v), 'email')}
+          {field('phone', tx.info.phone, draft.phone, (v) => set('phone', v), 'tel', tx.info.phoneHint)}
+          {field('phoneDisplay', tx.info.phoneDisplay, draft.phoneDisplay, (v) => set('phoneDisplay', v), 'text')}
+          {field('whatsapp', tx.info.whatsapp, draft.whatsapp, (v) => set('whatsapp', v), 'tel', tx.info.whatsappHint)}
+          {field('email', tx.info.email, draft.email, (v) => set('email', v), 'email')}
         </div>
         {(['instagram', 'facebook', 'tiktok'] as const).map((k) =>
-          field(`social.${k}`, t.info[k], draft.social[k], (v) => set('social', { ...draft.social, [k]: v }), 'url'),
+          field(`social.${k}`, tx.info[k], draft.social[k], (v) => set('social', { ...draft.social, [k]: v }), 'url'),
         )}
-        <p className="hint">{t.info.emptyHint}</p>
+        <p className="hint">{tx.info.emptyHint}</p>
       </section>
 
       {SECTIONS.map((s) => (
         <section className="sect" key={s.id}>
-          <h3>{t.info.sections[s.id]}</h3>
+          <h3>{tx.info.sections[s.id]}</h3>
           {s.keys.map((k) => (
             <BiField
               key={k}
               name={k}
-              label={t.info.texts[k]}
+              label={tx.info.texts[k]}
               value={draft.texts[k]}
               onChange={(v) => set('texts', { ...draft.texts, [k]: v })}
               errors={errors}

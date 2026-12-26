@@ -5,7 +5,7 @@ import { imageSrc } from '@/lib/images'
 import { isImageFile, prepareImage, uploadToCloudinary } from '@/lib/client/upload'
 import type { WorkImage } from '@/lib/schema'
 import { signUpload } from '@/lib/server/actions/admin'
-import { Icon, useAdmin, useRunAction } from './ui'
+import { both, tx, useAdmin, useRunAction } from './ui'
 
 export function PhotoField({
   image,
@@ -52,9 +52,9 @@ export function PhotoField({
       {progress !== null && (
         <div>
           <p className="hint" aria-live="polite">
-            {t.form.photoUploading} {Math.round(progress * 100)}%
+            {tx.form.photoUploading} {Math.round(progress * 100)}%
           </p>
-          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={t.form.photoUploading}>
+          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={tx.form.photoUploading}>
             <i style={{ transform: `scaleX(${progress})` }} />
           </div>
         </div>
@@ -62,12 +62,11 @@ export function PhotoField({
       <div className="pactions">
         <input ref={input} type="file" accept="image/*,.heic,.heif" hidden onChange={(e) => pick(e.target.files?.[0])} />
         <button type="button" className="b alt small" onClick={() => input.current?.click()} aria-disabled={progress !== null}>
-          <Icon name="camera" />
-          {image ? t.form.photoReplace : t.form.photoAdd}
+          {both((t) => (image ? t.form.photoReplace : t.form.photoAdd), 'camera')}
         </button>
         {image && (
           <button type="button" className="b danger alt small" onClick={() => onImage(null)}>
-            {t.form.photoRemove}
+            {tx.form.photoRemove}
           </button>
         )}
       </div>

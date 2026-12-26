@@ -5,7 +5,7 @@ import { formatPrice, tpl } from '@/lib/format'
 import { imageSrc } from '@/lib/images'
 import type { Work } from '@/lib/schema'
 import { getWorkForEdit, moveWork, setWorkFlag } from '@/lib/server/actions/admin'
-import { Icon, Switch, useAdmin, useRunAction } from './ui'
+import { Icon, Switch, both, tx, useAdmin, useRunAction } from './ui'
 import { WorkEditor } from './WorkEditor'
 
 type Flag = 'available' | 'visible'
@@ -49,17 +49,16 @@ export function WorksManager({ works }: { works: Work[] }) {
   return (
     <>
       <div className="a-head">
-        <h1>{t.works.title}</h1>
+        <h1>{tx.works.title}</h1>
         <button type="button" className="b" onClick={() => setEditing('new')}>
-          <Icon name="plus" />
-          {t.works.add}
+          {both((t) => t.works.add, 'plus')}
         </button>
       </div>
       <div className="field search">
-        <label htmlFor="wsearch">{t.works.search}</label>
+        <label htmlFor="wsearch">{tx.works.search}</label>
         <input id="wsearch" type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
       </div>
-      {!shown.length && <p className="empty card">{works.length ? t.works.noMatch : t.works.empty}</p>}
+      {!shown.length && <p className="empty card">{works.length ? tx.works.noMatch : tx.works.empty}</p>}
       <ul className="plist">
         {shown.map((w, i) => {
           const visible = shownFlag(w, 'visible')
@@ -72,14 +71,16 @@ export function WorksManager({ works }: { works: Work[] }) {
               <div className="pmain">
                 <h2 className="pname">
                   {name}
-                  {w.name.en ? <small lang="en">{w.name.en}</small> : <span className="tag warn">{t.common.missingEn}</span>}
+                  {w.name.en ? <small lang="en">{w.name.en}</small> : <span className="tag warn">{tx.common.missingEn}</span>}
                 </h2>
                 <p className="pmeta">
-                  {[formatPrice(w.price) || t.works.noPrice, w.size && `${w.size} ${t.works.cm}`, w.heroSlot && tpl(t.form.heroSlot, { n: w.heroSlot })].filter(Boolean).join(', ')}
+                  {both((t) =>
+                    [formatPrice(w.price) || t.works.noPrice, w.size && `${w.size} ${t.works.cm}`, w.heroSlot && tpl(t.form.heroSlot, { n: w.heroSlot })].filter(Boolean).join(', '),
+                  )}
                 </p>
                 <div className="toggles">
-                  <Switch checked={shownFlag(w, 'available')} onChange={(v) => toggle(w, 'available', v)} label={t.works.available} />
-                  <Switch checked={visible} onChange={(v) => toggle(w, 'visible', v)} label={t.works.visible} />
+                  <Switch checked={shownFlag(w, 'available')} onChange={(v) => toggle(w, 'available', v)} label={tx.works.available} />
+                  <Switch checked={visible} onChange={(v) => toggle(w, 'visible', v)} label={tx.works.visible} />
                 </div>
                 <div className="tools">
                   <button type="button" className="icon" aria-label={`${t.common.moveUp}: ${name}`} disabled={i === 0 || !!q} onClick={() => run(() => moveWork(w.id, -1), { success: false })}>
@@ -89,8 +90,7 @@ export function WorksManager({ works }: { works: Work[] }) {
                     <Icon name="down" />
                   </button>
                   <button type="button" className="b alt small" aria-label={`${t.common.edit}: ${name}`} aria-busy={opening === w.id} onClick={() => edit(w)}>
-                    <Icon name="edit" />
-                    {opening === w.id ? t.common.loading : t.common.edit}
+                    {both((t) => (opening === w.id ? t.common.loading : t.common.edit), 'edit')}
                   </button>
                 </div>
               </div>

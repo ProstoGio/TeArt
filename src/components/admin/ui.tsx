@@ -12,11 +12,16 @@ import {
 } from 'react'
 import { ADMIN_LANG_COOKIE, adminDict, type AdminDict } from '@/lib/i18n/admin'
 import type { ActionResult, Lang, Localized } from '@/lib/schema'
+import { both, tx } from './both'
+
+export { Icon } from './Icon'
+export { both, tx }
 
 /* ---------- context: language, toast, confirm ---------- */
 
 interface AdminUi {
   lang: Lang
+  setLang: (lang: Lang) => void
   t: AdminDict
   toast: (message: string, kind?: 'ok' | 'err') => void
   confirm: (message: string, confirmLabel?: string) => Promise<boolean>
@@ -30,7 +35,8 @@ export function useAdmin() {
   return ui
 }
 
-export function AdminProviders({ lang, children }: { lang: Lang; children: ReactNode }) {
+export function AdminProviders({ lang: initial, children }: { lang: Lang; children: ReactNode }) {
+  const [lang, setLang] = useState(initial)
   const t = adminDict[lang]
   const [toastState, setToastState] = useState<{ message: string; kind: 'ok' | 'err'; id: number } | null>(null)
   const [ask, setAsk] = useState<{ message: string; label: string; resolve: (v: boolean) => void } | null>(null)
@@ -62,8 +68,10 @@ export function AdminProviders({ lang, children }: { lang: Lang; children: React
   }
 
   return (
-    <Ctx.Provider value={{ lang, t, toast, confirm }}>
-      {children}
+    <Ctx.Provider value={{ lang, setLang, t, toast, confirm }}>
+      <div className="lang-root" data-lang={lang}>
+        {children}
+      </div>
       <div aria-live="polite" role="status">
         {toastState && (
           <p key={toastState.id} className={`toast${toastState.kind === 'err' ? ' err' : ''}`}>
@@ -122,7 +130,7 @@ export function useRunAction() {
 
 /* ---------- small components ---------- */
 
-export function Switch({ checked, onChange, label, onText, offText, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; onText?: string; offText?: string; disabled?: boolean }) {
+export function Switch({ checked, onChange, label, onText, offText, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; onText?: string; offText?: string; disabled?: boolean }) {
   return (
     <label className="sw">
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
@@ -147,7 +155,7 @@ export function BiField({
   maxLength,
 }: {
   name: string
-  label: string
+  label: ReactNode
   value: Localized
   onChange: (v: Localized) => void
   errors?: FieldErrors
@@ -155,7 +163,6 @@ export function BiField({
   required?: boolean
   maxLength?: number
 }) {
-  const { t } = useAdmin()
   return (
     <fieldset className="field">
       <legend className="label">{label}</legend>
@@ -176,8 +183,7 @@ export function BiField({
           return (
             <div key={l}>
               <label className="lang" htmlFor={id}>
-                {l === 'ka' ? t.common.ka : t.common.en}
-                {l === 'en' && <span>({t.common.optional})</span>}
+                {both((t) => (l === 'ka' ? t.common.ka : `${t.common.en} (${t.common.optional})`))}
               </label>
               {multiline ? (
                 <textarea {...common} rows={3} onChange={(e) => onChange({ ...value, [l]: e.target.value })} />
@@ -198,7 +204,7 @@ export function BiField({
 }
 
 /** Focusable list of problems at the top of a form, linking to each field. */
-export function ErrorSummary({ errors, title }: { errors: FieldErrors; title: string }) {
+export function ErrorSummary({ errors, title }: { errors: FieldErrors; title: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
   const entries = Object.entries(errors)
@@ -248,50 +254,26 @@ export function useUnsavedWarning(dirty: boolean) {
   }, [dirty, t])
 }
 
-/* ---------- icons (decorative; buttons carry the accessible name) ---------- */
-
-const paths = {
-  up: 'M6 15l6-6 6 6',
-  down: 'M6 9l6 6 6-6',
-  edit: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
-  plus: 'M12 5v14M5 12h14',
-  close: 'M6 6l12 12M18 6L6 18',
-  external: 'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',
-  phone: 'M22 17v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2 4.200A2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700l.7 2.900a2 2 0 0 1-.5 2.100L8 10a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.5l2.900.7A2 2 0 0 1 22 17z',
-  mail: 'M3 5h18v14H3zM3 7l9 6 9-6',
-  chat: 'M21 11.500a8.500 8.500 0 0 1-12.300 7.600L3 21l1.900-5.700A8.500 8.500 0 1 1 21 11.500z',
-  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z',
-}
-export function Icon({ name }: { name: keyof typeof paths }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d={paths[name]} />
-    </svg>
-  )
-}
-
 /* ---------- header controls ---------- */
 
 export function LangSwitch() {
-  const { t, lang } = useAdmin()
-  const router = useRouter()
+  const { lang, setLang } = useAdmin()
   const next: Lang = lang === 'ka' ? 'en' : 'ka'
   return (
     <button
       type="button"
-      lang={next}
       onClick={() => {
+        // Every text is already on the page in both languages, so this needs no reload.
         document.cookie = `${ADMIN_LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`
-        router.refresh()
+        setLang(next)
       }}
     >
-      {t.nav.switchTo}
+      {tx.nav.switchTo}
     </button>
   )
 }
 
 export function SignOutButton() {
-  const { t } = useAdmin()
   const router = useRouter()
   return (
     <button
@@ -303,7 +285,7 @@ export function SignOutButton() {
         router.refresh()
       }}
     >
-      {t.nav.signOut}
+      {tx.nav.signOut}
     </button>
   )
 }

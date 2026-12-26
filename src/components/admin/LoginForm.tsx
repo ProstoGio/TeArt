@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { clientAuth, clientFirebaseConfigured } from '@/lib/client/firebase'
 import { Logo } from './Logo'
-import { useAdmin } from './ui'
+import { tx, useAdmin } from './ui'
 
 export function LoginForm() {
   const { t } = useAdmin()
@@ -74,21 +74,21 @@ export function LoginForm() {
       <p className="a-brand" translate="no">
         <Logo />
       </p>
-      <h1>{t.login.title}</h1>
-      <p className="lead">{t.login.lead}</p>
+      <h1>{tx.login.title}</h1>
+      <p className="lead">{tx.login.lead}</p>
       <div className="field">
-        <label htmlFor="email">{t.login.email}</label>
+        <label htmlFor="email">{tx.login.email}</label>
         <input id="email" type="email" autoComplete="username" inputMode="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required />
       </div>
       <div className="field">
-        <label htmlFor="password">{t.login.password}</label>
+        <label htmlFor="password">{tx.login.password}</label>
         <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </div>
       <button type="submit" className="b" aria-disabled={busy}>
-        {busy ? t.login.signingIn : t.login.submit}
+        {busy ? tx.login.signingIn : tx.login.submit}
       </button>{' '}
       <button type="button" className="linkbtn" onClick={forgot}>
-        {t.login.forgot}
+        {tx.login.forgot}
       </button>
       <div aria-live="polite">
         {error && <p className="alert">{error}</p>}

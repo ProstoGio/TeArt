@@ -70,6 +70,12 @@ describe('safety', () => {
     expect(state('production', '')).toBe(false)
     expect(state('', '')).toBe(false)
   })
+  it('every admin text is on the page in both languages, so switching moves nothing', async () => {
+    const { both } = await import('@/components/admin/both')
+    const spans = both((t) => t.works.add).props.children as { props: { lang: string; children: unknown[] } }[]
+    expect(spans.map((s) => s.props.lang)).toEqual(['ka', 'en'])
+    expect(spans.map((s) => s.props.children[1])).toEqual([adminDict.ka.works.add, adminDict.en.works.add])
+  })
   it('both admin languages have the same texts', () => {
     const keys = (o: object, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]))
     expect(keys(adminDict.ka)).toEqual(keys(adminDict.en))
