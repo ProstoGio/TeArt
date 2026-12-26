@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import seed from '@/data/seed.json'
 import { adminDict } from '@/lib/i18n/admin'
 import { settingsSchema, TEXT_KEYS, workSchema } from '@/lib/schema'
-import { hero, renderPage, wall } from '@/site/render'
+import { filters, hero, renderPage, wall } from '@/site/render'
 
 vi.mock('server-only', () => ({}))
 const site = () => settingsSchema.parse(structuredClone(seed.settings))
@@ -46,6 +46,15 @@ describe('public page', () => {
     const tall = { ...works()[0], image: { publicId: 'teart/works/x-1', version: 5, width: 1000, height: 2000 } }
     expect(hero([tall, tall, tall])).toContain('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1400,h_1400/v5/teart/works/x-1')
     expect(render(site(), [])).toContain('"works":[]')
+  })
+  it('shows filters only for tags in use', () => {
+    const w = works()
+    expect(filters(w)).toBe('')
+    w[0].tags = ['seasonal']
+    expect([...filters(w).matchAll(/data-f="(\w+)"/g)].map((m) => m[1])).toEqual(['all', 'seasonal'])
+    w[1].available = false
+    expect(filters(w)).toContain('data-f="sale"')
+    expect(render(site(), w)).toContain('"g":["seasonal"]')
   })
   it('hides links left empty', () => {
     const s = site()

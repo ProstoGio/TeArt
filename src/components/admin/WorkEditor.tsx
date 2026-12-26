@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { pick, tpl } from '@/lib/format'
-import { HERO_SLOTS, workInputSchema, type Localized, type Work, type WorkImage } from '@/lib/schema'
+import { HERO_SLOTS, TAG_KEYS, TAGS, workInputSchema, type Localized, type Tag, type Work, type WorkImage } from '@/lib/schema'
 import { deleteWork, saveWork } from '@/lib/server/actions/admin'
 import { PhotoField } from './PhotoField'
-import { BiField, ErrorSummary, Icon, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
+import { BiField, ErrorSummary, Icon, both, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
 
 interface Draft {
   id?: string
@@ -16,10 +16,11 @@ interface Draft {
   visible: boolean
   image: WorkImage | null
   heroSlot: number | null
+  tags: Tag[]
 }
 
 function toDraft(w: Work | null): Draft {
-  if (!w) return { name: { ka: '', en: '' }, desc: { ka: '', en: '' }, size: '', price: '', available: true, visible: true, image: null, heroSlot: null }
+  if (!w) return { name: { ka: '', en: '' }, desc: { ka: '', en: '' }, size: '', price: '', available: true, visible: true, image: null, heroSlot: null, tags: ['new'] }
   const { order: _order, price, ...rest } = w
   void _order
   return { ...rest, price: price === null ? '' : String(price) }
@@ -144,6 +145,21 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
                 )}
               </div>
             </div>
+          </section>
+
+          <section className="sect" role="group" aria-labelledby="we-tags" aria-describedby="we-tags-hint">
+            <h3 id="we-tags">{tx.form.sectionTags}</h3>
+            <div className="checks">
+              {TAG_KEYS.map((k) => (
+                <label key={k} className="chk">
+                  <input type="checkbox" checked={draft.tags.includes(k)} onChange={(e) => set('tags', TAG_KEYS.filter((x) => (x === k ? e.target.checked : draft.tags.includes(x))))} />
+                  {both((_, l) => TAGS[k][l === 'ka' ? 0 : 1])}
+                </label>
+              ))}
+            </div>
+            <p className="hint" id="we-tags-hint">
+              {tx.form.tagsHint}
+            </p>
           </section>
 
           <section className="sect">

@@ -86,6 +86,9 @@ function demo() {
   if (!g.__teartDemo) {
     const { db, store } = memoryFirestore()
     seedStore(store)
+    const tagged = { sunflowers: ['popular', 'gift'], poppy: ['new'], hydrangea: ['popular'], 'spring-basket': ['seasonal'], 'winter-bird': ['new', 'seasonal'] }
+    for (const [id, tags] of Object.entries(tagged)) store.set(`works/${id}`, { ...store.get(`works/${id}`), tags })
+    store.set('works/poppy', { ...store.get('works/poppy'), available: false })
     store.set('admins/demo', { email: ME.email })
     store.set('messages/demo-1', {
       name: 'ნინო (ნიმუში)', phone: '+995555123456', country: 'GE', email: '', social: '', about: 'poppy', lang: 'ka', status: 'new',

@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { formatPrice, tpl } from '@/lib/format'
 import { imageSrc } from '@/lib/images'
-import type { Work } from '@/lib/schema'
+import { TAGS, type Work } from '@/lib/schema'
 import { getWorkForEdit, moveWork, setWorkFlag } from '@/lib/server/actions/admin'
 import { Icon, Switch, both, tx, useAdmin, useRunAction } from './ui'
 import { WorkEditor } from './WorkEditor'
@@ -74,8 +74,8 @@ export function WorksManager({ works }: { works: Work[] }) {
                   {w.name.en ? <small lang="en">{w.name.en}</small> : <span className="tag warn">{tx.common.missingEn}</span>}
                 </h2>
                 <p className="pmeta">
-                  {both((t) =>
-                    [formatPrice(w.price) || t.works.noPrice, w.size && `${w.size} ${t.works.cm}`, w.heroSlot && tpl(t.form.heroTag, { n: w.heroSlot })].filter(Boolean).join(', '),
+                  {both((t, l) =>
+                    [formatPrice(w.price) || t.works.noPrice, w.size && `${w.size} ${t.works.cm}`, w.heroSlot && tpl(t.form.heroTag, { n: w.heroSlot }), ...w.tags.map((k) => TAGS[k][l === 'ka' ? 0 : 1])].filter(Boolean).join(', '),
                   )}
                 </p>
                 <div className="toggles">

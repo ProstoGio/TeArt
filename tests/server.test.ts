@@ -82,6 +82,11 @@ describe('works', () => {
     await actions.saveWork({ ...work('poppy'), order: 99, price: 1 })
     expect(stored('works/poppy')).toMatchObject({ order: work('poppy').order, price: 1 })
   })
+  it('saves tags, ignores unknown ones, and reads older works without any', async () => {
+    expect((await readWorks())[0].tags).toEqual([])
+    await actions.saveWork({ ...work('poppy'), tags: ['seasonal', 'nonsense', 'new', 'new'] })
+    expect(stored('works/poppy').tags).toEqual(['new', 'seasonal'])
+  })
   it('gives a hero place to one work only', async () => {
     await actions.saveWork({ ...work('poppy'), heroSlot: 1 })
     expect(stored('works/poppy').heroSlot).toBe(1)

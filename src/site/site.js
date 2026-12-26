@@ -80,6 +80,10 @@ const U={
   "ფორმა ჯერ არ მუშაობს და შეტყობინება არ გაიგზავნა. ამასობაში დაგვირეკეთ ან მოგვწერეთ WhatsApp-ზე: ტელეფონის ღილაკი ზემოთაა.",
   "The form isn’t working yet, so your message was not sent. For now, call or write on WhatsApp with the phone button at the top."
  ],
+ "g.aria": [
+  "ნამუშევრების გაფილტვრა",
+  "Filter works"
+ ],
  "c.aria": [
   "დაგვირეკეთ ან მოგვწერეთ",
   "Call or message us"
@@ -151,6 +155,26 @@ const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.ta
 all('.rv').forEach(e=>rise.observe(e));
 all('.work img').forEach(i=>{const ok=()=>i.parentNode.classList.add('ok');i.complete&&i.naturalWidth?ok():i.addEventListener('load',ok)});
 
+/* ---- filters: the chosen works are laid out again in rows of three, like render.ts does ---- */
+const chips=$('chips'),wallBox=document.querySelector('.wall');
+let picked=order; // the works on show, in order
+if(chips)chips.addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b||b.getAttribute('aria-pressed')==='true')return;
+  all('.chip',chips).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const f=b.dataset.f;picked=order.filter(n=>{const a=art(n);return f==='all'||(f==='sale'?!a.sold:a.g.includes(f))});
+  const show=cards.filter(c=>picked.includes(c.dataset.w)),rows=[];
+  for(let i=0;i<show.length;i+=3){
+    const row=document.createElement('div'),part=show.slice(i,i+3);row.className='row';row.append(...part);
+    const space=part.length<3&&order.length>3?2.9-part.reduce((n,c)=>n+art(c.dataset.w).ar,0):0;
+    if(space>0){const s=document.createElement('i');s.style.flex=space.toFixed(3)+' 1 0';row.append(s)}
+    rows.push(row);
+  }
+  wallBox.replaceChildren(...rows);
+  if(!calm)show.forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'}));
+});
+// Previous and next stay inside the chosen filter, unless the open work came from elsewhere (the top pictures).
+const ring=()=>picked.includes(cur)?picked:order;
+
 /* ---- one work, close up: it grows out of the picture you pressed and returns to it ---- */
 const spring={duration:460,easing:'cubic-bezier(.32,.72,0,1)'};
 let from=null,leaving=false,shown=0;
@@ -161,7 +185,7 @@ function fill(n){
   const a=art(n),id=++shown;cur=n;
   dimg.style.setProperty('--ar',a.ar);dimg.src=a.th;dimg.alt=a[L][0];
   const big=new Image();big.src=a.im;big.decode().then(()=>{if(id===shown)dimg.src=big.src}).catch(()=>{});
-  duo($('dt'),a.ka[0],a.en[0]);duo($('dd'),a.ka[1],a.en[1]);$('ds').parentNode.classList.toggle('nosize',!a.s);duo($('ds'),`${a.s} ${U.cm[0]}`,`${a.s} ${U.cm[1]}`);a.sold?say($('dp'),'sold'):$('dp').textContent=a.p;$('dn').textContent=`${order.indexOf(n)+1} / ${order.length}`;
+  duo($('dt'),a.ka[0],a.en[0]);duo($('dd'),a.ka[1],a.en[1]);$('ds').parentNode.classList.toggle('nosize',!a.s);duo($('ds'),`${a.s} ${U.cm[0]}`,`${a.s} ${U.cm[1]}`);a.sold?say($('dp'),'sold'):$('dp').textContent=a.p;$('dn').textContent=`${ring().indexOf(n)+1} / ${ring().length}`;
 }
 function open(n,el,push=true){
   if(dlg.open)return;
@@ -185,7 +209,7 @@ $('shut').addEventListener('click',shut);
 document.querySelector('.pic').addEventListener('click',e=>e.target!==dimg&&shut());
 cards.forEach(c=>c.addEventListener('click',()=>open(c.dataset.w,c.querySelector('.im'))));
 function go(d,x=0){
-  const n=order[(order.indexOf(cur)+d+order.length)%order.length],w=innerWidth;
+  const r=ring(),n=r[(r.indexOf(cur)+d+r.length)%r.length],w=innerWidth;
   const swap=()=>{fill(n);history.replaceState({w:n},'','#'+n);dimg.style.transform='';if(!calm)dimg.animate([{transform:`translateX(${d*w*.35}px)`,opacity:0},{transform:'none',opacity:1}],{duration:340,easing:spring.easing})};
   if(calm)return swap();
   ended(dimg.animate([{transform:`translateX(${x}px)`,opacity:1},{transform:`translateX(${-d*w*.45+x*.3}px)`,opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'}),150).then(()=>{if(leaving||!dlg.open)return;dimg.getAnimations().forEach(a=>a.cancel());swap()});
@@ -285,7 +309,7 @@ function paint(){
   cards.forEach(c=>{c.querySelector('img').alt=art(c.dataset.w)[L][1]});if(cur)dimg.alt=art(cur)[L][0];
   rbs.forEach((r,i)=>r.setAttribute('aria-label',art(front[i])[L][0]));
   $('prev').setAttribute('aria-label',t('prev'));$('next').setAttribute('aria-label',t('next'));$('shut').setAttribute('aria-label',t('close'));
-  tel.setAttribute('aria-label',t('c.aria'));pop.setAttribute('aria-label',t('c.aria'));country.setAttribute('aria-label',t('f.country'));
+  chips&&chips.setAttribute('aria-label',t('g.aria'));tel.setAttribute('aria-label',t('c.aria'));pop.setAttribute('aria-label',t('c.aria'));country.setAttribute('aria-label',t('f.country'));
   about();countries();
 }
 duo(lang,...U.other,true);label();

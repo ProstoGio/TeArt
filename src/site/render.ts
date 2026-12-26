@@ -3,7 +3,7 @@ import path from 'node:path'
 import depth from '../data/depth.json'
 import { formatPrice } from '../lib/format'
 import { sizedUrl } from '../lib/images'
-import type { Localized, PublicData, TextKey, Work } from '../lib/schema'
+import { TAG_KEYS, TAGS, type Localized, type PublicData, type TextKey, type Work } from '../lib/schema'
 
 /* Builds the public page: page.html is the layout, site.css and site.js go inside it, and the
    {{…}} marks are filled with what the owner saved. Everything from the database is escaped. */
@@ -38,6 +38,14 @@ export function wall(works: Work[]) {
     rows.push(`<div class="row rv">${row.map(card).join('')}${space ? `<i style="flex:${space.toFixed(3)} 1 0"></i>` : ''}</div>`)
   }
   return rows.join('\n')
+}
+
+/** Filter buttons: only for tags in use, plus "For sale" once something is sold. No choice to make, no buttons. */
+export function filters(works: Work[]) {
+  const button = (key: string, ka: string, english: string) => `<button class="chip" type="button" data-f="${key}" aria-pressed="${key === 'all'}">${both(ka, english)}</button>`
+  const used = TAG_KEYS.filter((k) => works.some((w) => w.tags.includes(k))).map((k) => button(k, ...TAGS[k]))
+  if (works.some((w) => w.available) && works.some((w) => !w.available)) used.push(button('sale', 'იყიდება', 'For sale'))
+  return used.length ? `<div class="chips rv" id="chips" role="group">${button('all', 'ყველა', 'All')}${used.join('')}</div>` : ''
 }
 
 /* The three overlapping pictures. Each place has a fixed area, so a photo of any shape fits:
@@ -84,12 +92,12 @@ export function renderPage({ site, works, year }: PublicData): string {
     front: front.map((w) => w.id),
     line: [site.texts.line.ka, en(site.texts.line)],
     works: works.map((w) => ({
-      f: w.id, s: w.size, p: formatPrice(w.price), sold: !w.available, ar: ratio(w), th: sizedUrl(w.image!, 760), im: sizedUrl(w.image!, 1800),
+      f: w.id, s: w.size, p: formatPrice(w.price), sold: !w.available, g: w.tags, ar: ratio(w), th: sizedUrl(w.image!, 760), im: sizedUrl(w.image!, 1800),
       ka: [w.name.ka, w.desc.ka], en: [en(w.name), en(w.desc)],
     })),
   }
   const fill: Record<string, string> = {
-    css, js, hero: hero(front), wall: wall(works), social: social(site), year: String(year),
+    css, js, hero: hero(front), wall: wall(works), filters: filters(works), social: social(site), year: String(year),
     phone: esc(site.phone), phoneDisplay: esc(site.phoneDisplay), whatsapp: (site.whatsapp || site.phone).replace(/\D/g, ''),
     // "<" is written as \u003c so no text can close the script element.
     data: JSON.stringify(data).replace(/[<\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`),

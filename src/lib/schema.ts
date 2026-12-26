@@ -76,6 +76,16 @@ export type WorkImage = z.infer<typeof imageSchema>
 
 export const HERO_SLOTS = [1, 2, 3] as const
 
+/** Tags the owner ticks on a work; each one in use becomes a filter in the gallery. [Georgian, English] */
+export const TAGS = {
+  new: ['ახალი', 'New'],
+  popular: ['პოპულარული', 'Popular'],
+  seasonal: ['სეზონური', 'Seasonal'],
+  gift: ['საჩუქრად', 'For a gift'],
+} as const
+export type Tag = keyof typeof TAGS
+export const TAG_KEYS = Object.keys(TAGS) as Tag[]
+
 export const workSchema = z.object({
   id: slug,
   name: requiredLocalized(80),
@@ -96,6 +106,11 @@ export const workSchema = z.object({
   image: imageSchema.nullable().default(null),
   /** One of the three pictures at the top of the page. */
   heroSlot: z.number().int().min(1).max(3).nullable().default(null),
+  /** Works saved before tags existed have none; a tag removed from the list above is ignored. */
+  tags: z
+    .array(z.string())
+    .default([])
+    .transform((list) => TAG_KEYS.filter((k) => list.includes(k))),
   order: z.number().int(),
 })
 export type Work = z.infer<typeof workSchema>
