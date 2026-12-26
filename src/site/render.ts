@@ -3,7 +3,7 @@ import path from 'node:path'
 import depth from '../data/depth.json'
 import { formatPrice } from '../lib/format'
 import { sizedUrl } from '../lib/images'
-import { TAG_KEYS, TAGS, type Localized, type PublicData, type TextKey, type Work } from '../lib/schema'
+import { TAG_GROUPS, TAGS, type Localized, type PublicData, type Tag, type TagGroup, type TextKey, type Work } from '../lib/schema'
 
 /* Builds the public page: page.html is the layout, site.css and site.js go inside it, and the
    {{…}} marks are filled with what the owner saved. Everything from the database is escaped. */
@@ -40,12 +40,27 @@ export function wall(works: Work[]) {
   return rows.join('\n')
 }
 
-/** Filter buttons: only for tags in use, plus "For sale" once something is sold. No choice to make, no buttons. */
+const GROUPS: Record<TagGroup, [string, string]> = {
+  general: ['ზოგადი', 'General'],
+  season: ['სეზონი', 'Season'],
+  subject: ['რა ჩანს სურათზე', 'In the picture'],
+  occasion: ['დღესასწაული', 'Occasion'],
+}
+/** One "Filter" button that opens a panel with every tag in use, in groups, so it stays small however many tags there are. */
 export function filters(works: Work[]) {
-  const button = (key: string, ka: string, english: string) => `<button class="chip" type="button" data-f="${key}" aria-pressed="${key === 'all'}">${both(ka, english)}</button>`
-  const used = TAG_KEYS.filter((k) => works.some((w) => w.tags.includes(k))).map((k) => button(k, TAGS[k][0], TAGS[k][1]))
-  if (works.some((w) => w.available) && works.some((w) => !w.available)) used.push(button('sale', 'იყიდება', 'For sale'))
-  return used.length ? `<div class="chips rv" id="chips" role="group">${button('all', 'ყველა', 'All')}${used.join('')}</div>` : ''
+  const option = (key: string, label: readonly [string, string], n: number) =>
+    n ? `<button class="fo" type="button" data-f="${key}" aria-pressed="${key === 'all'}">${both(...(label as [string, string]))}<small>${n}</small></button>` : ''
+  const available = works.filter((w) => w.available).length
+  const groups = (Object.keys(TAG_GROUPS) as TagGroup[]).map((g) => {
+    const tags = (Object.keys(TAG_GROUPS[g]) as Tag[]).map((k) => option(k, TAGS[k], works.filter((w) => w.tags.includes(k)).length)).join('')
+    return [g, g === 'general' && available < works.length ? tags + option('sale', ['იყიდება', 'For sale'], available) : tags]
+  }) as [TagGroup, string][]
+  if (!groups.some(([, options]) => options)) return ''
+  const panel = groups.map(([g, options]) => {
+    const all = g === 'general' ? option('all', ['ყველა', 'All'], works.length) : ''
+    return all + options && `<div class="fg" role="group" aria-labelledby="fg-${g}"><h3 id="fg-${g}">${both(...GROUPS[g])}</h3><div>${all}${options}</div></div>`
+  })
+  return `<div class="fl" id="fl"><button class="fb" id="fb" type="button" aria-expanded="false" aria-controls="fp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fbt">${both('ფილტრი', 'Filter')}</span></button><button class="fb fx" id="fx" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="fp" id="fp" role="group" hidden>${panel.join('')}</div></div>`
 }
 
 /* The three overlapping pictures. Each place has a fixed area, so a photo of any shape fits:

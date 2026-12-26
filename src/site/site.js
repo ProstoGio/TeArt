@@ -80,6 +80,14 @@ const U={
   "ფორმა ჯერ არ მუშაობს და შეტყობინება არ გაიგზავნა. ამასობაში დაგვირეკეთ ან მოგვწერეთ WhatsApp-ზე: ტელეფონის ღილაკი ზემოთაა.",
   "The form isn’t working yet, so your message was not sent. For now, call or write on WhatsApp with the phone button at the top."
  ],
+ "f.name": [
+  "ფილტრი",
+  "Filter"
+ ],
+ "f.clear": [
+  "ფილტრის მოხსნა",
+  "Clear the filter"
+ ],
  "g.aria": [
   "ნამუშევრების გაფილტვრა",
   "Filter works"
@@ -156,13 +164,15 @@ all('.rv').forEach(e=>rise.observe(e));
 all('.work img').forEach(i=>{const ok=()=>i.parentNode.classList.add('ok');i.complete&&i.naturalWidth?ok():i.addEventListener('load',ok)});
 
 /* ---- filters: the chosen works are laid out again in rows of three, like render.ts does ---- */
-const chips=$('chips'),wallBox=document.querySelector('.wall');
+const fl=$('fl'),fb=$('fb'),fx=$('fx'),fp=$('fp'),wallBox=document.querySelector('.wall');
 let picked=order; // the works on show, in order
-if(chips)chips.addEventListener('click',e=>{
-  const b=e.target.closest('.chip');if(!b||b.getAttribute('aria-pressed')==='true')return;
-  all('.chip',chips).forEach(x=>x.setAttribute('aria-pressed',x===b));
-  chips.scrollTo({left:b.offsetLeft-(chips.clientWidth-b.offsetWidth)/2,behavior:calm?'auto':'smooth'});
-  const f=b.dataset.f;picked=order.filter(n=>{const a=art(n);return f==='all'||(f==='sale'?!a.sold:a.g.includes(f))});
+const panel=(o,focus)=>{fp.hidden=!o;fb.setAttribute('aria-expanded',o);if(o)fp.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});if(focus)fb.focus({preventScroll:true})};
+function filter(f){
+  const b=fp.querySelector(`[data-f="${f}"]`),any=f!=='all';
+  all('.fo',fp).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  fl.classList.toggle('on',any);fx.hidden=!any;
+  any?$('fbt').replaceChildren(b.querySelector('.tt').cloneNode(true)):duo($('fbt'),...U['f.name']);
+  picked=order.filter(n=>{const a=art(n);return !any||(f==='sale'?!a.sold:a.g.includes(f))});
   const show=cards.filter(c=>picked.includes(c.dataset.w)),rows=[];
   for(let i=0;i<show.length;i+=3){
     const row=document.createElement('div'),part=show.slice(i,i+3);row.className='row';row.append(...part);
@@ -172,7 +182,15 @@ if(chips)chips.addEventListener('click',e=>{
   }
   wallBox.replaceChildren(...rows);
   if(!calm)show.forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'}));
-});
+}
+if(fl){
+  fb.addEventListener('click',()=>panel(fp.hidden));
+  fx.addEventListener('click',()=>{filter('all');panel(false,true)});
+  fp.addEventListener('click',e=>{const b=e.target.closest('.fo');if(b){filter(b.dataset.f);panel(false,true)}});
+  fl.addEventListener('keydown',e=>{if(e.key==='Escape'&&!fp.hidden){e.preventDefault();panel(false,true)}});
+  fl.addEventListener('focusout',e=>{if(e.relatedTarget&&!fl.contains(e.relatedTarget))panel(false)});
+  document.addEventListener('pointerdown',e=>{if(!fp.hidden&&!fl.contains(e.target))panel(false)});
+}
 // Previous and next stay inside the chosen filter, unless the open work came from elsewhere (the top pictures).
 const ring=()=>picked.includes(cur)?picked:order;
 
@@ -310,7 +328,7 @@ function paint(){
   cards.forEach(c=>{c.querySelector('img').alt=art(c.dataset.w)[L][1]});if(cur)dimg.alt=art(cur)[L][0];
   rbs.forEach((r,i)=>r.setAttribute('aria-label',art(front[i])[L][0]));
   $('prev').setAttribute('aria-label',t('prev'));$('next').setAttribute('aria-label',t('next'));$('shut').setAttribute('aria-label',t('close'));
-  chips&&chips.setAttribute('aria-label',t('g.aria'));tel.setAttribute('aria-label',t('c.aria'));pop.setAttribute('aria-label',t('c.aria'));country.setAttribute('aria-label',t('f.country'));
+  if(fl){fp.setAttribute('aria-label',t('g.aria'));fx.setAttribute('aria-label',t('f.clear'))}tel.setAttribute('aria-label',t('c.aria'));pop.setAttribute('aria-label',t('c.aria'));country.setAttribute('aria-label',t('f.country'));
   about();countries();
 }
 duo(lang,...U.other,true);label();
