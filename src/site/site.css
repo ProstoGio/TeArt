@@ -189,8 +189,11 @@ dialog.bye::backdrop{opacity:0;transition:opacity .28s}
 .wall{display:block;columns:2;column-gap:16px}.row{display:contents}.row i{display:none}
 .work{width:100%;margin-bottom:28px;break-inside:avoid}
 .wh h2,.fl{width:100%}
-.fp{left:0;right:auto;width:100%;grid-template-columns:none;gap:18px;padding:20px 16px;transform-origin:60px -10px}
-.fo{min-height:44px}
+/* The panel is a sheet at the bottom of the screen, above the menu, with the page dimmed behind it. */
+.wh:has(.fp:not([hidden])){z-index:30}
+.fp{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom));width:auto;max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain;grid-template-columns:none;gap:18px;padding:22px 16px;border-radius:28px;background:#FBF4EA;box-shadow:0 0 0 100vmax rgba(43,26,18,.42);animation:rise .38s var(--ease)}
+.fo{min-height:42px;padding:0 12px}.fo small{display:none}
+@keyframes rise{from{transform:translateY(60%);opacity:0}}
 .work b{margin-top:10px;font-size:1rem}.work small{font-size:.875rem}
 footer{padding-bottom:110px}
 }

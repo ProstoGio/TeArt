@@ -165,8 +165,9 @@ all('.work img').forEach(i=>{const ok=()=>i.parentNode.classList.add('ok');i.com
 
 /* ---- filters: the chosen works are laid out again in rows of three, like render.ts does ---- */
 const fl=$('fl'),fb=$('fb'),fx=$('fx'),fp=$('fp'),wallBox=document.querySelector('.wall');
+const sheet=matchMedia('(max-width:700px)'); // on phones the panel is a sheet over the page
 let picked=order; // the works on show, in order
-const panel=(o,focus)=>{fp.hidden=!o;fb.setAttribute('aria-expanded',o);if(o)fp.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});if(focus)fb.focus({preventScroll:true})};
+const panel=(o,focus)=>{fp.hidden=!o;fb.setAttribute('aria-expanded',o);if(o&&!sheet.matches)fp.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});if(focus)fb.focus({preventScroll:true})};
 function filter(f){
   const b=fp.querySelector(`[data-f="${f}"]`),any=f!=='all';
   all('.fo',fp).forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -189,7 +190,10 @@ if(fl){
   fp.addEventListener('click',e=>{const b=e.target.closest('.fo');if(b){filter(b.dataset.f);panel(false,true)}});
   fl.addEventListener('keydown',e=>{if(e.key==='Escape'&&!fp.hidden){e.preventDefault();panel(false,true)}});
   fl.addEventListener('focusout',e=>{if(e.relatedTarget&&!fl.contains(e.relatedTarget))panel(false)});
-  document.addEventListener('pointerdown',e=>{if(!fp.hidden&&!fl.contains(e.target))panel(false)});
+  // A tap beside the sheet only closes it; it must not also open the picture under the finger.
+  let shutAt=-1e9;
+  document.addEventListener('pointerdown',e=>{if(!fp.hidden&&!fl.contains(e.target)){panel(false);if(sheet.matches)shutAt=e.timeStamp}});
+  document.addEventListener('click',e=>{if(e.timeStamp-shutAt<700){e.preventDefault();e.stopPropagation()}shutAt=-1e9},true);
 }
 // Previous and next stay inside the chosen filter, unless the open work came from elsewhere (the top pictures).
 const ring=()=>picked.includes(cur)?picked:order;
