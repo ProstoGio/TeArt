@@ -104,7 +104,7 @@ const en = {
     new: 'New',
     answered: 'Answered',
     archived: 'Archive',
-    move: { new: 'Back to new', answered: 'Mark answered', archived: 'Archive' },
+    move: { new: 'Back to new', answered: 'Answered', archived: 'Archive' },
     moved: 'Moved.',
     deleted: 'Deleted.',
     deleteConfirm: 'Delete this message for good?',
