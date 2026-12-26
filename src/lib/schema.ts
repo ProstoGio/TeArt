@@ -24,6 +24,8 @@ export const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,58}[a-z0-9]$/)
 export const TEXTS = {
   line: [80, true],
   worksTitle: [60, true],
+  tryTitle: [60, true],
+  tryLead: [240, false],
   contactTitle: [60, true],
   contactLead: [400, false],
   artist: [60, true],

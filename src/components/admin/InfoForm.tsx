@@ -5,9 +5,10 @@ import { saveSettings } from '@/lib/server/actions/admin'
 import { BiField, ErrorSummary, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
 
 /** The texts in the order they appear on the page. */
-const SECTIONS: { id: 'top' | 'contactPart' | 'workView' | 'bottom'; keys: TextKey[] }[] = [
+const SECTIONS: { id: 'top' | 'tryPart' | 'contactPart' | 'workView' | 'bottom'; keys: TextKey[] }[] = [
   { id: 'top', keys: ['line', 'worksTitle'] },
   { id: 'workView', keys: ['technique', 'edition'] },
+  { id: 'tryPart', keys: ['tryTitle', 'tryLead'] },
   { id: 'contactPart', keys: ['contactTitle', 'contactLead', 'artist', 'about'] },
   { id: 'bottom', keys: ['footer', 'searchText'] },
 ]

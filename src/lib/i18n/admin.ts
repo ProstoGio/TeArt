@@ -140,6 +140,7 @@ const en = {
     sections: {
       top: 'Top of the page and works',
       workView: 'A work close up',
+      tryPart: '“On your wall” part',
       contactPart: 'Contact part',
       bottom: 'Bottom of the page and Google',
     },
@@ -148,6 +149,8 @@ const en = {
       worksTitle: 'Works title',
       technique: 'Technique',
       edition: 'Edition',
+      tryTitle: 'Title',
+      tryLead: 'Text',
       contactTitle: 'Title',
       contactLead: 'Text',
       artist: 'Artist’s name',
@@ -344,6 +347,7 @@ const ka: AdminDict = {
     sections: {
       top: 'გვერდის თავი და ნამუშევრები',
       workView: 'ნამუშევრის დათვალიერება',
+      tryPart: '„კედელზე“ ნაწილი',
       contactPart: 'კონტაქტის ნაწილი',
       bottom: 'გვერდის ბოლო და Google',
     },
@@ -352,6 +356,8 @@ const ka: AdminDict = {
       worksTitle: 'ნამუშევრების სათაური',
       technique: 'ტექნიკა',
       edition: 'ეგზემპლარი',
+      tryTitle: 'სათაური',
+      tryLead: 'ტექსტი',
       contactTitle: 'სათაური',
       contactLead: 'ტექსტი',
       artist: 'ავტორის სახელი',

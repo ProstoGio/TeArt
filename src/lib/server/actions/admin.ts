@@ -59,7 +59,7 @@ export async function saveWork(input: unknown): Promise<Result<{ id: string }>> 
     else {
       const name = raw.name as { ka?: string; en?: string } | undefined
       // "comm" and "other" are the form's own topics; page sections use the rest.
-      const taken = new Set([...works.map((w) => w.id), 'comm', 'other', 'hero', 'works', 'commission', 'contact'])
+      const taken = new Set([...works.map((w) => w.id), 'comm', 'other', 'hero', 'works', 'commission', 'onwall', 'contact'])
       raw.id = uniqueSlug(name?.en || name?.ka || '', taken, 'work')
       raw.order = Math.max(0, ...works.map((w) => w.order)) + 1
     }

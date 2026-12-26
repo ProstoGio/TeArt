@@ -39,11 +39,11 @@ function rowsOf(works: Work[], all: number) {
   }
   return rows.join('\n')
 }
-/** How many works each part of the gallery holds: 6, then up to 9 more per press. A few left over join the part before. */
+/** How many works each part of the gallery holds: 12, then up to 9 more per press. A few left over join the part before. */
 export function parts(count: number) {
   const sizes: number[] = []
   for (let left = count; left > 0; left -= sizes.at(-1)!) {
-    const limit = sizes.length ? 9 : 6
+    const limit = sizes.length ? 9 : 12
     sizes.push(left <= limit + 3 ? left : limit)
   }
   return sizes
@@ -55,6 +55,39 @@ export function wall(works: Work[]) {
     .join('\n')
 }
 export const more = (works: Work[]) => (parts(works.length).length > 1 ? `<button class="fb more" id="more" type="button">${both('მეტის ნახვა', 'Show more')}</button>` : '')
+
+/** Real size in cm. The longest side comes from the size the owner wrote, the other from the photo, so the photo stays whole. */
+export function realSize(w: Work): [number, number] | null {
+  const sides = (w.size.match(/\d+(?:[.,]\d+)?/g) ?? []).slice(0, 2).map((n) => Number(n.replace(',', '.')))
+  if (sides.length < 2 || Math.min(...sides) <= 0) return null
+  const long = Math.max(...sides)
+  const ar = ratio(w)
+  return (ar >= 1 ? [long, long / ar] : [long * ar, long]).map((n) => Math.round(n * 10) / 10) as [number, number]
+}
+const WALLS: [string, string, string][] = [
+  ['#EFE9DF', 'თეთრი', 'White'],
+  ['#D6C4A8', 'ბეჟი', 'Beige'],
+  ['#A6B096', 'ღია მწვანე', 'Soft green'],
+  ['#8C9EAB', 'ლურჯი', 'Blue'],
+  ['#3E4A41', 'მუქი მწვანე', 'Dark green'],
+]
+/** "See it on your wall": a drawn room where the chosen work hangs at its real size. Works without a size are left out. */
+export function onWall(works: Work[]) {
+  const sized = works.flatMap((w) => { const cm = realSize(w); return cm ? [{ w, cm }] : [] })
+  if (!sized.length) return null
+  const [{ w: first, cm }] = sized
+  const thumbs = sized.map(({ w }, i) =>
+    `<button class="th" type="button" data-t="${w.id}" aria-pressed="${!i}" style="--ar:${ratio(w)}"><img src="${esc(sizedUrl(w.image!, 760))}" alt="" loading="lazy"><span class="vh">${both(esc(w.name.ka), esc(en(w.name)))}</span></button>`)
+  const names = sized.map(({ w }, i) => {
+    const text = (name: string, small: string) => `<b>${esc(name)}</b><small>${small}</small>`
+    return `<div data-n="${w.id}"${i ? '' : ' class="on"'}>${both(text(w.name.ka, caption(w, 'სმ', 'გაყიდულია')), text(en(w.name), caption(w, 'cm', 'Sold')))}</div>`
+  })
+  const swatches = WALLS.map(([c, ka, english], i) => `<button class="sw" type="button" data-c="${c}" aria-pressed="${!i}" style="background:${c}"><span class="vh">${both(ka, english)}</span></button>`)
+  return {
+    art: `<button class="art" id="art" type="button" style="--w:${cm[0]};--h:${cm[1]};--ar:${ratio(first)}"><img src="${esc(sizedUrl(first.image!, 760))}" alt="" loading="lazy"><span class="vh">${both('ახლოდან ნახვა', 'See it close up')}</span></button>`,
+    thumbs: thumbs.join(''), names: names.join(''), swatches: swatches.join(''),
+  }
+}
 
 const GROUPS: Record<TagGroup, [string, string]> = {
   general: ['ზოგადი', 'General'],
@@ -123,17 +156,21 @@ export function renderPage({ site, works, year }: PublicData): string {
     front: front.map((w) => w.id),
     line: [site.texts.line.ka, en(site.texts.line)],
     works: works.map((w) => ({
-      f: w.id, s: w.size, p: formatPrice(w.price), sold: !w.available, g: w.tags, ar: ratio(w), th: sizedUrl(w.image!, 760), im: sizedUrl(w.image!, 1800),
+      f: w.id, s: w.size, cm: realSize(w), p: formatPrice(w.price), sold: !w.available, g: w.tags, ar: ratio(w), th: sizedUrl(w.image!, 760), im: sizedUrl(w.image!, 1800),
       ka: [w.name.ka, w.desc.ka], en: [en(w.name), en(w.desc)],
     })),
   }
+  const scene = onWall(works)
   const fill: Record<string, string> = {
+    art: scene?.art ?? '', thumbs: scene?.thumbs ?? '', names: scene?.names ?? '', swatches: scene?.swatches ?? '',
     css, js, hero: hero(front), wall: wall(works), more: more(works), filters: filters(works), social: social(site), year: String(year),
     phone: esc(site.phone), phoneDisplay: esc(site.phoneDisplay), whatsapp: (site.whatsapp || site.phone).replace(/\D/g, ''),
     // "<" is written as \u003c so no text can close the script element.
     data: JSON.stringify(data).replace(/[<\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`),
   }
-  return page.replace(/\{\{(?:(t|ka|en):)?(\w+)\}\}/g, (_, kind: string | undefined, key: string) => {
+  // Nothing to hang on the wall: the whole part and its menu link are left out.
+  const layout = scene ? page : page.replace(/<!--try-->[\s\S]*?<!--\/try-->/g, '')
+  return layout.replace(/\{\{(?:(t|ka|en):)?(\w+)\}\}/g, (_, kind: string | undefined, key: string) => {
     if (!kind) return fill[key]
     const v = site.texts[key as TextKey]
     return kind === 't' ? both(lines(v.ka), lines(en(v))) : lines(kind === 'ka' ? v.ka : en(v))

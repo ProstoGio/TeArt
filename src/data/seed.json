@@ -49,6 +49,14 @@
       "searchText": {
         "ka": "აბრეშუმის ლენტით ნაქარგი სურათები. ორიგინალები და შეკვეთით შექმნილი ნამუშევრები.",
         "en": "Pictures embroidered with silk ribbon. Originals and pieces made to order."
+      },
+      "tryTitle": {
+        "ka": "ნახეთ თქვენს კედელზე",
+        "en": "See it on your wall"
+      },
+      "tryLead": {
+        "ka": "აირჩიეთ ნამუშევარი და კედლის ფერი. ზომა რეალურია: დივნის სიგანე 170 სმ-ია.",
+        "en": "Choose a work and a wall colour. The size is true to life: the sofa is 170 cm wide."
       }
     }
   },
