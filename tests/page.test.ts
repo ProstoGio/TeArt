@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import seed from '@/data/seed.json'
 import { adminDict } from '@/lib/i18n/admin'
 import { settingsSchema, TEXT_KEYS, workSchema } from '@/lib/schema'
-import { filters, hero, more, parts, realSize, renderPage, wall } from '@/site/render'
+import { filters, hero, more, parts, renderPage, wall } from '@/site/render'
 
 vi.mock('server-only', () => ({}))
 const site = () => settingsSchema.parse(structuredClone(seed.settings))
@@ -62,18 +62,6 @@ describe('public page', () => {
     expect(wall(w).match(/class="part later"/g)).toHaveLength(1)
     expect(more(w)).toContain('id="more"')
     expect(more(works())).toBe('')
-  })
-  it('hangs works on the wall at their real size, and leaves the part out when no work has one', () => {
-    const [a, b] = works()
-    const image = { ...a.image!, width: 1000, height: 2000 }
-    expect(realSize({ ...a, size: '60,5 x 40', image })).toEqual([30.3, 60.5])
-    expect(realSize({ ...a, size: '' })).toBeNull()
-    expect(realSize({ ...a, size: '40' })).toBeNull()
-    expect(render().match(/class="th"/g)).toHaveLength(12)
-    expect(render(site(), [a, { ...b, size: '' }]).match(/class="th"/g)).toHaveLength(1)
-    const none = render(site(), [{ ...a, size: '' }])
-    expect(none).not.toContain('id="onwall"')
-    expect(none).not.toContain('href="#onwall"')
   })
   it('hides links left empty', () => {
     const s = site()

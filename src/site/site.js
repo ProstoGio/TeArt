@@ -141,11 +141,11 @@ Promise.all([wait(calm?0:3000),Promise.race([wait(8000),Promise.all(all('.rb img
 });
 
 // Both background flowers turn with the scroll, forwards and back.
-const flowers=[document.querySelector('.sun'),document.querySelector('.try .bg')];
+const flowers=[document.querySelector('.sun'),document.querySelector('.comm .bg')];
 let turning=0;
-const turn=()=>{turning=0;const y=scrollY,h=innerHeight,c=$('onwall');
+const turn=()=>{turning=0;const y=scrollY,h=innerHeight,c=$('commission');
   if(y<h*1.2)flowers[0].style.rotate=y*.08+'deg';
-  const d=c?y-c.offsetTop:1e9;if(Math.abs(d)<h*1.6)flowers[1].style.rotate=d*.08+'deg'};
+  const d=y-c.offsetTop;if(Math.abs(d)<h*1.6)flowers[1].style.rotate=d*.08+'deg'};
 if(!calm){addEventListener('scroll',()=>{turning=turning||requestAnimationFrame(turn)},{passive:true});turn()}
 
 /* ---- navigation ---- */
@@ -157,7 +157,7 @@ function dot(){
 }
 new IntersectionObserver(([e])=>{heroSeen=e.isIntersecting;document.body.classList.toggle('past',e.intersectionRatio<.35)},{threshold:[0,.35]}).observe(hero);
 const spy=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)here=e.target.id==='hero'?null:e.target.id}dot()},{rootMargin:'-45% 0px -54% 0px'});
-['hero','works','onwall','contact'].forEach(i=>$(i)&&spy.observe($(i)));
+['hero','works','commission','contact'].forEach(i=>spy.observe($(i)));
 addEventListener('resize',dot);document.fonts&&document.fonts.addEventListener('loadingdone',dot);
 const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');rise.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
 all('.rv').forEach(e=>rise.observe(e));
@@ -275,26 +275,6 @@ const drop=e=>{
 };
 dimg.addEventListener('pointerup',drop);dimg.addEventListener('pointercancel',drop);
 
-/* ---- on your wall ---- */
-const scene=$('scene'),hung=$('art');
-if(scene){
-  let now=document.querySelector('.th').dataset.t;
-  const press=(list,b)=>list.forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const ths=all('.th'),sws=all('.sw');
-  // Very big works don't fit on this piece of wall, so the view steps back until they do.
-  const fit=()=>{const [w,h]=art(now).cm,s=getComputedStyle(scene),v=k=>+s.getPropertyValue(k);scene.style.setProperty('--z',Math.max(1,(w+24)/v('--vw'),(Math.max(124+h/2,92+h)-22+8)/v('--vh')))};
-  const hang=n=>{
-    const a=art(n),i=hung.querySelector('img');now=n;
-    i.src=a.th;hung.style.cssText=`--w:${a.cm[0]};--h:${a.cm[1]};--ar:${a.ar}`;fit();
-    all('.cap>div').forEach(d=>d.classList.toggle('on',d.dataset.n===n));
-    if(!calm)hung.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
-  };
-  ths.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t===now)return;press(ths,b);hang(b.dataset.t)}));
-  sws.forEach(b=>b.addEventListener('click',()=>{press(sws,b);scene.style.backgroundColor=b.dataset.c}));
-  hung.addEventListener('click',()=>open(now,hung));
-  addEventListener('resize',fit);fit();
-}
-
 /* ---- contact ---- */
 // The phone button opens a small menu: a normal call or WhatsApp. Without JavaScript it simply calls.
 const callm=$('callm'),tel=$('tel'),pop=$('callpop'),items=all('a',pop);
@@ -333,6 +313,7 @@ function about(v){
   s.value=keep||'comm';
 }
 function write(v){about(v);$('contact').scrollIntoView({behavior:calm?'auto':'smooth'});$('form').elements.nm.focus({preventScroll:true})}
+$('ask').addEventListener('click',()=>write('comm'));
 $('dask').addEventListener('click',()=>{const n=cur;history.replaceState(null,'',location.pathname);from=null;hide();setTimeout(()=>write(n),260)});
 // One object with everything the visitor wrote; it is sent to /api/message and shows up in the admin page.
 function read(){

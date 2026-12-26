@@ -32,7 +32,7 @@ h1 svg{display:block;width:100%;aspect-ratio:936/450;overflow:visible;--te:#fff;
 @media(prefers-reduced-motion:reduce){.sun g,h1{animation:none}.mark,.rb,.ready .rb,.ly{transition:none}}
 
 @font-face{font-family:"TeArt Hand";src:url(/fonts/teart-hand.woff2) format("woff2");font-display:swap}
-.sun,.try .bg{will-change:rotate}
+.sun,.comm .bg{will-change:rotate}
 #line{font-family:"TeArt Hand",Courgette,var(--serif);font-size:clamp(1.55rem,2.5vw,2.3rem);line-height:1.35;left:24px;right:24px;max-width:none;text-align:center;pointer-events:none}
 /* Every text holds both languages in one place, as big as the longer one, so switching moves nothing. */
 .tt{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -106,28 +106,11 @@ section p{margin:0}
 .js .rv{opacity:0;transform:translateY(26px)}
 .js .rv.seen{opacity:1;transform:none;transition:opacity .8s ease-out,transform 1s var(--ease)}
 
-/* ---- on your wall ---- The room is measured in cm: --vw and --vh are how much wall is in view, --z zooms out for very big works. */
-.try{position:relative;overflow:hidden}
-.try .bg{position:absolute;right:-20vw;top:38%;width:min(62vw,820px);aspect-ratio:1;translate:0 -50%;color:#fff;opacity:.15;pointer-events:none}
-.try .in{position:relative;display:grid;grid-template:"room say" auto "room pick" 1fr/minmax(0,1.9fr) minmax(0,1fr);gap:28px clamp(28px,4vw,56px)}
-.say{grid-area:say}.pick{grid-area:pick;display:grid;gap:22px;align-content:start;min-width:0}
-.try h2{font-size:clamp(1.9rem,2.9vw,2.5rem)}
-.room{--vw:225;--vh:156;--z:1;--dx:0;grid-area:room;align-self:start;position:relative;overflow:hidden;aspect-ratio:var(--vw)/var(--vh);border-radius:24px;background:linear-gradient(105deg,rgba(255,255,255,.22),transparent 45%,rgba(30,18,12,.16)) #EFE9DF;transition:background-color .5s;box-shadow:0 20px 44px -14px rgba(43,26,18,.5)}
-.sofa{position:absolute;bottom:0;left:calc(50% + (var(--dx) - 115)/(var(--vw)*var(--z))*100%);width:calc(230/(var(--vw)*var(--z))*100%);height:auto;fill:none}
-.art{--b:max(124 - var(--h)/2,92);position:absolute;left:calc(50% - var(--w)/2/(var(--vw)*var(--z))*100%);bottom:calc((var(--b) - 22)/(var(--vh)*var(--z))*100%);width:calc(var(--w)/(var(--vw)*var(--z))*100%);aspect-ratio:var(--ar);padding:0;border:0;background:#e6d8c4;cursor:pointer;box-shadow:0 1px 2px rgba(20,10,5,.45),3px 9px 16px rgba(20,10,5,.36);-webkit-tap-highlight-color:transparent}
-.art img,.th img{display:block;width:100%;height:100%}
-.cap{display:grid}.cap>div{grid-area:1/1;visibility:hidden}
-html[lang=ka] .cap>.on [data-l=ka],html[lang=en] .cap>.on [data-l=en]{visibility:visible}
-html .cap>div:not(.on) [data-l]{visibility:hidden}
-.cap b{display:block;font:500 1.3rem/1.35 var(--serif)}.cap small{display:block;margin-top:2px;font-size:.9375rem}
-.sws{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#swl{width:100%;font-weight:600;font-size:.9375rem}
-.sw{width:44px;height:44px;padding:0;border:5px solid transparent;border-radius:50%;background-clip:padding-box!important;box-shadow:inset 0 0 0 1px rgba(43,26,18,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--dark)}
-.ths{display:flex;flex-wrap:wrap;gap:12px;max-height:236px;margin:-5px;padding:5px;overflow:auto}
-.th{flex:none;height:62px;aspect-ratio:var(--ar);padding:0;border:0;background:#e6d8c4;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.th[aria-pressed=true]{outline:2px solid var(--dark);outline-offset:3px}
-.th:focus-visible{outline:3px solid var(--dark);outline-offset:3px}
+.comm{position:relative;overflow:hidden}
+.comm .bg{position:absolute;right:-20vw;top:38%;width:min(62vw,820px);aspect-ratio:1;translate:0 -50%;color:#fff;opacity:.15;pointer-events:none}
+.comm .in{position:relative}
+.steps{list-style:none;margin:clamp(36px,5vw,60px) 0 clamp(32px,4vw,48px);padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.comm h2{max-width:15em}
 
 .contact .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:start}
 .who{margin-top:36px!important;font:500 1.3rem/1.4 var(--serif)}
@@ -205,14 +188,10 @@ dialog.bye::backdrop{opacity:0;transition:opacity .28s}
 .step{display:contents}#dn{display:none}.act .btn{order:1;flex:1;min-width:0;padding:0 12px;font-size:.9375rem}#next{order:2}
 @keyframes slide{from{transform:translateY(80px);opacity:0}}
 .bye .info{transform:translateY(60px)}
-.contact .in{grid-template-columns:none}
-.try .bg{width:120vw;right:-50vw;top:22%}
-.try .in{grid-template:"say" "room" "pick"/minmax(0,1fr);gap:24px}
-.ths{flex-wrap:nowrap;margin:-5px calc(-1*clamp(20px,5vw,72px));padding:5px clamp(20px,5vw,72px);scrollbar-width:none}.th{height:76px}
+.contact .in,.steps{grid-template-columns:none}
+.comm .bg{width:120vw;right:-50vw}
 }
 @media(max-width:700px){
-/* A narrower piece of the same wall, so the work stays big enough to see. */
-.room{--vw:140;--vh:150;--dx:24;border-radius:20px}
 
 .top{padding:max(12px,env(safe-area-inset-top)) 14px 0;grid-template-columns:1fr auto}
 .lang{padding:0 16px}
