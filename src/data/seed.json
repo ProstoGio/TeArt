@@ -14,34 +14,6 @@
         "ka": "ნამუშევრები",
         "en": "Works"
       },
-      "step1Title": {
-        "ka": "მოგვწერეთ",
-        "en": "Write to us"
-      },
-      "step1Text": {
-        "ka": "აირჩიეთ ნამუშევარი ან აღწერეთ ყვავილები, ფერები და ზომა.",
-        "en": "Choose a piece, or describe the flowers, colours and size."
-      },
-      "step2Title": {
-        "ka": "შევთანხმდეთ",
-        "en": "Agree the details"
-      },
-      "step2Text": {
-        "ka": "გიპასუხებთ ფასით, ჩარჩოს არჩევანითა და მზადების ვადით. გადახდა მხოლოდ შეთანხმების შემდეგ.",
-        "en": "You get a reply with the price, framing options and how long it takes. You pay only once we've agreed."
-      },
-      "step3Title": {
-        "ka": "მიიღეთ",
-        "en": "Receive it"
-      },
-      "step3Text": {
-        "ka": "დასრულებულ ნამუშევარს ფრთხილად შევფუთავთ და გადმოგცემთ.",
-        "en": "The finished piece is packed with care and handed over to you."
-      },
-      "commissionButton": {
-        "ka": "შეკვეთის აღწერა",
-        "en": "Describe a commission"
-      },
       "contactTitle": {
         "ka": "დაგვიკავშირდით",
         "en": "Get in touch"
@@ -65,14 +37,6 @@
       "edition": {
         "ka": "ორიგინალი, ერთადერთი",
         "en": "Original, one of a kind"
-      },
-      "commissionTitle": {
-        "ka": "თქვენი ყვავილები, თქვენს ფერებში",
-        "en": "Your flowers, in your colours"
-      },
-      "commissionLead": {
-        "ka": "თუ მოგეწონათ უკვე გაყიდული ნამუშევარი, ან სხვა რამ გაქვთ ჩაფიქრებული, შეგიქმნით მსგავსს სასურველი ზომით და ფერებით.",
-        "en": "If a piece you love is already sold, or you have something else in mind, we can make a similar one in the size and colours you want."
       },
       "artist": {
         "ka": "თეა კვერნაძე",
@@ -109,7 +73,14 @@
         "height": 1039
       },
       "heroSlot": 2,
-      "tags": ["popular", "gift", "summer", "daisies", "basket", "birthday"],
+      "tags": [
+        "popular",
+        "gift",
+        "summer",
+        "daisies",
+        "basket",
+        "birthday"
+      ],
       "order": 1
     },
     {
@@ -132,7 +103,13 @@
         "height": 1400
       },
       "heroSlot": 1,
-      "tags": ["popular", "spring", "lilac", "vase", "wedding"],
+      "tags": [
+        "popular",
+        "spring",
+        "lilac",
+        "vase",
+        "wedding"
+      ],
       "order": 2
     },
     {
@@ -155,7 +132,13 @@
         "height": 1400
       },
       "heroSlot": null,
-      "tags": ["gift", "roses", "people", "birthday", "march8"],
+      "tags": [
+        "gift",
+        "roses",
+        "people",
+        "birthday",
+        "march8"
+      ],
       "order": 3
     },
     {
@@ -178,7 +161,11 @@
         "height": 1400
       },
       "heroSlot": null,
-      "tags": ["new", "summer", "daisies"],
+      "tags": [
+        "new",
+        "summer",
+        "daisies"
+      ],
       "order": 4
     },
     {
@@ -201,7 +188,13 @@
         "height": 996
       },
       "heroSlot": 3,
-      "tags": ["popular", "summer", "vase", "birthday", "wedding"],
+      "tags": [
+        "popular",
+        "summer",
+        "vase",
+        "birthday",
+        "wedding"
+      ],
       "order": 5
     },
     {
@@ -224,7 +217,15 @@
         "height": 1400
       },
       "heroSlot": null,
-      "tags": ["gift", "spring", "roses", "lilac", "daisies", "basket", "march8"],
+      "tags": [
+        "gift",
+        "spring",
+        "roses",
+        "lilac",
+        "daisies",
+        "basket",
+        "march8"
+      ],
       "order": 6
     },
     {
@@ -247,7 +248,11 @@
         "height": 1380
       },
       "heroSlot": null,
-      "tags": ["spring", "lilac", "vase"],
+      "tags": [
+        "spring",
+        "lilac",
+        "vase"
+      ],
       "order": 7
     },
     {
@@ -270,7 +275,14 @@
         "height": 1400
       },
       "heroSlot": null,
-      "tags": ["new", "gift", "summer", "roses", "vase", "wedding"],
+      "tags": [
+        "new",
+        "gift",
+        "summer",
+        "roses",
+        "vase",
+        "wedding"
+      ],
       "order": 8
     },
     {
@@ -293,7 +305,11 @@
         "height": 1031
       },
       "heroSlot": null,
-      "tags": ["autumn", "fruit", "newyear"],
+      "tags": [
+        "autumn",
+        "fruit",
+        "newyear"
+      ],
       "order": 9
     },
     {
@@ -316,7 +332,12 @@
         "height": 1400
       },
       "heroSlot": null,
-      "tags": ["new", "winter", "birds", "newyear"],
+      "tags": [
+        "new",
+        "winter",
+        "birds",
+        "newyear"
+      ],
       "order": 10
     },
     {
@@ -339,7 +360,12 @@
         "height": 1392
       },
       "heroSlot": null,
-      "tags": ["spring", "lilac", "vase", "birthday"],
+      "tags": [
+        "spring",
+        "lilac",
+        "vase",
+        "birthday"
+      ],
       "order": 11
     },
     {
@@ -362,7 +388,12 @@
         "height": 1400
       },
       "heroSlot": null,
-      "tags": ["spring", "lilac", "vase", "march8"],
+      "tags": [
+        "spring",
+        "lilac",
+        "vase",
+        "march8"
+      ],
       "order": 12
     }
   ]

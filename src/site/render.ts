@@ -30,15 +30,31 @@ function card(w: Work) {
 }
 
 /** Rows of three. A last row with one or two pictures gets an empty space, so they don't grow huge. */
-export function wall(works: Work[]) {
+function rowsOf(works: Work[], all: number) {
   const rows: string[] = []
   for (let i = 0; i < works.length; i += 3) {
     const row = works.slice(i, i + 3)
-    const space = row.length < 3 && works.length > 3 ? Math.max(0, 2.9 - row.reduce((n, w) => n + ratio(w), 0)) : 0
+    const space = row.length < 3 && all > 3 ? Math.max(0, 2.9 - row.reduce((n, w) => n + ratio(w), 0)) : 0
     rows.push(`<div class="row rv">${row.map(card).join('')}${space ? `<i style="flex:${space.toFixed(3)} 1 0"></i>` : ''}</div>`)
   }
   return rows.join('\n')
 }
+/** How many works each part of the gallery holds: 6, then up to 9 more per press. A few left over join the part before. */
+export function parts(count: number) {
+  const sizes: number[] = []
+  for (let left = count; left > 0; left -= sizes.at(-1)!) {
+    const limit = sizes.length ? 9 : 6
+    sizes.push(left <= limit + 3 ? left : limit)
+  }
+  return sizes
+}
+export function wall(works: Work[]) {
+  let from = 0
+  return parts(works.length)
+    .map((n, i) => `<div class="part${i ? ' later' : ''}">${rowsOf(works.slice(from, (from += n)), works.length)}</div>`)
+    .join('\n')
+}
+export const more = (works: Work[]) => (parts(works.length).length > 1 ? `<button class="fb more" id="more" type="button">${both('მეტის ნახვა', 'Show more')}</button>` : '')
 
 const GROUPS: Record<TagGroup, [string, string]> = {
   general: ['ზოგადი', 'General'],
@@ -112,7 +128,7 @@ export function renderPage({ site, works, year }: PublicData): string {
     })),
   }
   const fill: Record<string, string> = {
-    css, js, hero: hero(front), wall: wall(works), filters: filters(works), social: social(site), year: String(year),
+    css, js, hero: hero(front), wall: wall(works), more: more(works), filters: filters(works), social: social(site), year: String(year),
     phone: esc(site.phone), phoneDisplay: esc(site.phoneDisplay), whatsapp: (site.whatsapp || site.phone).replace(/\D/g, ''),
     // "<" is written as \u003c so no text can close the script element.
     data: JSON.stringify(data).replace(/[<\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`),

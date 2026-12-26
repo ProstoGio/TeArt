@@ -141,9 +141,9 @@ Promise.all([wait(calm?0:3000),Promise.race([wait(8000),Promise.all(all('.rb img
 });
 
 // Both background flowers turn with the scroll, forwards and back.
-const flowers=[document.querySelector('.sun'),document.querySelector('.comm .bg')];
+const flowers=[document.querySelector('.sun'),document.querySelector('.contact .bg')];
 let turning=0;
-const turn=()=>{turning=0;const y=scrollY,h=innerHeight,c=$('commission');
+const turn=()=>{turning=0;const y=scrollY,h=innerHeight,c=$('contact');
   if(y<h*1.2)flowers[0].style.rotate=y*.08+'deg';
   const d=y-c.offsetTop;if(Math.abs(d)<h*1.6)flowers[1].style.rotate=d*.08+'deg'};
 if(!calm){addEventListener('scroll',()=>{turning=turning||requestAnimationFrame(turn)},{passive:true});turn()}
@@ -157,7 +157,7 @@ function dot(){
 }
 new IntersectionObserver(([e])=>{heroSeen=e.isIntersecting;document.body.classList.toggle('past',e.intersectionRatio<.35)},{threshold:[0,.35]}).observe(hero);
 const spy=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)here=e.target.id==='hero'?null:e.target.id}dot()},{rootMargin:'-45% 0px -54% 0px'});
-['hero','works','commission','contact'].forEach(i=>spy.observe($(i)));
+['hero','works','contact'].forEach(i=>spy.observe($(i)));
 addEventListener('resize',dot);document.fonts&&document.fonts.addEventListener('loadingdone',dot);
 const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');rise.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
 all('.rv').forEach(e=>rise.observe(e));
@@ -174,16 +174,27 @@ function filter(f){
   fl.classList.toggle('on',any);fx.hidden=!any;
   any?$('fbt').replaceChildren(b.querySelector('.tt').cloneNode(true)):duo($('fbt'),...U['f.name']);
   picked=order.filter(n=>{const a=art(n);return !any||(f==='sale'?!a.sold:a.g.includes(f))});
-  const show=cards.filter(c=>picked.includes(c.dataset.w)),rows=[];
-  for(let i=0;i<show.length;i+=3){
-    const row=document.createElement('div'),part=show.slice(i,i+3);row.className='row';row.append(...part);
+  const show=cards.filter(c=>picked.includes(c.dataset.w)),made=[];
+  // The same parts as in render.ts: 6 works, then up to 9 more per press.
+  for(let at=0,n;at<show.length;at+=n){
+  const left=show.length-at,limit=made.length?9:6,rows=[];n=left<=limit+3?left:limit;
+  for(let i=at;i<at+n;i+=3){
+    const row=document.createElement('div'),part=show.slice(i,Math.min(i+3,at+n));row.className='row';row.append(...part);
     const space=part.length<3&&order.length>3?2.9-part.reduce((n,c)=>n+art(c.dataset.w).ar,0):0;
     if(space>0){const s=document.createElement('i');s.style.flex=space.toFixed(3)+' 1 0';row.append(s)}
     rows.push(row);
   }
-  wallBox.replaceChildren(...rows);
+  const box=document.createElement('div');box.className=made.length?'part later':'part';box.append(...rows);made.push(box);
+  }
+  wallBox.replaceChildren(...made);if(more)more.hidden=made.length<2;
   if(!calm)show.forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'}));
 }
+const more=$('more');
+if(more)more.addEventListener('click',e=>{
+  const later=all('.part.later',wallBox),next=later[0],works=all('.work',next);next.classList.remove('later');more.hidden=later.length<2;
+  if(sheet.matches&&!calm)works.forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'}));
+  if(e.detail===0)works[0].focus(); // opened from the keyboard: go on from the first new work
+});
 if(fl){
   fb.addEventListener('click',()=>panel(fp.hidden));
   fx.addEventListener('click',()=>{filter('all');panel(false,true)});
@@ -302,7 +313,6 @@ function about(v){
   s.value=keep||'comm';
 }
 function write(v){about(v);$('contact').scrollIntoView({behavior:calm?'auto':'smooth'});$('form').elements.nm.focus({preventScroll:true})}
-$('ask').addEventListener('click',()=>write('comm'));
 $('dask').addEventListener('click',()=>{const n=cur;history.replaceState(null,'',location.pathname);from=null;hide();setTimeout(()=>write(n),260)});
 // One object with everything the visitor wrote; it is sent to /api/message and shows up in the admin page.
 function read(){

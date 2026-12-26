@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import seed from '@/data/seed.json'
 import { adminDict } from '@/lib/i18n/admin'
 import { settingsSchema, TEXT_KEYS, workSchema } from '@/lib/schema'
-import { filters, hero, renderPage, wall } from '@/site/render'
+import { filters, hero, more, parts, renderPage, wall } from '@/site/render'
 
 vi.mock('server-only', () => ({}))
 const site = () => settingsSchema.parse(structuredClone(seed.settings))
@@ -55,6 +55,13 @@ describe('public page', () => {
     w[1].available = false
     expect(filters(w)).toContain('data-f="sale"')
     expect(render(site(), w)).toContain('"g":["winter"]')
+  })
+  it('shows the gallery in parts, and a button only when there is more', () => {
+    expect([0, 1, 9, 10, 12, 16, 40].map(parts)).toEqual([[], [1], [9], [6, 4], [6, 6], [6, 10], [6, 9, 9, 9, 7]])
+    const w = works()
+    expect(wall(w).match(/class="part later"/g)).toHaveLength(1)
+    expect(more(w)).toContain('id="more"')
+    expect(more(w.slice(0, 9))).toBe('')
   })
   it('hides links left empty', () => {
     const s = site()
