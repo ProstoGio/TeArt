@@ -164,6 +164,7 @@ dialog.bye::backdrop{opacity:0;transition:opacity .28s}
 .info dt{color:#5f4a3b}.info dd{margin:0}
 .info .price{min-height:1.2em;font:500 1.7rem/1.2 var(--serif);margin:0 0 24px}
 .info p{margin:12px 0 0}
+.act{display:contents}
 .step{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:28px}
 .round{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:var(--dark);cursor:pointer}
 .step .round{background:rgba(43,26,18,.09)}
@@ -174,9 +175,12 @@ dialog.bye::backdrop{opacity:0;transition:opacity .28s}
 @media(max-width:860px){
 .view{grid-template-columns:none;grid-template-rows:minmax(0,1fr) auto}
 .pic{padding:20px}
-.pic img{width:min(100%,calc(40vh*var(--ar)))}
-.info{padding:24px 24px max(20px,env(safe-area-inset-bottom));max-height:52vh;border-radius:28px 28px 0 0}
-.info h2{font-size:1.45rem}.info dl{margin:16px 0}.info .btn{width:100%}.step{padding-top:16px}
+.pic img{width:min(100%,calc(38vh*var(--ar)))}
+.info{padding:24px 24px 0;max-height:56vh;border-radius:28px 28px 0 0}
+.info h2{font-size:1.45rem}.info dl{margin:14px 0}.info .price{margin-bottom:0}
+/* The arrows stand on both sides of the button, in a row that stays in view even if a long text scrolls. */
+.act{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:auto;padding:14px 0 max(18px,env(safe-area-inset-bottom));background:var(--cream)}
+.step{display:contents}#dn{display:none}.act .btn{order:1;flex:1;min-width:0;padding:0 12px;font-size:.9375rem}#next{order:2}
 @keyframes slide{from{transform:translateY(80px);opacity:0}}
 .bye .info{transform:translateY(60px)}
 .contact .in,.steps{grid-template-columns:none}

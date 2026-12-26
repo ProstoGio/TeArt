@@ -215,11 +215,11 @@ function room(){
   const said=$('said'),ds=$('ds'),dl=ds.parentNode,box=document.createElement('div');
   box.className='tall';
   for(const a of ART){const d=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p');h.textContent=a[L][0];p.textContent=a[L][1];d.append(h,p);box.append(d)}
-  said.before(box);said.style.minHeight=box.offsetHeight+'px';box.remove();
+  said.before(box);said.style.minHeight=Math.ceil(box.getBoundingClientRect().height)+'px';box.remove();
   const was=[...ds.childNodes],no=dl.classList.contains('nosize'),cm=U.cm[L==='ka'?0:1];
   dl.style.minHeight='';dl.classList.toggle('nosize',!ART.some(a=>a.s));
   ds.textContent=ART.map(a=>`${a.s} ${cm}`).sort((a,b)=>b.length-a.length)[0];
-  dl.style.minHeight=dl.offsetHeight+'px';
+  dl.style.minHeight=Math.ceil(dl.getBoundingClientRect().height)+'px';
   dl.classList.toggle('nosize',no);ds.replaceChildren(...was);
 }
 addEventListener('resize',()=>dlg.open&&room());
