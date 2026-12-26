@@ -151,7 +151,7 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
             <div className="field">
               <label htmlFor="f-heroSlot">{tx.form.hero}</label>
               <select id="f-heroSlot" value={draft.heroSlot ?? ''} onChange={(e) => set('heroSlot', e.target.value ? Number(e.target.value) : null)} aria-describedby="f-heroSlot-hint">
-                <option value="">{tx.form.heroNone}</option>
+                <option value="">{t.form.heroNone}</option>
                 {HERO_SLOTS.map((n) => {
                   const other = holder(n)
                   return (

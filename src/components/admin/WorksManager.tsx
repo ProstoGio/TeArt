@@ -75,7 +75,7 @@ export function WorksManager({ works }: { works: Work[] }) {
                 </h2>
                 <p className="pmeta">
                   {both((t) =>
-                    [formatPrice(w.price) || t.works.noPrice, w.size && `${w.size} ${t.works.cm}`, w.heroSlot && tpl(t.form.heroSlot, { n: w.heroSlot })].filter(Boolean).join(', '),
+                    [formatPrice(w.price) || t.works.noPrice, w.size && `${w.size} ${t.works.cm}`, w.heroSlot && tpl(t.form.heroTag, { n: w.heroSlot })].filter(Boolean).join(', '),
                   )}
                 </p>
                 <div className="toggles">

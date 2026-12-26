@@ -76,6 +76,10 @@ describe('safety', () => {
     expect(spans.map((s) => s.props.lang)).toEqual(['ka', 'en'])
     expect(spans.map((s) => s.props.children[1])).toEqual([adminDict.ka.works.add, adminDict.en.works.add])
   })
+  it('dropdowns show one language, because an option can hold only plain text', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs')
+    for (const f of readdirSync('src/components/admin')) expect(readFileSync(`src/components/admin/${f}`, 'utf8'), f).not.toMatch(/<option[^>]*>\s*\{(tx\.|both\()/)
+  })
   it('both admin languages have the same texts', () => {
     const keys = (o: object, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]))
     expect(keys(adminDict.ka)).toEqual(keys(adminDict.en))
