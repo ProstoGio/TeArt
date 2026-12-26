@@ -282,7 +282,7 @@ if(scene){
   const press=(list,b)=>list.forEach(x=>x.setAttribute('aria-pressed',x===b));
   const ths=all('.th'),sws=all('.sw');
   // Very big works don't fit on this piece of wall, so the view steps back until they do.
-  const fit=()=>{const [w,h]=art(now).cm,s=getComputedStyle(scene),v=k=>+s.getPropertyValue(k);scene.style.setProperty('--z',Math.max(1,(w+24)/v('--vw'),(Math.max(128+h/2,92+h)-22+8)/v('--vh')))};
+  const fit=()=>{const [w,h]=art(now).cm,s=getComputedStyle(scene),v=k=>+s.getPropertyValue(k);scene.style.setProperty('--z',Math.max(1,(w+24)/v('--vw'),(Math.max(124+h/2,92+h)-22+8)/v('--vh')))};
   const hang=n=>{
     const a=art(n),i=hung.querySelector('img');now=n;
     i.src=a.th;hung.style.cssText=`--w:${a.cm[0]};--h:${a.cm[1]};--ar:${a.ar}`;fit();
