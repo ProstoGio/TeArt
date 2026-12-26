@@ -43,7 +43,7 @@ export function wall(works: Work[]) {
 /** Filter buttons: only for tags in use, plus "For sale" once something is sold. No choice to make, no buttons. */
 export function filters(works: Work[]) {
   const button = (key: string, ka: string, english: string) => `<button class="chip" type="button" data-f="${key}" aria-pressed="${key === 'all'}">${both(ka, english)}</button>`
-  const used = TAG_KEYS.filter((k) => works.some((w) => w.tags.includes(k))).map((k) => button(k, ...TAGS[k]))
+  const used = TAG_KEYS.filter((k) => works.some((w) => w.tags.includes(k))).map((k) => button(k, TAGS[k][0], TAGS[k][1]))
   if (works.some((w) => w.available) && works.some((w) => !w.available)) used.push(button('sale', 'იყიდება', 'For sale'))
   return used.length ? `<div class="chips rv" id="chips" role="group">${button('all', 'ყველა', 'All')}${used.join('')}</div>` : ''
 }
