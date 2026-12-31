@@ -6,14 +6,15 @@ import seed from '@/data/seed.json'
 import { adminDict } from '@/lib/i18n/admin'
 import imageLoader from '@/lib/image-loader'
 import { photo, SIZES, srcSet, THUMB } from '@/lib/images'
-import { changesBetween, settingsSchema, TEXT_KEYS, withChanges, workSchema } from '@/lib/schema'
+import { changesBetween, settingsSchema, TEXT_KEYS, topicsSchema, withChanges, workSchema } from '@/lib/schema'
 import { cross, places } from '@/site/places'
 import { filters, hero, more, parts, renderPage, wall } from '@/site/render'
 
 vi.mock('server-only', () => ({}))
 const site = () => settingsSchema.parse(structuredClone(seed.settings))
 const works = () => seed.works.map((w) => workSchema.parse(w))
-const render = (s = site(), w = works(), lang?: 'ka' | 'en') => renderPage({ site: s, works: w, year: 2026 }, lang)
+const topics = () => topicsSchema.parse(structuredClone(seed.topics))
+const render = (s = site(), w = works(), lang?: 'ka' | 'en') => renderPage({ site: s, works: w, topics: topics(), year: 2026 }, lang)
 // Vercel sets the site's address while it runs these tests; each test starts without one.
 beforeEach(() => vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', ''))
 afterEach(() => vi.unstubAllEnvs())
@@ -116,12 +117,27 @@ describe('public page', () => {
   })
   it('shows filters only for tags in use', () => {
     const w = works().map((x) => ({ ...x, tags: [] as typeof x.tags }))
-    expect(filters(w)).toBe('')
+    expect(filters(w, topics())).toBe('')
     w[0].tags = ['winter']
-    expect([...filters(w).matchAll(/data-f="(\w+)"/g)].map((m) => m[1])).toEqual(['all', 'winter'])
+    expect([...filters(w, topics()).matchAll(/data-f="(\w+)"/g)].map((m) => m[1])).toEqual(['all', 'winter'])
     w[1].available = false
-    expect(filters(w)).toContain('data-f="sale"')
+    expect(filters(w, topics())).toContain('data-f="sale"')
     expect(render(site(), w)).toContain('"g":["winter"]')
+  })
+  it('shows tags and topics the owner made, never as code, and not the ones she deleted', () => {
+    const w = works().map((x) => ({ ...x, tags: ['red', 'gone'] }))
+    w[1].available = false
+    const colour = { id: 'colour', name: { ka: '<b>ფერი</b>', en: '' }, tags: [{ id: 'red', name: { ka: 'წითელი', en: '<i>Red</i>' } }, { id: 'blue', name: { ka: 'ლურჯი', en: 'Blue' } }] }
+    const html = filters(w, [...topics().filter((t) => t.id !== 'general'), colour])
+    expect([...html.matchAll(/data-f="(\w+)"/g)].map((m) => m[1])).toEqual(['all', 'sale', 'red'])
+    expect(html).toContain('&lt;b&gt;ფერი&lt;/b&gt;')
+    expect(html).toContain('&lt;i&gt;Red&lt;/i&gt;')
+    expect(html).not.toMatch(/<b>|<i>|gone/)
+  })
+  it('every work has only tags that exist', () => {
+    const known = topics().flatMap((t) => t.tags.map((x) => x.id))
+    expect(new Set(known).size).toBe(known.length)
+    for (const w of works()) for (const id of w.tags) expect(known, w.id).toContain(id)
   })
   it('shows the gallery in parts, and a button only when there is more', () => {
     expect([0, 1, 9, 10, 12, 16, 40].map(parts)).toEqual([[], [1], [9], [10], [12], [12, 4], [12, 9, 9, 10]])
@@ -174,9 +190,9 @@ describe('safety', () => {
     expect(spans.map((s) => s.props.lang)).toEqual(['ka', 'en'])
     expect(spans.map((s) => s.props.children[1])).toEqual([adminDict.ka.works.add, adminDict.en.works.add])
   })
-  it('dropdowns show one language, because an option can hold only plain text', async () => {
+  it('every dropdown is the site’s own, none is the browser’s', async () => {
     const { readFileSync, readdirSync } = await import('node:fs')
-    for (const f of readdirSync('src/components/admin')) expect(readFileSync(`src/components/admin/${f}`, 'utf8'), f).not.toMatch(/<option[^>]*>\s*\{(tx\.|both\()/)
+    for (const dir of ['src/site', 'src/components/admin']) for (const f of readdirSync(dir)) expect(readFileSync(`${dir}/${f}`, 'utf8'), f).not.toMatch(/<select|<option/)
   })
   it('both admin languages have the same texts', () => {
     const keys = (o: object, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]))

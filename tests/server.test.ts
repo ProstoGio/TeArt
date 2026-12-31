@@ -33,7 +33,7 @@ const actions = await import('@/lib/server/actions/admin')
 const { POST } = await import('@/app/api/message/route')
 const { firstSetup } = await import('@/lib/server/first-setup')
 const { renderPage } = await import('@/site/render')
-const { readMessages, readSettings, readWorks } = await import('@/lib/server/records')
+const { readMessages, readSettings, readTopics, readWorks } = await import('@/lib/server/records')
 
 const work = (id: string) => structuredClone(seed.works.find((w) => w.id === id)!)
 const stored = (path: string) => mem.store.get(path) as Record<string, unknown>
@@ -51,6 +51,7 @@ describe('without a sign-in', () => {
   const args: Record<string, unknown[]> = {
     getWorkForEdit: ['poppy'], saveWork: [work('poppy')], setWorkFlag: ['poppy', 'available', false], moveWork: ['poppy', 1], deleteWork: ['poppy'], signUpload: ['x'],
     setMessageStatus: ['m1', 'answered'], deleteMessage: ['m1'], saveSettings: [{ email: 'x@example.com' }], inviteAdmin: ['a@example.com'], adminPasswordLink: ['someone'], removeAdmin: ['someone'],
+    saveTag: [{ name: { ka: 'წითელი', en: '' }, topic: 'subject' }], saveTopic: [{ name: { ka: 'ფერი', en: '' } }], deleteTag: ['winter'], deleteTopic: ['season'],
   }
   const exported = Object.entries(actions).filter(([, v]) => typeof v === 'function')
   it('every action is covered here', () => expect(exported.map(([n]) => n).sort()).toEqual(Object.keys(args).sort()))
@@ -111,7 +112,7 @@ describe('works', () => {
   it('a saved change is on the public page', async () => {
     await actions.saveWork({ ...work('poppy'), name: { ka: 'ახალი სახელი', en: '' } })
     await actions.setWorkFlag('hydrangea', 'visible', false)
-    const html = renderPage({ site: await readSettings(), works: (await readWorks()).filter((w) => w.visible), year: 2026 })
+    const html = renderPage({ site: await readSettings(), works: (await readWorks()).filter((w) => w.visible), topics: await readTopics(), year: 2026 })
     expect(html).toContain('ახალი სახელი')
     expect(html).not.toMatch(/\/hydrangea-/)
   })
@@ -121,6 +122,60 @@ describe('works', () => {
     for (const [fn] of after.mock.calls) await fn()
     expect(destroyImage.mock.calls.map((c) => c[0])).toEqual([work('poppy').image.publicId, 'teart/works/a-1'])
     expect(mem.store.has('works/poppy')).toBe(false)
+  })
+})
+
+describe('tags', () => {
+  const red = { ka: 'წითელი', en: 'Red' }
+  const ids = async (topic: string) => (await readTopics()).find((t) => t.id === topic)?.tags.map((x) => x.id)
+  it('starts with the first tags, and adds one that works can carry and visitors can filter by', async () => {
+    expect(await readTopics()).toEqual(seed.topics)
+    const made = await actions.saveTag({ name: red, topic: 'subject' })
+    expect(made).toMatchObject({ ok: true, data: { id: 'red' } })
+    expect(updateTag).toHaveBeenCalledWith('site')
+    expect(made.ok && made.data.topics).toEqual(await readTopics())
+    expect((await ids('subject'))!.at(-1)).toBe('red')
+    await actions.saveWork({ ...work('poppy'), tags: ['red', 'spring'] })
+    expect(stored('works/poppy').tags).toEqual(['spring', 'red'])
+    const html = renderPage({ site: await readSettings(), works: await readWorks(), topics: await readTopics(), year: 2026 })
+    expect(html).toContain('data-f="red"')
+  })
+  it('renames a tag in its place, and moves it to another topic', async () => {
+    const before = await ids('subject')
+    expect(await actions.saveTag({ id: 'lilac', name: { ka: 'იასამნები', en: 'Lilacs' }, topic: 'subject' })).toMatchObject({ ok: true, data: { id: 'lilac' } })
+    expect(await ids('subject')).toEqual(before)
+    await actions.saveTag({ id: 'lilac', name: { ka: 'იასამნები', en: 'Lilacs' }, topic: 'season' })
+    expect(await ids('subject')).not.toContain('lilac')
+    expect((await ids('season'))!.at(-1)).toBe('lilac')
+  })
+  it('refuses a name that is already there, an empty one, and a topic or tag that is gone', async () => {
+    expect(await actions.saveTag({ name: { ka: ' ვარდები ', en: 'x' }, topic: 'season' })).toEqual({ ok: false, error: 'exists' })
+    expect(await actions.saveTopic({ name: { ka: 'სეზონი', en: '' } })).toEqual({ ok: false, error: 'exists' })
+    expect(await actions.saveTag({ name: { ka: '', en: 'Red' }, topic: 'subject' })).toEqual({ ok: false, error: 'invalid:name.ka' })
+    expect(await actions.saveTag({ name: red, topic: 'nowhere' })).toEqual({ ok: false, error: 'missing' })
+    expect(await actions.saveTag({ id: 'gone', name: red, topic: 'subject' })).toEqual({ ok: false, error: 'missing' })
+    expect(mem.store.has('settings/tags')).toBe(false)
+  })
+  it('deletes a tag without touching the works, and never gives its id to a new tag', async () => {
+    const works = JSON.stringify(await readWorks())
+    await actions.deleteTag('winter')
+    expect(await ids('season')).not.toContain('winter')
+    expect(JSON.stringify(await readWorks())).toBe(works)
+    expect(await actions.saveTag({ name: { ka: 'ზამთარი', en: 'Winter' }, topic: 'season' })).toMatchObject({ data: { id: 'winter-2' } })
+    expect(await actions.saveTag({ name: { ka: 'სულ', en: 'All' }, topic: 'season' })).toMatchObject({ data: { id: 'all-2' } })
+  })
+  it('adds, renames and deletes a topic with its tags', async () => {
+    expect(await actions.saveTopic({ name: { ka: 'ფერი', en: 'Colour' } })).toMatchObject({ ok: true, data: { id: 'colour' } })
+    await actions.saveTag({ name: red, topic: 'colour' })
+    await actions.saveTopic({ id: 'colour', name: { ka: 'ფერები', en: 'Colours' } })
+    expect((await readTopics()).at(-1)).toEqual({ id: 'colour', name: { ka: 'ფერები', en: 'Colours' }, tags: [{ id: 'red', name: red }] })
+    await actions.deleteTopic('colour')
+    expect(await readTopics()).toEqual(seed.topics)
+  })
+  it('falls back to the first tags if the saved list is broken', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mem.store.set('settings/tags', { topics: [{ id: 'x' }] })
+    expect(await readTopics()).toEqual(seed.topics)
   })
 })
 

@@ -88,6 +88,51 @@
       }
     }
   },
+  "topics": [
+    {
+      "id": "general",
+      "name": {"ka": "ზოგადი", "en": "General"},
+      "tags": [
+        {"id": "new", "name": {"ka": "ახალი", "en": "New"}},
+        {"id": "popular", "name": {"ka": "პოპულარული", "en": "Popular"}},
+        {"id": "gift", "name": {"ka": "საჩუქრად", "en": "For a gift"}}
+      ]
+    },
+    {
+      "id": "season",
+      "name": {"ka": "სეზონი", "en": "Season"},
+      "tags": [
+        {"id": "spring", "name": {"ka": "გაზაფხული", "en": "Spring"}},
+        {"id": "summer", "name": {"ka": "ზაფხული", "en": "Summer"}},
+        {"id": "autumn", "name": {"ka": "შემოდგომა", "en": "Autumn"}},
+        {"id": "winter", "name": {"ka": "ზამთარი", "en": "Winter"}}
+      ]
+    },
+    {
+      "id": "subject",
+      "name": {"ka": "რა ჩანს სურათზე", "en": "In the picture"},
+      "tags": [
+        {"id": "roses", "name": {"ka": "ვარდები", "en": "Roses"}},
+        {"id": "lilac", "name": {"ka": "იასამანი", "en": "Lilac"}},
+        {"id": "daisies", "name": {"ka": "გვირილები", "en": "Daisies"}},
+        {"id": "vase", "name": {"ka": "ლარნაკი", "en": "Vase"}},
+        {"id": "basket", "name": {"ka": "კალათა", "en": "Basket"}},
+        {"id": "fruit", "name": {"ka": "ხილი", "en": "Fruit"}},
+        {"id": "birds", "name": {"ka": "ფრინველები", "en": "Birds"}},
+        {"id": "people", "name": {"ka": "ადამიანები", "en": "People"}}
+      ]
+    },
+    {
+      "id": "occasion",
+      "name": {"ka": "დღესასწაული", "en": "Occasion"},
+      "tags": [
+        {"id": "birthday", "name": {"ka": "დაბადების დღე", "en": "Birthday"}},
+        {"id": "wedding", "name": {"ka": "ქორწილი", "en": "Wedding"}},
+        {"id": "march8", "name": {"ka": "8 მარტი", "en": "8 March"}},
+        {"id": "newyear", "name": {"ka": "ახალი წელი", "en": "New Year"}}
+      ]
+    }
+  ],
   "works": [
     {
       "id": "sunflowers",

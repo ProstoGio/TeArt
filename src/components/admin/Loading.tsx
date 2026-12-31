@@ -8,11 +8,12 @@ import { Logo } from './Logo'
 const Line = ({ w }: { w: string }) => <span className="sk sk-line" style={{ width: w }} />
 /** A button or pill. */
 const Pill = ({ w }: { w: string }) => <span className="sk sk-pill" style={{ width: w }} />
-const Head = ({ w, button }: { w: string; button?: string }) => (
+const Head = ({ w, button, search }: { w: string; button?: string; search?: boolean }) => (
   <div className="a-head">
     <h1>
       <Line w={w} />
     </h1>
+    {search && <span className="search sk sk-input" />}
     {button && <Pill w={button} />}
   </div>
 )
@@ -61,38 +62,27 @@ export function AdminLoading() {
         </div>
         {/* The layout's small script marks which tab is opening; the CSS shows that one (works by default). */}
         <div data-sk="works">
-          <Head w="10rem" button="8.5rem" />
-          <div className="field search">
-            <span className="label">
-              <Line w="8rem" />
-            </span>
-            <span className="sk sk-input" />
-          </div>
-          <div className="plist">
-            {times(5, (i) => (
-              <div key={i} className="prow">
-                <div className="thumb sk" />
-                <div className="pmain">
-                  <div className="pname">
-                    <Line w="11rem" />
-                    <small>
-                      <Line w="7rem" />
-                    </small>
+          <Head w="10rem" button="8.5rem" search />
+          <div className="wgrid">
+            {times(8, (i) => (
+              <div key={i} className="wcard">
+                <div className="wpic sk" />
+                <div className="wname">
+                  <Line w="85%" />
+                </div>
+                <div className="wmeta">
+                  <Line w="65%" />
+                </div>
+                {times(2, (j) => (
+                  <div key={j} className="sw">
+                    <span className="track" />
+                    <Line w="4.5rem" />
                   </div>
-                  <div className="pmeta">
-                    <Line w="9rem" />
-                  </div>
-                  <div className="toggles">
-                    <Pill w="7.5rem" />
-                    <Pill w="9rem" />
-                  </div>
-                  <div className="tools">
-                    <span className="sk icon" />
-                    <span className="sk icon" />
-                    <span className="b-slot">
-                      <Pill w="9rem" />
-                    </span>
-                  </div>
+                ))}
+                <div className="wtools">
+                  <span className="sk icon" />
+                  <span className="sk icon" />
+                  <span className="b alt small sk" />
                 </div>
               </div>
             ))}

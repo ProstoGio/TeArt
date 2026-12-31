@@ -155,7 +155,7 @@ export function Switch({ checked, onChange, label, onText, offText, disabled }: 
   )
 }
 
-export type FieldErrors = Record<string, string>
+export type FieldErrors = Record<string, ReactNode>
 
 /** Paired Georgian + English inputs. Error keys look like "name.ka". */
 export function BiField({
@@ -223,7 +223,7 @@ function goToField(e: ReactMouseEvent<HTMLAnchorElement>) {
   const field = document.getElementById(e.currentTarget.hash.slice(1))
   if (!field) return
   field.scrollIntoView({ block: 'center' })
-  const control = field.matches('input, select, textarea') ? field : field.querySelector<HTMLElement>('button')
+  const control = field.matches('input, textarea, button') ? field : field.querySelector<HTMLElement>('button')
   control?.focus({ preventScroll: true })
 }
 

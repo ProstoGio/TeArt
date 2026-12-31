@@ -102,26 +102,16 @@ export type WorkImage = z.infer<typeof imageSchema>
 
 export const HERO_SLOTS = [1, 2, 3] as const
 
-/** Tags the owner ticks on a work; each one in use becomes a filter in the gallery, in this order. [Georgian, English] */
-export const TAG_GROUPS = {
-  general: { new: ['ახალი', 'New'], popular: ['პოპულარული', 'Popular'], gift: ['საჩუქრად', 'For a gift'] },
-  season: { spring: ['გაზაფხული', 'Spring'], summer: ['ზაფხული', 'Summer'], autumn: ['შემოდგომა', 'Autumn'], winter: ['ზამთარი', 'Winter'] },
-  subject: {
-    roses: ['ვარდები', 'Roses'],
-    lilac: ['იასამანი', 'Lilac'],
-    daisies: ['გვირილები', 'Daisies'],
-    vase: ['ლარნაკი', 'Vase'],
-    basket: ['კალათა', 'Basket'],
-    fruit: ['ხილი', 'Fruit'],
-    birds: ['ფრინველები', 'Birds'],
-    people: ['ადამიანები', 'People'],
-  },
-  occasion: { birthday: ['დაბადების დღე', 'Birthday'], wedding: ['ქორწილი', 'Wedding'], march8: ['8 მარტი', '8 March'], newyear: ['ახალი წელი', 'New Year'] },
-} as const
-export type TagGroup = keyof typeof TAG_GROUPS
-export const TAGS = { ...TAG_GROUPS.general, ...TAG_GROUPS.season, ...TAG_GROUPS.subject, ...TAG_GROUPS.occasion }
-export type Tag = keyof typeof TAGS
-export const TAG_KEYS = Object.keys(TAGS) as Tag[]
+/** Tags by topic, in the order they show. The owner adds, renames and deletes them; src/data/seed.json has the first ones.
+ *  Each tag in use becomes a filter in the gallery. */
+export const topicsSchema = z
+  .array(z.object({ id: slug, name: requiredLocalized(40), tags: z.array(z.object({ id: slug, name: requiredLocalized(40) })).max(100) }))
+  .max(40)
+export type Topic = z.infer<typeof topicsSchema>[number]
+export type Tag = Topic['tags'][number]
+
+/** The tags among `ids` that still exist, in the order of the list. */
+export const knownTags = (topics: Topic[], ids: string[]) => topics.flatMap((t) => t.tags.map((x) => x.id)).filter((id) => ids.includes(id))
 
 export const workSchema = z.object({
   id: slug,
@@ -143,11 +133,8 @@ export const workSchema = z.object({
   image: imageSchema.nullable().default(null),
   /** One of the three pictures at the top of the page. */
   heroSlot: z.number().int().min(1).max(3).nullable().default(null),
-  /** Works saved before tags existed have none; a tag removed from the list above is ignored. */
-  tags: z
-    .array(z.string())
-    .default([])
-    .transform((list) => TAG_KEYS.filter((k) => list.includes(k))),
+  /** Ids of tags. Works saved before tags existed have none, and the id of a deleted tag can stay behind: it is ignored. */
+  tags: z.array(z.string()).default([]),
   order: z.number().int(),
 })
 export type Work = z.infer<typeof workSchema>
@@ -191,6 +178,7 @@ export interface PublicData {
   site: SiteSettings
   /** Visible works with a photo, in gallery order. */
   works: Work[]
+  topics: Topic[]
   year: number
 }
 

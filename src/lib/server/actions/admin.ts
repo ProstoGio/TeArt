@@ -4,12 +4,15 @@ import { FieldValue, type Timestamp } from 'firebase-admin/firestore'
 import { updateTag } from 'next/cache'
 import { after } from 'next/server'
 import { z } from 'zod'
-import { MESSAGE_STATUSES, settingsSchema, withChanges, workInputSchema, workSchema, type ActionResult, type MessageStatus, type SiteSettings, type Work } from '../../schema'
+import {
+  knownTags, MESSAGE_STATUSES, requiredLocalized, settingsSchema, slug, topicsSchema, withChanges, workInputSchema, workSchema,
+  type ActionResult, type Localized, type MessageStatus, type SiteSettings, type Topic, type Work,
+} from '../../schema'
 import { uniqueSlug } from '../../slug'
 import { destroyImage, signUploadParams } from '../cloudinary'
 import { SITE_TAG } from '../data'
 import { adminAuth, db } from '../firebase'
-import { readSettings, readWorks } from '../records'
+import { readSettings, readTopics, readWorks, seedTopics } from '../records'
 import { AdminAuthError, requireAdmin } from '../session'
 
 /* Every admin change goes through these actions. Each one: checks the session, validates the input
@@ -74,6 +77,7 @@ export async function saveWork(input: unknown, rev?: string): Promise<Result<{ i
     const parsed = workInputSchema.safeParse(raw)
     if (!parsed.success) return { ok: false, error: `invalid:${firstIssue(parsed.error)}` }
     const { id, ...data } = parsed.data
+    data.tags = knownTags(await readTopics(), data.tags)
 
     const batch = db().batch()
     batch.set(db().doc(`works/${id}`), { ...data, updatedAt: FieldValue.serverTimestamp() })
@@ -140,6 +144,94 @@ export async function signUpload(nameHint: string): Promise<Result<NonNullable<R
     const signed = signUploadParams(String(nameHint))
     return signed ? { ok: true, data: signed } : { ok: false, error: 'upload-not-configured' }
   })
+}
+
+/* ---------- tags and their topics ---------- */
+
+/** What a change to the tags gives back: the id it was about, and the whole list as it is now. */
+type TagResult = Result<{ id: string; topics: Topic[] }>
+const nameInput = z.object({ id: slug.optional(), name: requiredLocalized(40) })
+const nameTaken = (list: { id: string; name: Localized }[], name: Localized, id?: string) => list.some((x) => x.id !== id && x.name.ka.toLowerCase() === name.ka.toLowerCase())
+
+/** Changes the list on top of what is stored now, so two open windows don't undo each other. `change` edits it in place. */
+async function changeTopics(change: (topics: Topic[]) => { id: string } | { error: string }): Promise<TagResult> {
+  const ref = db().doc('settings/tags')
+  const result = await db().runTransaction(async (tx): Promise<TagResult> => {
+    const stored = (await tx.get(ref)).data()
+    const topics = stored ? topicsSchema.parse(stored.topics) : seedTopics()
+    const made = change(topics)
+    if ('error' in made) return { ok: false, error: made.error }
+    tx.set(ref, { topics: topicsSchema.parse(topics), updatedAt: FieldValue.serverTimestamp() })
+    return { ok: true, data: { id: made.id, topics } }
+  })
+  return result.ok ? done(result.data) : result
+}
+
+/** Adds a tag to a topic (no id yet), or renames one and moves it to the topic given. */
+export async function saveTag(input: unknown): Promise<TagResult> {
+  return guarded(async () => {
+    const parsed = nameInput.extend({ topic: slug }).safeParse(input)
+    if (!parsed.success) return { ok: false, error: `invalid:${firstIssue(parsed.error)}` }
+    const { id, name, topic } = parsed.data
+    // A new tag never gets an id some work still carries from a deleted one. "all" and "sale" are the gallery's own filters.
+    const carried = (await readWorks()).flatMap((w) => w.tags)
+    return changeTopics((topics) => {
+      const tags = topics.flatMap((t) => t.tags)
+      const home = topics.find((t) => t.id === topic)
+      if (!home || (id && !tags.some((x) => x.id === id))) return { error: 'missing' }
+      if (nameTaken(tags, name, id)) return { error: 'exists' }
+      const tag = { id: id ?? uniqueSlug(name.en || name.ka, new Set([...tags.map((x) => x.id), ...carried, 'all', 'sale']), 'tag'), name }
+      const place = home.tags.findIndex((x) => x.id === id)
+      if (place >= 0) home.tags[place] = tag
+      else {
+        for (const t of topics) t.tags = t.tags.filter((x) => x.id !== id)
+        home.tags.push(tag)
+      }
+      return { id: tag.id }
+    })
+  })
+}
+
+/** Adds a topic (no id yet) or renames one. */
+export async function saveTopic(input: unknown): Promise<TagResult> {
+  return guarded(async () => {
+    const parsed = nameInput.safeParse(input)
+    if (!parsed.success) return { ok: false, error: `invalid:${firstIssue(parsed.error)}` }
+    const { id, name } = parsed.data
+    return changeTopics((topics) => {
+      if (nameTaken(topics, name, id)) return { error: 'exists' }
+      if (id) {
+        const topic = topics.find((t) => t.id === id)
+        if (!topic) return { error: 'missing' }
+        topic.name = name
+        return { id }
+      }
+      const made = uniqueSlug(name.en || name.ka, new Set(topics.map((t) => t.id)), 'topic')
+      topics.push({ id: made, name, tags: [] })
+      return { id: made }
+    })
+  })
+}
+
+/** Works keep the id of a deleted tag until they are next saved; nothing shows it any more. */
+export async function deleteTag(id: string): Promise<TagResult> {
+  return guarded(() =>
+    changeTopics((topics) => {
+      for (const t of topics) t.tags = t.tags.filter((x) => x.id !== id)
+      return { id }
+    }),
+  )
+}
+
+/** Deletes a topic together with its tags. */
+export async function deleteTopic(id: string): Promise<TagResult> {
+  return guarded(() =>
+    changeTopics((topics) => {
+      const i = topics.findIndex((t) => t.id === id)
+      if (i >= 0) topics.splice(i, 1)
+      return { id }
+    }),
+  )
 }
 
 /* ---------- messages (not on the public page, so nothing to refresh there) ---------- */

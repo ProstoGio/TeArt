@@ -1,9 +1,11 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { pick, tpl } from '@/lib/format'
-import { HERO_SLOTS, TAG_GROUPS, TAG_KEYS, TAGS, workInputSchema, type Localized, type Tag, type TagGroup, type Work, type WorkImage } from '@/lib/schema'
+import { HERO_SLOTS, workInputSchema, type Localized, type Topic, type Work, type WorkImage } from '@/lib/schema'
 import { deleteWork, saveWork } from '@/lib/server/actions/admin'
 import { PhotoField } from './PhotoField'
+import { Select } from './Select'
+import { TagField } from './TagField'
 import { BiField, ErrorSummary, Icon, Problem, both, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
 
 interface Draft {
@@ -16,7 +18,7 @@ interface Draft {
   visible: boolean
   image: WorkImage | null
   heroSlot: number | null
-  tags: Tag[]
+  tags: string[]
 }
 
 function toDraft(w: Work | null): Draft {
@@ -33,8 +35,8 @@ const parsePrice = (s: string) => {
   return v === '' ? null : Number(v)
 }
 
-export function WorkEditor({ work, rev, works, onClose }: { work: Work | null; rev?: string; works: Work[]; onClose: () => void }) {
-  const { t, lang, confirm } = useAdmin()
+export function WorkEditor({ work, rev, works, topics, onTopics, onClose }: { work: Work | null; rev?: string; works: Work[]; topics: Topic[]; onTopics: (topics: Topic[]) => void; onClose: () => void }) {
+  const { t, confirm } = useAdmin()
   const run = useRunAction()
   const dialog = useRef<HTMLDialogElement>(null)
   const initial = useMemo(() => toDraft(work), [work])
@@ -43,6 +45,7 @@ export function WorkEditor({ work, rev, works, onClose }: { work: Work | null; r
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [problem, setProblem] = useState('')
+  const tagUnfinished = useRef(false)
   const dirty = uploading || JSON.stringify(draft) !== JSON.stringify(initial)
   useUnsavedWarning(dirty)
 
@@ -94,6 +97,7 @@ export function WorkEditor({ work, rev, works, onClose }: { work: Work | null; r
     const price = parsePrice(draft.price)
     const next: FieldErrors = {}
     if (Number.isNaN(price)) next.price = t.form.errors.price
+    if (tagUnfinished.current) next['tag.ka'] = t.form.errors.tagOpen
     const candidate = { ...draft, price: Number.isNaN(price) ? null : price }
     const parsed = workInputSchema.safeParse({ ...candidate, id: draft.id ?? 'new-work', order: 0 })
     if (!parsed.success) for (const issue of parsed.error.issues) next[keyFor(issue.path.join('.'))] ??= messageFor(issue.path.join('.'))
@@ -178,41 +182,31 @@ export function WorkEditor({ work, rev, works, onClose }: { work: Work | null; r
             </div>
           </section>
 
-          <section className="sect" role="group" aria-labelledby="we-tags" aria-describedby="we-tags-hint">
-            <h3 id="we-tags">{tx.form.sectionTags}</h3>
+          <section className="sect">
+            <h3>{tx.form.sectionTags}</h3>
+            <TagField topics={topics} onTopics={onTopics} picked={draft.tags} onPick={(change) => setDraft((d) => ({ ...d, tags: change(d.tags) }))} works={works} unfinished={tagUnfinished} />
             <p className="hint" id="we-tags-hint">
               {tx.form.tagsHint}
             </p>
-            {(Object.keys(TAG_GROUPS) as TagGroup[]).map((g) => (
-              <div key={g} className="tagset" role="group" aria-labelledby={`we-tags-${g}`}>
-                <h4 id={`we-tags-${g}`}>{tx.form.tagGroups[g]}</h4>
-                <div className="checks">
-                  {(Object.keys(TAG_GROUPS[g]) as Tag[]).map((k) => (
-                    <label key={k} className="chk">
-                      <input type="checkbox" checked={draft.tags.includes(k)} onChange={(e) => set('tags', TAG_KEYS.filter((x) => (x === k ? e.target.checked : draft.tags.includes(x))))} />
-                      {both((_, l) => TAGS[k][l === 'ka' ? 0 : 1])}
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
           </section>
 
           <section className="sect">
             <h3>{tx.form.sectionShow}</h3>
             <div className="field">
               <label htmlFor="f-heroSlot">{tx.form.hero}</label>
-              <select id="f-heroSlot" value={draft.heroSlot ?? ''} onChange={(e) => set('heroSlot', e.target.value ? Number(e.target.value) : null)} aria-describedby="f-heroSlot-hint">
-                <option value="">{t.form.heroNone}</option>
-                {HERO_SLOTS.map((n) => {
-                  const other = holder(n)
-                  return (
-                    <option key={n} value={n}>
-                      {tpl(t.form.heroSlot, { n }) + (other ? ` (${tpl(t.form.heroReplaces, { name: pick(other.name, lang) })})` : '')}
-                    </option>
-                  )
-                })}
-              </select>
+              <Select
+                id="f-heroSlot"
+                value={String(draft.heroSlot ?? '')}
+                onChange={(v) => set('heroSlot', v ? Number(v) : null)}
+                describedBy="f-heroSlot-hint"
+                options={[
+                  { value: '', label: tx.form.heroNone },
+                  ...HERO_SLOTS.map((n) => {
+                    const other = holder(n)
+                    return { value: String(n), label: both((d, l) => tpl(d.form.heroSlot, { n }) + (other ? ` (${tpl(d.form.heroReplaces, { name: pick(other.name, l) })})` : '')) }
+                  }),
+                ]}
+              />
               <p className="hint" id="f-heroSlot-hint">
                 {tx.form.heroHint}
               </p>

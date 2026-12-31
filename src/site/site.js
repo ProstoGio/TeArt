@@ -14,6 +14,8 @@ const U={
   "n.fail": ["შეტყობინება ვერ გაიგზავნა. სცადეთ ცოტა ხანში ხელახლა ან დაგვირეკეთ.", "The message couldn’t be sent. Try again in a moment, or call us."],
   "n.limit": ["შეტყობინება არ გაიგზავნა: ამ ქსელიდან უკვე მივიღეთ სხვა შეტყობინება. სცადეთ მოგვიანებით ან დაგვირეკეთ.", "Your message was not sent: we already have another one from this connection. Try again later, or call us."],
   "f.country": ["ქვეყნის კოდი", "Country code"],
+  "f.find": ["ძებნა", "Search"],
+  "f.none": ["ვერ მოიძებნა", "Nothing found"],
   "n.name": ["დაწერეთ თქვენი სახელი.", "Write your name."],
   "n.one": ["დატოვეთ ტელეფონი, ელფოსტა ან სოციალური ქსელის გვერდი, რომ გიპასუხოთ.", "Leave a phone number, an email or a social account so we can reply."],
   "n.phone": ["შეამოწმეთ ტელეფონის ნომერი.", "Check the phone number."],
@@ -47,9 +49,18 @@ const duo=(e,ka,en,flip)=>{const b=document.createElement('span');b.className='t
 const say=(e,k)=>duo(e,...U[k]);
 
 /* ---- opening ---- */
-// The line at the bottom works like a museum label: it names the picture being pointed at.
-function label(){const a=on<0?null:art(front[on]);a?duo($('line'),a.ka[0],a.en[0]):duo($('line'),...D.line);rbs.forEach((r,i)=>r.classList.toggle('on',i===on))}
+// The line at the bottom works like a museum label: it names the picture being pointed at. The words change softly, and only
+// once the mouse rests, so the line doesn't flash up between one picture and the next.
+const line=$('line');let telling=0;
+function label(){
+  rbs.forEach((r,i)=>r.classList.toggle('on',i===on));
+  const tell=()=>{const a=on<0?null:art(front[on]);duo(line,...a?[a.ka[0],a.en[0]]:D.line);line.classList.remove('away')};
+  if(calm)return tell();
+  line.classList.add('told','away');clearTimeout(telling);telling=setTimeout(tell,170);
+}
 rbs.forEach((r,i)=>{
+  // Until it has faded in nobody can point at it, press it or reach it with the keyboard.
+  r.inert=true;r.addEventListener('transitionend',()=>{r.inert=false},{once:true});
   const set=v=>{on=v;label()};
   r.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&set(i));
   r.addEventListener('pointerleave',()=>set(-1));
@@ -92,7 +103,8 @@ function tilt(){
 
 // The flower finishes first, then the logo moves aside and the pictures come in.
 Promise.all([wait(calm?0:3000),Promise.race([wait(8000),Promise.all(all('.rb img').map(i=>i.decode().catch(()=>{})))])]).then(()=>{
-  hero.classList.add('still');if(!front.length)return;hero.classList.add('open');setTimeout(()=>hero.classList.add('ready'),calm?0:2700);if(!calm)tilt();
+  hero.classList.add('still');if(!front.length)return;hero.classList.add('open');if(!calm)tilt();
+  setTimeout(()=>{hero.classList.add('ready');rbs.forEach(r=>{r.inert=false})},calm?0:2700);
 });
 
 // Both background flowers turn with the scroll, forwards and back.
@@ -312,15 +324,80 @@ items.forEach(a=>a.addEventListener('click',()=>menu(false)));
 document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!callm.contains(e.target))menu(false)});
 addEventListener('scroll',()=>{if(!pop.hidden)menu(false)},{passive:true});addEventListener('blur',()=>menu(false));
 
-const country=$('country'),phone=$('phone');
-function countries(){
-  const keep=country.value||'GE',i=L==='ka'?2:3,sort=new Intl.Collator(L).compare;country.textContent='';
-  for(const c of [...CC].sort((a,b)=>(b[0]==='GE')-(a[0]==='GE')||sort(a[i],b[i])))country.add(new Option(`${c[i]} +${c[1]}`,c[0]));
-  country.value=keep;code();
+// The site's own dropdown, because the browser's can't be styled. The button keeps the choice as its value; the list is made when it
+// opens, in the language of the moment. rows() gives [value, text, text on the right, more words to find it by]. Long lists get a search box.
+const plain=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+function dropdown(btn,rows,changed){
+  const field=btn.closest('.field');let box,list,find,data,shown,at,typed='',last=0;
+  const make=(tag,name,text='')=>Object.assign(document.createElement(tag),{className:name,textContent:text});
+  const row=e=>[...list.children].indexOf(e.target.closest('[role=option]'));
+  // The row the arrow keys and the mouse are on.
+  const mark=(i,scroll)=>{
+    const key=find||btn,r=shown.length?list.children[i]:null;list.querySelector('.at')?.classList.remove('at');at=i;
+    if(!r)return key.removeAttribute('aria-activedescendant');
+    r.classList.add('at');key.setAttribute('aria-activedescendant',r.id);
+    if(scroll)list.scrollTop=Math.min(r.offsetTop,Math.max(list.scrollTop,r.offsetTop+r.offsetHeight-list.clientHeight));
+  };
+  const draw=()=>{
+    const q=find?plain(find.value.trim()):'',first=r=>[r[1],r[2],r[2].slice(1)].some(x=>plain(x).startsWith(q));
+    shown=q?data.filter(r=>plain(r.slice(1).join(' ')).includes(q)).sort((a,b)=>first(b)-first(a)):data;
+    list.replaceChildren(...shown.map((r,i)=>{
+      const o=make('div','');o.id=btn.id+'-'+i;o.setAttribute('role','option');o.setAttribute('aria-selected',r[0]===btn.value);
+      o.append(make('span','',r[1]));if(r[2])o.append(make('small','',r[2]));return o;
+    }));
+    if(!shown.length)list.append(make('p','',t('f.none')));
+    mark(q?0:Math.max(0,shown.findIndex(r=>r[0]===btn.value)),true);
+  };
+  const close=back=>{
+    if(!box)return;box.remove();box=find=null;btn.setAttribute('aria-expanded','false');btn.removeAttribute('aria-controls');btn.removeAttribute('aria-activedescendant');
+    if(back)btn.focus({preventScroll:true});
+  };
+  const choose=i=>{const r=shown[i];if(r){btn.value=r[0];close(true);changed()}};
+  const open=keys=>{
+    data=rows();box=make('div','drop');list=make('div','rows');list.id=btn.id+'-rows';list.setAttribute('role','listbox');list.setAttribute('aria-label',btn.getAttribute('aria-label')||btn.labels[0].innerText);
+    if(data.length>20){
+      find=make('input','find');find.placeholder=t('f.find');
+      for(const [k,v] of Object.entries({role:'combobox','aria-label':t('f.find'),'aria-expanded':'true','aria-controls':list.id,'aria-autocomplete':'list',autocomplete:'off',autocapitalize:'off',spellcheck:'false',enterkeyhint:'done'}))find.setAttribute(k,v);
+      find.addEventListener('input',draw);
+      // On a phone the keyboard takes half the screen, so the list goes to the top of what is left.
+      find.addEventListener('focus',()=>{if(!matchMedia('(hover:hover)').matches)setTimeout(()=>box?.scrollIntoView({behavior:calm?'auto':'smooth'}),350)});
+      box.append(find);
+    }
+    list.addEventListener('click',e=>choose(row(e)));
+    list.addEventListener('pointermove',e=>{const i=row(e);if(e.pointerType!=='touch'&&i>=0&&i!==at)mark(i)});
+    box.append(list);field.append(box);draw();
+    const r=list.children[at];list.scrollTop=r.offsetTop-(list.clientHeight-r.offsetHeight)/2;
+    btn.setAttribute('aria-expanded','true');btn.setAttribute('aria-controls',list.id);
+    if(find&&(keys||matchMedia('(hover:hover)').matches))find.focus({preventScroll:true});
+    box.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
+  };
+  btn.addEventListener('click',e=>{if(box)return close(true);btn.focus({preventScroll:true});open(e.detail===0)});
+  btn.addEventListener('keyup',e=>{if(e.key===' '&&typed===' '){e.preventDefault();typed=''}}); // Firefox would press the button once more
+  field.addEventListener('keydown',e=>{
+    const k=e.key;if(e.target!==btn&&e.target!==find||e.isComposing)return;
+    if(!box){if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();open(true)}return}
+    const to={ArrowDown:at+1,ArrowUp:at-1,PageDown:at+6,PageUp:at-6,Home:find?null:0,End:find?null:shown.length-1}[k];
+    if(to!=null){e.preventDefault();mark(Math.max(0,Math.min(shown.length-1,to)),true)}
+    else if(k==='Enter'||k===' '&&!find){e.preventDefault();if(!e.repeat){typed=k;choose(at)}}
+    else if(k==='Escape'){e.preventDefault();close(true)}
+    else if(k==='Tab')close(true); // from the button the browser goes on to the next field
+    else if(!find&&k.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      typed=(e.timeStamp-last<900?typed:'')+plain(k);last=e.timeStamp;const i=shown.findIndex(r=>plain(r[1]).startsWith(typed));if(i>=0)mark(i,true);
+    }
+  });
+  field.addEventListener('focusout',e=>{const x=e.relatedTarget;if(box&&x&&x!==btn&&!box.contains(x))close()});
+  document.addEventListener('pointerdown',e=>{if(box&&![box,btn,...btn.labels].some(x=>x.contains(e.target)))close()});
 }
+
+const country=$('country'),phone=$('phone');
+// What people call some countries, beside the official name.
+const ALSO={US:'აშშ ამერიკა USA America',GB:'ინგლისი ბრიტანეთი UK England Britain',AE:'ემირატები დუბაი UAE Dubai',NL:'ჰოლანდია Holland',TR:'Turkey',CZ:'Czech Republic',CI:'Ivory Coast'};
+dropdown(country,()=>{
+  const i=L==='ka'?2:3,sort=new Intl.Collator(L).compare;
+  return [...CC].sort((a,b)=>(b[0]==='GE')-(a[0]==='GE')||sort(a[i],b[i])).map(c=>[c[0],c[i],'+'+c[1],c[5-i]+' '+(ALSO[c[0]]||'')]);
+},code);
 const dial=()=>CC.find(c=>c[0]===country.value)[1];
-function code(){$('cc').textContent='+'+dial();phone.placeholder=country.value==='GE'?'5XX XX XX XX':''}
-country.addEventListener('change',code);
+function code(){country.textContent='+'+dial();phone.placeholder=country.value==='GE'?'5XX XX XX XX':''}
 // A number pasted or autofilled with its country code picks the country by itself.
 phone.addEventListener('change',()=>{
   const v=phone.value.trim();if(!/^(\+|00)/.test(v))return;
@@ -328,19 +405,15 @@ phone.addEventListener('change',()=>{
   if(hit){if(dial()!==hit[1])country.value=hit[0];code();phone.value=n.slice(hit[1].length)}
 });
 
-function about(v){
-  const s=$('about'),keep=v??s.value;s.textContent='';
-  for(const [k,x] of [['comm',t('o.comm')],...order.map(n=>[n,art(n)[L][0]]),['other',t('o.other')]])s.add(new Option(x,k));
-  s.value=keep||'comm';topic();
-}
+const topics=()=>[['comm',t('o.comm'),''],...order.map(n=>[n,art(n)[L][0],'',art(n)[L==='ka'?'en':'ka'][0]]),['other',t('o.other'),'']];
+dropdown($('about'),topics,()=>about());
 // The hint in the message box and the ready-made WhatsApp text follow the chosen topic.
 const wa=$('wa'),waTo=wa.href;
-function topic(){
-  const v=$('about').value,a=art(v);
+function about(v=$('about').value){
+  const a=art(v);$('about').value=v;$('about').firstChild.textContent=topics().find(r=>r[0]===v)[1];
   $('msg').placeholder=t(a?'f.buy':v==='comm'?'f.ph':'f.any');
   wa.href=waTo+(v==='other'?'':'?text='+encodeURIComponent(t(a?'wa.work':'wa.comm').replace('{}',a?a[L][0]:'')));
 }
-$('about').addEventListener('change',topic);
 function write(v){about(v);$('form').scrollIntoView({behavior:calm?'auto':'smooth'});$('form').elements.nm.focus({preventScroll:true})}
 $('ask').addEventListener('click',()=>write('comm'));
 $('dask').addEventListener('click',()=>{if(leaving)return;const n=cur;history.replaceState(null,'',location.pathname);from=null;dlg.addEventListener('close',()=>write(n),{once:true});hide()});
@@ -381,7 +454,7 @@ async function send(form){
     error=b.ok?'':b.error;
   }catch{}
   clearTimeout(late);sending=false;
-  if(!error){form.reset();countries();about('comm')}
+  if(!error){form.reset();country.value='GE';code();about('comm')}
   say($('note'),!error?'f.ok':{unavailable:'n.off',limit:'n.limit',invalid:'n.bad'}[error]||'n.fail');
   if(!error)thank();reveal();
 }
@@ -400,9 +473,9 @@ function paint(){
   rbs.forEach((r,i)=>r.setAttribute('aria-label',art(front[i])[L][0]));
   $('prev').setAttribute('aria-label',t('prev'));$('next').setAttribute('aria-label',t('next'));$('shut').setAttribute('aria-label',t('close'));
   if(fl){fp.setAttribute('aria-label',t('g.aria'));fx.setAttribute('aria-label',t('f.clear'))}tel.setAttribute('aria-label',t('c.aria'));pop.setAttribute('aria-label',t('c.aria'));country.setAttribute('aria-label',t('f.country'));
-  about();countries();
+  about();
 }
-duo(lang,...U.other,true);label();
+duo(lang,...U.other,true);
 // The address follows the language (/ or /en), so a reload, a bookmark or a shared link keeps it.
 lang.addEventListener('click',()=>{L=L==='ka'?'en':'ka';paint();history.replaceState(history.state,'',(L==='en'?'/en':'/')+location.search+location.hash)});
 paint();

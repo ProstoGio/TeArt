@@ -3,7 +3,7 @@ import path from 'node:path'
 import depth from '../data/depth.json'
 import { formatPrice } from '../lib/format'
 import { photo, sizedUrl, srcSet } from '../lib/images'
-import { TAG_GROUPS, TAGS, type Lang, type Localized, type PublicData, type Tag, type TagGroup, type TextKey, type Work } from '../lib/schema'
+import type { Lang, Localized, PublicData, TextKey, Topic, Work } from '../lib/schema'
 import { places } from './places'
 
 /* Builds the public page: page.html is the layout, site.css and site.js go inside it, and the
@@ -48,25 +48,23 @@ export function wall(works: Work[]) {
 }
 export const more = (works: Work[]) => (parts(works.length).length > 1 ? `<button class="fb more" id="more" type="button">${both('მეტის ნახვა', 'Show more')}</button>` : '')
 
-const GROUPS: Record<TagGroup, [string, string]> = {
-  general: ['ზოგადი', 'General'],
-  season: ['სეზონი', 'Season'],
-  subject: ['რა ჩანს სურათზე', 'In the picture'],
-  occasion: ['დღესასწაული', 'Occasion'],
-}
-/** One "Filter" button that opens a panel with every tag in use, in groups, so it stays small however many tags there are. */
-export function filters(works: Work[]) {
-  const option = (key: string, label: readonly [string, string], n: number) =>
-    n ? `<button class="fo" type="button" data-f="${key}" aria-pressed="${key === 'all'}">${both(...(label as [string, string]))}<small>${n}</small></button>` : ''
+/** One "Filter" button that opens a panel with every tag in use, by topic, so it stays small however many tags there are. */
+export function filters(works: Work[], topics: Topic[]) {
+  const option = (id: string, name: Localized, n: number) =>
+    n ? `<button class="fo" type="button" data-f="${id}" aria-pressed="${id === 'all'}">${both(esc(name.ka), esc(en(name)))}<small>${n}</small></button>` : ''
   const available = works.filter((w) => w.available).length
-  const groups = (Object.keys(TAG_GROUPS) as TagGroup[]).map((g) => {
-    const tags = (Object.keys(TAG_GROUPS[g]) as Tag[]).map((k) => option(k, TAGS[k], works.filter((w) => w.tags.includes(k)).length)).join('')
-    return [g, g === 'general' && available < works.length ? tags + option('sale', ['იყიდება', 'For sale'], available) : tags]
-  }) as [TagGroup, string][]
-  if (!groups.some(([, options]) => options)) return ''
-  const panel = groups.map(([g, options]) => {
-    const all = g === 'general' ? option('all', ['ყველა', 'All'], works.length) : ''
-    return all + options && `<div class="fg" role="group" aria-labelledby="fg-${g}"><h3 id="fg-${g}">${both(...GROUPS[g])}</h3><div>${all}${options}</div></div>`
+  // "All" and "For sale" stand with the general tags, which come first; they are there even if the owner deleted that topic.
+  const general = topics.find((t) => t.id === 'general') ?? { id: 'general', name: { ka: 'ზოგადი', en: 'General' }, tags: [] }
+  const groups = [general, ...topics.filter((t) => t !== general)].map((t) => ({
+    ...t,
+    options:
+      t.tags.map((x) => option(x.id, x.name, works.filter((w) => w.tags.includes(x.id)).length)).join('') +
+      (t === general && available < works.length ? option('sale', { ka: 'იყიდება', en: 'For sale' }, available) : ''),
+  }))
+  if (!groups.some((g) => g.options)) return ''
+  const panel = groups.map(({ id, name, options }) => {
+    const all = id === 'general' ? option('all', { ka: 'ყველა', en: 'All' }, works.length) : ''
+    return all + options && `<div class="fg" role="group" aria-labelledby="fg-${id}"><h3 id="fg-${id}">${both(esc(name.ka), esc(en(name)))}</h3><div>${all}${options}</div></div>`
   })
   return `<div class="fl" id="fl"><button class="fb" id="fb" type="button" aria-expanded="false" aria-controls="fp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fbt">${both('ფილტრი', 'Filter')}</span></button><button class="fb fx" id="fx" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="fp" id="fp" role="group" hidden>${panel.join('')}</div></div>`
 }
@@ -143,7 +141,7 @@ function head(site: PublicData['site'], lang: Lang) {
 }
 
 /** The page in Georgian at "/" and in English at "/en"; both hold both languages, so the button on the page switches at once. */
-export function renderPage({ site, works: saved, year }: PublicData, lang: Lang = 'ka'): string {
+export function renderPage({ site, works: saved, topics, year }: PublicData, lang: Lang = 'ka'): string {
   const works = saved.map((w) => ({ ...w, image: photo(w.image!) }))
   const front = works.filter((w) => w.heroSlot !== null).sort((a, b) => a.heroSlot! - b.heroSlot!).slice(0, 3)
   const data = {
@@ -155,7 +153,7 @@ export function renderPage({ site, works: saved, year }: PublicData, lang: Lang 
     })),
   }
   const fill: Record<string, string> = {
-    css, js, hero: hero(front), wall: wall(works), more: more(works), filters: filters(works), social: social(site), year: String(year),
+    css, js, hero: hero(front), wall: wall(works), more: more(works), filters: filters(works, topics), social: social(site), year: String(year),
     phone: esc(site.phone), phoneDisplay: esc(site.phoneDisplay), whatsapp: (site.whatsapp || site.phone).replace(/\D/g, ''),
     lang, head: head(site, lang), data: inScript(data),
   }

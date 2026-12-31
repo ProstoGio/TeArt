@@ -1,7 +1,7 @@
 import 'server-only'
 import type { DocumentSnapshot, Timestamp } from 'firebase-admin/firestore'
 import seed from '../../data/seed.json'
-import { messageInputSchema, MESSAGE_STATUSES, settingsSchema, workSchema, type Message, type SiteSettings, type Work } from '../schema'
+import { messageInputSchema, MESSAGE_STATUSES, settingsSchema, topicsSchema, workSchema, type Message, type SiteSettings, type Topic, type Work } from '../schema'
 import { db } from './firebase'
 
 /* Reading and normalising Firestore documents. Invalid documents are skipped (and logged)
@@ -9,6 +9,7 @@ import { db } from './firebase'
 
 export const seedSettings = () => settingsSchema.parse(seed.settings)
 export const seedWorks = () => seed.works.map((w) => workSchema.parse(w))
+export const seedTopics = () => topicsSchema.parse(seed.topics)
 
 export async function readSettings(): Promise<SiteSettings> {
   const data = (await db().doc('settings/site').get()).data()
@@ -29,6 +30,16 @@ export async function readWorks(): Promise<Work[]> {
     else console.warn(`[teart] Skipping invalid works/${d.id}:`, parsed.error)
   }
   return works.sort((a, b) => a.order - b.order)
+}
+
+/** The tags. They are saved the first time the owner changes them; until then the starting ones count. */
+export async function readTopics(): Promise<Topic[]> {
+  const data = (await db().doc('settings/tags').get()).data()
+  if (!data) return seedTopics()
+  const parsed = topicsSchema.safeParse(data.topics)
+  if (parsed.success) return parsed.data
+  console.warn('[teart] Invalid settings/tags, using the starting ones:', parsed.error)
+  return seedTopics()
 }
 
 function toMessage(d: DocumentSnapshot): Message | null {
