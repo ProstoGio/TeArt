@@ -94,7 +94,7 @@ const en = {
     heroSlot: 'Yes, place {n}',
     heroTag: 'top: {n}',
     heroReplaces: 'replaces {name}',
-    heroHint: 'These are the pictures beside the logo when the site opens. Place 1 suits a tall photo; 2 and 3 suit wide ones.',
+    heroHint: 'These are the pictures beside the logo when the site opens. Tall and wide photos both fit.',
     errors: {
       name: 'Write the Georgian name.',
       price: 'The price must be a number, for example 450.',
@@ -310,7 +310,7 @@ const ka: AdminDict = {
     heroSlot: 'კი, ადგილი {n}',
     heroTag: 'თავში: {n}',
     heroReplaces: 'შეცვლის: {name}',
-    heroHint: 'ეს ის სურათებია, რომლებიც საიტის გახსნისას ლოგოსთან ჩანს. ადგილი 1 ვერტიკალურ ფოტოს უხდება, 2 და 3 კი ჰორიზონტალურს.',
+    heroHint: 'ეს ის სურათებია, რომლებიც საიტის გახსნისას ლოგოსთან ჩანს. ვერტიკალური ფოტოც მოერგება და ჰორიზონტალურიც.',
     errors: {
       name: 'ჩაწერეთ ქართული სახელი.',
       price: 'ფასი რიცხვი უნდა იყოს, მაგალითად 450.',
