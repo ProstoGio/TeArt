@@ -13,10 +13,12 @@ export const imageSrc = (img: WorkImage) =>
 
 /** Pixels on the longer side of the copies a browser can choose from. The cut photos exist as files in these sizes. */
 export const SIZES = [720, 1200, 1800] as const
+/** One more copy of each cut photo, for the small pictures in the admin's list. */
+export const THUMB = 240
 
 export const localUrl = (path: string, size: number) =>
   path.startsWith('/img/works/')
-    ? path.replace(/-1800(?=\.webp$)/, `-${SIZES.find((s) => s >= size) ?? 1800}`)
+    ? path.replace(/-1800(?=\.webp$)/, `-${[THUMB, ...SIZES].find((s) => s >= size) ?? 1800}`)
     : size <= 760 ? path.replace('/img/', '/img/thumb/') : path
 
 /** A copy at most `size` pixels on its longer side. */

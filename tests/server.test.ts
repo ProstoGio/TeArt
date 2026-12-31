@@ -50,7 +50,7 @@ beforeEach(() => {
 describe('without a sign-in', () => {
   const args: Record<string, unknown[]> = {
     getWorkForEdit: ['poppy'], saveWork: [work('poppy')], setWorkFlag: ['poppy', 'available', false], moveWork: ['poppy', 1], deleteWork: ['poppy'], signUpload: ['x'],
-    setMessageStatus: ['m1', 'answered'], deleteMessage: ['m1'], saveSettings: [seed.settings], inviteAdmin: ['a@example.com'], adminPasswordLink: ['someone'], removeAdmin: ['someone'],
+    setMessageStatus: ['m1', 'answered'], deleteMessage: ['m1'], saveSettings: [{ email: 'x@example.com' }], inviteAdmin: ['a@example.com'], adminPasswordLink: ['someone'], removeAdmin: ['someone'],
   }
   const exported = Object.entries(actions).filter(([, v]) => typeof v === 'function')
   it('every action is covered here', () => expect(exported.map(([n]) => n).sort()).toEqual(Object.keys(args).sort()))
@@ -124,15 +124,58 @@ describe('works', () => {
   })
 })
 
+describe('two windows open at once', () => {
+  const open = async (id: string) => {
+    const r = await actions.getWorkForEdit(id)
+    if (!r.ok) throw new Error(r.error)
+    return r.data
+  }
+  it('an old window can’t undo a newer save, or bring back a deleted work', async () => {
+    vi.useFakeTimers()
+    const a = await open('poppy')
+    const b = await open('poppy')
+    expect((await actions.saveWork({ ...b.work, price: 1 }, b.rev)).ok).toBe(true)
+    expect(await actions.saveWork({ ...a.work, price: 2 }, a.rev)).toEqual({ ok: false, error: 'changed' })
+    vi.advanceTimersByTime(1000)
+    const c = await open('poppy')
+    await actions.setWorkFlag('poppy', 'available', false)
+    expect(await actions.saveWork(c.work, c.rev)).toEqual({ ok: false, error: 'changed' })
+    expect(stored('works/poppy')).toMatchObject({ price: 1, available: false })
+    const d = await open('poppy')
+    await actions.deleteWork('poppy')
+    expect(await actions.saveWork(d.work, d.rev)).toEqual({ ok: false, error: 'gone' })
+    expect(await actions.getWorkForEdit('poppy')).toEqual({ ok: false, error: 'gone' })
+    expect(mem.store.has('works/poppy')).toBe(false)
+    vi.useRealTimers()
+  })
+  it('keeps a photo another work still uses', async () => {
+    const { id: _, ...input } = work('poppy')
+    void _
+    const image = { publicId: 'teart/works/a-1', width: 10, height: 10 }
+    const first = await actions.saveWork({ ...input, image })
+    const copy = await actions.saveWork({ ...input, image })
+    if (!first.ok || !copy.ok) throw new Error('not saved')
+    await actions.deleteWork(copy.data.id)
+    expect(after).not.toHaveBeenCalled()
+    await actions.deleteWork(first.data.id)
+    expect(after).toHaveBeenCalledTimes(1)
+  })
+  it('reads back a size that grew when its spaces were added', async () => {
+    await actions.saveWork({ ...work('poppy'), size: '50x37x2, 62x49x4, 62x49x4, 62x49x4' })
+    expect((await readWorks()).find((w) => w.id === 'poppy')?.size).toBe('50 × 37 × 2, 62 × 49 × 4, 62 × 49 × 4, 62 × 49 × 4')
+  })
+})
+
 describe('settings and admins', () => {
-  it('saves texts, and refuses an unsafe link or a missing Georgian text', async () => {
-    const s = structuredClone(seed.settings)
-    s.texts.line.ka = 'ახალი'
-    expect(await actions.saveSettings(s)).toEqual({ ok: true, data: null })
-    expect((stored('settings/site').texts as typeof s.texts).line.ka).toBe('ახალი')
-    expect(await actions.saveSettings({ ...s, social: { ...s.social, instagram: 'javascript:alert(1)' } })).toEqual({ ok: false, error: 'invalid:social.instagram' })
-    s.texts.line.ka = ''
-    expect(await actions.saveSettings(s)).toEqual({ ok: false, error: 'invalid:texts.line.ka' })
+  it('saves only the changed texts, and refuses an unsafe link or a missing Georgian text', async () => {
+    const texts = () => stored('settings/site').texts as typeof seed.settings.texts
+    expect(await actions.saveSettings({ 'texts.line.ka': 'ახალი' })).toMatchObject({ ok: true, data: { phone: seed.settings.phone } })
+    await actions.saveSettings({ 'texts.footer.ka': 'ბოლო' })
+    expect(texts().line.ka).toBe('ახალი')
+    expect(texts().footer.ka).toBe('ბოლო')
+    expect(texts().about).toEqual(seed.settings.texts.about)
+    expect(await actions.saveSettings({ 'social.instagram': 'javascript:alert(1)' })).toEqual({ ok: false, error: 'invalid:social.instagram' })
+    expect(await actions.saveSettings({ 'texts.line.ka': '' })).toEqual({ ok: false, error: 'invalid:texts.line.ka' })
   })
   it('you can’t remove yourself or someone who isn’t an admin', async () => {
     mem.store.set('admins/owner', {})
@@ -150,7 +193,7 @@ describe('settings and admins', () => {
     expect(await firstSetup({ uid: 'x', email: 'other@example.com' })).toBe(false)
     expect(mem.store.size).toBe(0)
     expect(await firstSetup({ uid: 'u', email: 'tea@example.com' })).toBe(true)
-    expect(mem.store.size).toBe(14)
+    expect(mem.store.size).toBe(seed.works.length + 2)
     expect(await firstSetup({ uid: 'u2', email: 'tea@example.com' })).toBe(false)
     vi.unstubAllEnvs()
   })

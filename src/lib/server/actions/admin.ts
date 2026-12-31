@@ -1,15 +1,15 @@
 'use server'
 
-import { FieldValue } from 'firebase-admin/firestore'
+import { FieldValue, type Timestamp } from 'firebase-admin/firestore'
 import { updateTag } from 'next/cache'
 import { after } from 'next/server'
 import { z } from 'zod'
-import { MESSAGE_STATUSES, settingsSchema, workInputSchema, workSchema, type ActionResult, type MessageStatus, type Work } from '../../schema'
+import { MESSAGE_STATUSES, settingsSchema, withChanges, workInputSchema, workSchema, type ActionResult, type MessageStatus, type SiteSettings, type Work } from '../../schema'
 import { uniqueSlug } from '../../slug'
 import { destroyImage, signUploadParams } from '../cloudinary'
 import { SITE_TAG } from '../data'
 import { adminAuth, db } from '../firebase'
-import { readWorks } from '../records'
+import { readSettings, readWorks } from '../records'
 import { AdminAuthError, requireAdmin } from '../session'
 
 /* Every admin change goes through these actions. Each one: checks the session, validates the input
@@ -38,25 +38,33 @@ const badId = (id: unknown): id is never => typeof id !== 'string' || !/^[\w-]{1
 
 /* ---------- works ---------- */
 
+/** When a work was last changed. The editor sends it back with a save, so a window left open can't undo a newer one. */
+const revOf = (data: Record<string, unknown> | undefined) => String((data?.updatedAt as Timestamp | undefined)?.toDate().getTime() ?? '')
+
 /** The work as stored right now. The editor opens from this rather than from the list, which can be
  *  a moment behind after a save; editing that copy would silently undo the previous save. */
-export async function getWorkForEdit(id: string): Promise<Result<Work>> {
+export async function getWorkForEdit(id: string): Promise<Result<{ work: Work; rev: string }>> {
   return guarded(async () => {
     if (badId(id)) return { ok: false, error: 'invalid' }
     const snap = await db().doc(`works/${id}`).get()
-    if (!snap.exists) return { ok: false, error: 'not-found' }
+    if (!snap.exists) return { ok: false, error: 'gone' }
     const parsed = workSchema.safeParse({ ...snap.data(), id: snap.id })
-    return parsed.success ? { ok: true, data: parsed.data } : { ok: false, error: 'invalid' }
+    return parsed.success ? { ok: true, data: { work: parsed.data, rev: revOf(snap.data()) } } : { ok: false, error: 'invalid' }
   })
 }
 
-export async function saveWork(input: unknown): Promise<Result<{ id: string }>> {
+/** Adds a work (no id yet) or saves an edited one. `rev` comes from getWorkForEdit. */
+export async function saveWork(input: unknown, rev?: string): Promise<Result<{ id: string }>> {
   return guarded(async () => {
     const raw = { ...(input as Record<string, unknown>) }
     const works = await readWorks()
-    const existing = typeof raw.id === 'string' ? works.find((w) => w.id === raw.id) : undefined
-    if (existing) raw.order = existing.order
-    else {
+    let before: Record<string, unknown> | undefined
+    if (raw.id !== undefined) {
+      before = badId(raw.id) ? undefined : (await db().doc(`works/${raw.id}`).get()).data()
+      if (!before) return { ok: false, error: 'gone' }
+      if (rev !== undefined && rev !== revOf(before)) return { ok: false, error: 'changed' }
+      raw.order = before.order
+    } else {
       const name = raw.name as { ka?: string; en?: string } | undefined
       // "comm" and "other" are the form's own topics; page sections use the rest.
       const taken = new Set([...works.map((w) => w.id), 'comm', 'other', 'hero', 'works', 'commission', 'contact'])
@@ -71,15 +79,19 @@ export async function saveWork(input: unknown): Promise<Result<{ id: string }>> 
     batch.set(db().doc(`works/${id}`), { ...data, updatedAt: FieldValue.serverTimestamp() })
     // Each place at the top of the page holds one work: free it elsewhere.
     if (data.heroSlot !== null) {
-      for (const other of works) if (other.id !== id && other.heroSlot === data.heroSlot) batch.update(db().doc(`works/${other.id}`), { heroSlot: null })
+      for (const other of works) if (other.id !== id && other.heroSlot === data.heroSlot) batch.update(db().doc(`works/${other.id}`), { heroSlot: null, updatedAt: FieldValue.serverTimestamp() })
     }
     await batch.commit()
 
-    const old = existing?.image?.publicId
-    // After the response: a slow Cloudinary must not make a saved work look failed.
-    if (old && old !== data.image?.publicId) after(() => destroyImage(old))
+    const old = (before?.image as Work['image'] | undefined)?.publicId
+    if (old !== data.image?.publicId) dropPhoto(old, id, works)
     return done({ id })
   })
+}
+
+/** Deletes a photo no work uses any more. After the response: a slow Cloudinary must not make a save look failed. */
+function dropPhoto(photo: string | undefined, workId: string, works: Work[]) {
+  if (photo && !works.some((w) => w.id !== workId && w.image?.publicId === photo)) after(() => destroyImage(photo))
 }
 
 export async function setWorkFlag(id: string, field: 'available' | 'visible', value: boolean): Promise<Result> {
@@ -113,11 +125,11 @@ export async function moveWork(id: string, direction: -1 | 1): Promise<Result> {
 
 export async function deleteWork(id: string): Promise<Result> {
   return guarded(async () => {
-    const work = (await readWorks()).find((w) => w.id === id)
+    const works = await readWorks()
+    const work = works.find((w) => w.id === id)
     if (!work) return { ok: true, data: null }
     await db().doc(`works/${id}`).delete()
-    const photo = work.image?.publicId
-    if (photo) after(() => destroyImage(photo))
+    dropPhoto(work.image?.publicId, id, works)
     return done(null)
   })
 }
@@ -150,12 +162,13 @@ export async function deleteMessage(id: string): Promise<Result> {
 
 /* ---------- site info and texts ---------- */
 
-export async function saveSettings(input: unknown): Promise<Result> {
+/** Saves only what was changed, on top of what is stored now, so two open windows don't undo each other. */
+export async function saveSettings(changes: Record<string, string>): Promise<Result<SiteSettings>> {
   return guarded(async () => {
-    const parsed = settingsSchema.safeParse(input)
+    const parsed = settingsSchema.safeParse(withChanges(await readSettings(), Object(changes)))
     if (!parsed.success) return { ok: false, error: `invalid:${firstIssue(parsed.error)}` }
     await db().doc('settings/site').set({ ...parsed.data, updatedAt: FieldValue.serverTimestamp() })
-    return done(null)
+    return done(parsed.data)
   })
 }
 

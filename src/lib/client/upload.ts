@@ -28,7 +28,11 @@ export async function prepareImage(file: File, maxSide = 2400): Promise<Blob> {
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(bitmap.width * scale)
     canvas.height = Math.round(bitmap.height * scale)
-    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const ctx = canvas.getContext('2d')!
+    // A see-through PNG would otherwise turn black: JPG has no transparency.
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
     bitmap.close()
     return await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', 0.9),
@@ -59,7 +63,8 @@ export function uploadToCloudinary(blob: Blob, signed: SignedUpload, onProgress:
         reject(error)
       }
     }
-    xhr.onerror = () => reject(new Error('network'))
+    xhr.onerror = xhr.ontimeout = () => reject(new Error('network'))
+    xhr.timeout = 180_000
     xhr.send(form)
   })
 }

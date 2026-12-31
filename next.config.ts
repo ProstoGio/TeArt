@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
   images: { loader: 'custom', loaderFile: './src/lib/image-loader.ts' },
   // render.ts reads these when it builds the page.
-  outputFileTracingIncludes: { '/': ['./src/site/*'], '/admin': ['./src/site/*'] },
+  outputFileTracingIncludes: { '/': ['./src/site/*'], '/en': ['./src/site/*'], '/admin': ['./src/site/*'] },
   async headers() {
     return [
       {

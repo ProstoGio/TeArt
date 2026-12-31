@@ -4,7 +4,7 @@ import { pick, tpl } from '@/lib/format'
 import { HERO_SLOTS, TAG_GROUPS, TAG_KEYS, TAGS, workInputSchema, type Localized, type Tag, type TagGroup, type Work, type WorkImage } from '@/lib/schema'
 import { deleteWork, saveWork } from '@/lib/server/actions/admin'
 import { PhotoField } from './PhotoField'
-import { BiField, ErrorSummary, Icon, both, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
+import { BiField, ErrorSummary, Icon, Problem, both, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
 
 interface Draft {
   id?: string
@@ -26,13 +26,14 @@ function toDraft(w: Work | null): Draft {
   return { ...rest, price: price === null ? '' : String(price) }
 }
 
-/** "1 200", "4,50" or "4.5" → a number; empty → null; anything else → NaN. */
+/** "1 200", "1,200", "4,50" or "4.5" → a number; empty → null; anything else → NaN. */
 const parsePrice = (s: string) => {
-  const v = s.replace(/[\s₾]/g, '').replace(',', '.')
+  // A comma or point before exactly three digits separates thousands.
+  const v = s.replace(/[\s₾]/g, '').replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.')
   return v === '' ? null : Number(v)
 }
 
-export function WorkEditor({ work, works, onClose }: { work: Work | null; works: Work[]; onClose: () => void }) {
+export function WorkEditor({ work, rev, works, onClose }: { work: Work | null; rev?: string; works: Work[]; onClose: () => void }) {
   const { t, lang, confirm } = useAdmin()
   const run = useRunAction()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -40,12 +41,10 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
   const [draft, setDraft] = useState<Draft>(initial)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [saving, setSaving] = useState(false)
-  const dirty = JSON.stringify(draft) !== JSON.stringify(initial)
+  const [uploading, setUploading] = useState(false)
+  const [problem, setProblem] = useState('')
+  const dirty = uploading || JSON.stringify(draft) !== JSON.stringify(initial)
   useUnsavedWarning(dirty)
-
-  useEffect(() => {
-    dialog.current?.showModal()
-  }, [])
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
   const close = () => {
@@ -56,13 +55,41 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
     if (!dirty || (await confirm(t.common.unsaved, t.common.close))) close()
   }
 
+  /* The phone's Back closes the editor instead of changing the page behind it: opening adds a step to the
+     history, closing takes it away again. With unsaved changes the step is put back before asking. */
+  const back = useRef({ dirty, requestClose })
+  useEffect(() => {
+    back.current = { dirty, requestClose }
+  })
+  useEffect(() => {
+    dialog.current?.showModal()
+    let added = false
+    const add = () => {
+      window.history.pushState({ editor: true }, '')
+      added = true
+    }
+    add()
+    const onBack = () => {
+      if (window.history.state?.editor) return
+      added = false
+      if (back.current.dirty) add()
+      back.current.requestClose()
+    }
+    window.addEventListener('popstate', onBack)
+    return () => {
+      window.removeEventListener('popstate', onBack)
+      if (added) window.history.back()
+    }
+  }, [])
+
   const messageFor = (path: string) =>
     path.startsWith('name') ? t.form.errors.name : path === 'price' ? t.form.errors.price : path.startsWith('image') ? t.form.errors.image : t.form.errors.generic
   const keyFor = (path: string) => (path.startsWith('name') ? 'name.ka' : path.startsWith('image') ? 'photo' : path)
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (saving) return
+    if (saving || uploading) return
+    setProblem('')
     const price = parsePrice(draft.price)
     const next: FieldErrors = {}
     if (Number.isNaN(price)) next.price = t.form.errors.price
@@ -72,18 +99,21 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
     setErrors(next)
     if (Object.keys(next).length) return
     setSaving(true)
-    const result = await run(() => saveWork(candidate))
+    const result = await run(() => saveWork(candidate, rev), { quiet: true })
     setSaving(false)
     if (result.ok) close()
     else if (result.error.startsWith('invalid:')) {
       const path = result.error.slice('invalid:'.length)
       setErrors({ [keyFor(path)]: messageFor(path) })
-    }
+    } else setProblem(result.error)
   }
 
   const remove = async () => {
     if (!draft.id || !(await confirm(tpl(t.works.deleteConfirm, { name: draft.name.ka })))) return
-    if ((await run(() => deleteWork(draft.id!))).ok) close()
+    setProblem('')
+    const result = await run(() => deleteWork(draft.id!), { success: t.messages.deleted, quiet: true })
+    if (result.ok) close()
+    else setProblem(result.error)
   }
 
   const holder = (slot: number) => works.find((w) => w.heroSlot === slot && w.id !== draft.id)
@@ -112,7 +142,7 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
 
           <section className="sect" id="f-photo">
             <h3>{tx.form.photo}</h3>
-            <PhotoField image={draft.image} nameHint={draft.id ?? 'work'} onImage={(img) => set('image', img)} />
+            <PhotoField image={draft.image} nameHint={draft.id ?? 'work'} onImage={(img) => set('image', img)} onBusy={setUploading} />
             {errors.photo && <p className="ferr">{errors.photo}</p>}
           </section>
 
@@ -199,6 +229,11 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
           </section>
         </div>
         <div className="sheet-foot">
+          {problem && (
+            <p className="ferr" role="alert">
+              <Problem error={problem} />
+            </p>
+          )}
           {draft.id && (
             <button type="button" className="b danger alt grow" onClick={remove}>
               {tx.common.delete}
@@ -207,8 +242,8 @@ export function WorkEditor({ work, works, onClose }: { work: Work | null; works:
           <button type="button" className="b alt" onClick={requestClose}>
             {tx.common.cancel}
           </button>
-          <button type="submit" className="b" aria-disabled={saving}>
-            {saving ? tx.common.saving : tx.common.save}
+          <button type="submit" className="b" aria-disabled={saving || uploading}>
+            {uploading ? tx.form.photoUploading : saving ? tx.common.saving : tx.common.save}
           </button>
         </div>
       </form>

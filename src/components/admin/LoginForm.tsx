@@ -34,6 +34,7 @@ export function LoginForm() {
       })
       await signOut(auth)
       if (res.ok) {
+        setPassword('')
         // The button stays busy until the admin page replaces this one.
         router.replace('/admin')
         router.refresh()

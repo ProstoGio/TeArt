@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatPrice, tpl } from '@/lib/format'
 import { imageSrc, photo } from '@/lib/images'
 import type { Work } from '@/lib/schema'
@@ -14,33 +14,40 @@ export function WorksManager({ works }: { works: Work[] }) {
   const { t, toast } = useAdmin()
   const run = useRunAction()
   const [query, setQuery] = useState('')
-  const [editing, setEditing] = useState<Work | 'new' | null>(null)
-  /* Optimistic toggles. Each pending value remembers the stored value it was based on, and is shown
-     until the refreshed data arrives (the stored value changes), so a switch never flickers back. */
-  const [pending, setPending] = useState<Record<string, { value: boolean; base: boolean }>>({})
-  const shownFlag = (w: Work, field: Flag) => {
-    const entry = pending[`${w.id}:${field}`]
-    return entry && entry.base === w[field] ? entry.value : w[field]
-  }
+  const [editing, setEditing] = useState<{ work: Work; rev: string } | 'new' | null>(null)
+  /* A switch shows its new position at once, and until the refreshed list has it too, so it never flickers back. */
+  const [pending, setPending] = useState<Record<string, boolean>>({})
+  const shownFlag = (w: Work, field: Flag) => pending[`${w.id}:${field}`] ?? w[field]
+  useEffect(() => {
+    setPending((all) =>
+      Object.fromEntries(
+        Object.entries(all).filter(([key, value]) => {
+          const [id, field] = key.split(':') as [string, Flag]
+          const w = works.find((x) => x.id === id)
+          return w && w[field] !== value
+        }),
+      ),
+    )
+  }, [works])
 
   const toggle = async (w: Work, field: Flag, value: boolean) => {
     const key = `${w.id}:${field}`
-    setPending((all) => ({ ...all, [key]: { value, base: w[field] } }))
+    setPending((all) => ({ ...all, [key]: value }))
     const result = await run(() => setWorkFlag(w.id, field, value))
     if (result.ok) return
     if (result.error === 'invalid:image') toast(t.form.errors.image, 'err')
     setPending(({ [key]: _, ...rest }) => (void _, rest))
   }
 
-  /* The editor opens from the work as stored right now (the list can be a moment behind after a save),
-     plus any switch change still on its way. Otherwise saving the form could undo the previous save. */
+  /* The editor opens from the work as stored right now: the list can be a moment behind after a save, and saving
+     the form would then undo it. (Actions run one after another, so a switch just changed is in it already.) */
   const [opening, setOpening] = useState<string | null>(null)
   const edit = async (w: Work) => {
     if (opening) return
     setOpening(w.id)
     const result = await run(() => getWorkForEdit(w.id), { success: false, refresh: false })
     setOpening(null)
-    if (result.ok) setEditing({ ...result.data, available: shownFlag(result.data, 'available'), visible: shownFlag(result.data, 'visible') })
+    if (result.ok) setEditing(result.data)
   }
 
   const q = query.trim().toLowerCase()
@@ -98,7 +105,7 @@ export function WorksManager({ works }: { works: Work[] }) {
           )
         })}
       </ul>
-      {editing && <WorkEditor key={editing === 'new' ? 'new' : editing.id} work={editing === 'new' ? null : editing} works={works} onClose={() => setEditing(null)} />}
+      {editing && <WorkEditor key={editing === 'new' ? 'new' : editing.work.id} {...(editing === 'new' ? { work: null } : editing)} works={works} onClose={() => setEditing(null)} />}
     </>
   )
 }

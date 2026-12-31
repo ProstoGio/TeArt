@@ -96,7 +96,7 @@ export function MessagesManager({ messages, works }: { messages: Message[]; work
             )}
             <div className="pactions">
               {MESSAGE_STATUSES.filter((s) => s !== x.status).map((s) => (
-                <button key={s} type="button" className="b alt small" onClick={() => act(x.id, () => setMessageStatus(x.id, s), m.moved)}>
+                <button key={s} type="button" className="b alt small" aria-disabled={busy !== null} onClick={() => act(x.id, () => setMessageStatus(x.id, s), m.moved)}>
                   {tx.messages.move[s]}
                 </button>
               ))}
@@ -104,6 +104,7 @@ export function MessagesManager({ messages, works }: { messages: Message[]; work
               <button
                 type="button"
                 className="b danger alt small"
+                aria-disabled={busy !== null}
                 onClick={async () => {
                   if (await confirm(m.deleteConfirm)) await act(x.id, () => deleteMessage(x.id), m.deleted)
                 }}

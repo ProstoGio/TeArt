@@ -147,6 +147,8 @@ dialog.sheet::backdrop{background:rgba(43,26,18,.6)}
 .sheet-body{padding:1rem}
 .sheet-foot{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end;padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom,0px));background:var(--cream);border-top:1px solid var(--line)}
 .sheet-foot .grow{margin-right:auto}
+.sheet-foot .ferr{flex:1 0 100%}
+.ferr a,.toast a{color:inherit}
 dialog.confirm{max-width:min(26.25rem,92vw);padding:1.25rem;border:0;border-radius:1rem;background:var(--paper);box-shadow:0 1.25rem 3.75rem rgba(0,0,0,.35)}
 dialog.confirm::backdrop{background:rgba(43,26,18,.6)}
 dialog.confirm p{margin:0 0 1rem;font-weight:600}

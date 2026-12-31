@@ -1,37 +1,41 @@
 'use client'
 import Image from 'next/image'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { imageSrc, photo } from '@/lib/images'
 import { isImageFile, prepareImage, uploadToCloudinary } from '@/lib/client/upload'
 import type { WorkImage } from '@/lib/schema'
 import { signUpload } from '@/lib/server/actions/admin'
-import { both, tx, useAdmin, useRunAction } from './ui'
+import { both, Problem, tx, useAdmin, useRunAction } from './ui'
 
 export function PhotoField({
   image,
   nameHint,
   onImage,
+  onBusy,
 }: {
   image: WorkImage | null
   nameHint: string
   onImage: (img: WorkImage | null) => void
+  /** While a photo is on its way, the editor must not save or close without asking. */
+  onBusy: (busy: boolean) => void
 }) {
   const { t } = useAdmin()
   const run = useRunAction()
   const input = useRef<HTMLInputElement>(null)
   const [progress, setProgress] = useState<number | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ReactNode>('')
 
   const pick = async (file: File | undefined) => {
     if (!file) return
     setError('')
     if (!isImageFile(file)) return setError(t.form.errors.fileType)
     setProgress(0)
+    onBusy(true)
     try {
       const blob = await prepareImage(file)
-      const signed = await run(() => signUpload(nameHint), { success: false, refresh: false })
+      const signed = await run(() => signUpload(nameHint), { success: false, refresh: false, quiet: true })
       if (!signed.ok) {
-        setError(signed.error === 'upload-not-configured' ? t.form.errors.uploadSetup : t.form.errors.upload)
+        setError(signed.error === 'upload-not-configured' ? t.form.errors.uploadSetup : signed.error === 'auth' ? <Problem error="auth" /> : t.form.errors.upload)
         return
       }
       const uploaded = await uploadToCloudinary(blob, signed.data, setProgress)
@@ -40,6 +44,7 @@ export function PhotoField({
       setError(t.form.errors.upload)
     } finally {
       setProgress(null)
+      onBusy(false)
       if (input.current) input.current.value = ''
     }
   }
@@ -65,7 +70,7 @@ export function PhotoField({
           {both((t) => (image ? t.form.photoReplace : t.form.photoAdd), 'camera')}
         </button>
         {image && (
-          <button type="button" className="b danger alt small" onClick={() => onImage(null)}>
+          <button type="button" className="b danger alt small" onClick={() => onImage(null)} aria-disabled={progress !== null}>
             {tx.form.photoRemove}
           </button>
         )}

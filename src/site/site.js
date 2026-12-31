@@ -1,101 +1,36 @@
 // Small texts the script needs, [Georgian, English]. Texts the owner edits come from the database (see render.ts).
 const U={
- "cm": [
-  "სმ",
-  "cm"
- ],
- "other": [
-  "English",
-  "ქართული"
- ],
- "f.ph": [
-  "ზომა, ფერები, როდისთვის გჭირდებათ…",
-  "Size, colours, when you need it…"
- ],
- "o.comm": [
-  "ახალი შეკვეთა",
-  "A new commission"
- ],
- "o.other": [
-  "სხვა შეკითხვა",
-  "Something else"
- ],
- "prev": [
-  "წინა ნამუშევარი",
-  "Previous artwork"
- ],
- "next": [
-  "შემდეგი ნამუშევარი",
-  "Next artwork"
- ],
- "close": [
-  "დახურვა",
-  "Close"
- ],
- "sold": [
-  "გაყიდულია",
-  "Sold"
- ],
- "f.sending": [
-  "იგზავნება…",
-  "Sending…"
- ],
- "f.ok": [
-  "გმადლობთ! შეტყობინება მივიღეთ და მალე გიპასუხებთ.",
-  "Thank you! Your message arrived and you’ll get a reply soon."
- ],
- "n.fail": [
-  "შეტყობინება ვერ გაიგზავნა. სცადეთ ცოტა ხანში ხელახლა ან დაგვირეკეთ.",
-  "The message couldn’t be sent. Try again in a moment, or call us."
- ],
- "n.limit": [
-  "ამ მოწყობილობიდან უკვე მივიღეთ შეტყობინება. სცადეთ ცოტა ხანში ან დაგვირეკეთ.",
-  "We already have a message from you. Try again a little later, or call us."
- ],
- "f.country": [
-  "ქვეყნის კოდი",
-  "Country code"
- ],
- "n.name": [
-  "დაწერეთ თქვენი სახელი.",
-  "Write your name."
- ],
- "n.one": [
-  "დატოვეთ ტელეფონი, ელფოსტა ან სოციალური ქსელი, რომ გიპასუხოთ.",
-  "Leave a phone number, email or social account so we can reply."
- ],
- "n.phone": [
-  "შეამოწმეთ ტელეფონის ნომერი.",
-  "Check the phone number."
- ],
- "n.mail": [
-  "შეამოწმეთ ელფოსტის მისამართი.",
-  "Check the email address."
- ],
- "n.msg": [
-  "დაწერეთ შეტყობინება.",
-  "Write a message."
- ],
- "n.off": [
-  "ფორმა ჯერ არ მუშაობს და შეტყობინება არ გაიგზავნა. ამასობაში დაგვირეკეთ ან მოგვწერეთ WhatsApp-ზე: ტელეფონის ღილაკი ზემოთაა.",
-  "The form isn’t working yet, so your message was not sent. For now, call or write on WhatsApp with the phone button at the top."
- ],
- "f.name": [
-  "ფილტრი",
-  "Filter"
- ],
- "f.clear": [
-  "ფილტრის მოხსნა",
-  "Clear the filter"
- ],
- "g.aria": [
-  "ნამუშევრების გაფილტვრა",
-  "Filter works"
- ],
- "c.aria": [
-  "დაგვირეკეთ ან მოგვწერეთ",
-  "Call or message us"
- ]
+  "cm": ["სმ", "cm"],
+  "other": ["English", "ქართული"],
+  "f.ph": ["ზომა, ფერები, როდისთვის გჭირდებათ…", "Size, colours, when you need it…"],
+  "o.comm": ["ახალი შეკვეთა", "A new commission"],
+  "o.other": ["სხვა შეკითხვა", "Something else"],
+  "prev": ["წინა ნამუშევარი", "Previous artwork"],
+  "next": ["შემდეგი ნამუშევარი", "Next artwork"],
+  "close": ["დახურვა", "Close"],
+  "sold": ["გაყიდულია", "Sold"],
+  "f.sending": ["იგზავნება…", "Sending…"],
+  "f.ok": ["გმადლობთ! შეტყობინება მივიღეთ და მალე გიპასუხებთ.", "Thank you! Your message arrived and you’ll get a reply soon."],
+  "n.fail": ["შეტყობინება ვერ გაიგზავნა. სცადეთ ცოტა ხანში ხელახლა ან დაგვირეკეთ.", "The message couldn’t be sent. Try again in a moment, or call us."],
+  "n.limit": ["შეტყობინება არ გაიგზავნა: ამ ქსელიდან უკვე მივიღეთ სხვა შეტყობინება. სცადეთ მოგვიანებით ან დაგვირეკეთ.", "Your message was not sent: we already have another one from this connection. Try again later, or call us."],
+  "f.country": ["ქვეყნის კოდი", "Country code"],
+  "n.name": ["დაწერეთ თქვენი სახელი.", "Write your name."],
+  "n.one": ["დატოვეთ ტელეფონი, ელფოსტა ან სოციალური ქსელის გვერდი, რომ გიპასუხოთ.", "Leave a phone number, an email or a social account so we can reply."],
+  "n.phone": ["შეამოწმეთ ტელეფონის ნომერი.", "Check the phone number."],
+  "n.mail": ["შეამოწმეთ ელფოსტის მისამართი.", "Check the email address."],
+  "n.msg": ["დაწერეთ შეტყობინება.", "Write a message."],
+  "n.off": ["ფორმა ჯერ არ მუშაობს და შეტყობინება არ გაიგზავნა. ამასობაში დაგვირეკეთ ან მოგვწერეთ WhatsApp-ზე.", "The form isn’t working yet, so your message was not sent. For now, call or write to us on WhatsApp."],
+  "f.name": ["ფილტრი", "Filter"],
+  "f.clear": ["ფილტრის მოხსნა", "Clear the filter"],
+  "g.aria": ["ნამუშევრების გაფილტვრა", "Filter works"],
+  "c.aria": ["დაგვირეკეთ ან მოგვწერეთ", "Call or message us"],
+  "f.buy": ["შეძენა, ჩარჩო, მიწოდება ან სხვა შეკითხვა…", "Buying, framing, delivery or another question…"],
+  "f.any": ["რით შეგვიძლია დაგეხმაროთ?", "How can we help?"],
+  "n.bad": ["შეტყობინება არ გაიგზავნა. შეამოწმეთ ელფოსტა და ტელეფონი და სცადეთ ხელახლა.", "Your message was not sent. Check the email and phone number, then try again."],
+  "d.buy": ["შეძენა ან შეკითხვა", "Buy or ask a question"],
+  "d.ask": ["ამ ნამუშევარზე შეკითხვა", "Ask about this piece"],
+  "wa.work": ["გამარჯობა! მაინტერესებს ნამუშევარი „{}“.", "Hello! I’m interested in “{}”."],
+  "wa.comm": ["გამარჯობა! მინდა ნამუშევრის შეკვეთა.", "Hello! I’d like to commission a piece."]
 };
 const ART=D.works;
 const CC=[["AF","93","ავღანეთი","Afghanistan"],["AL","355","ალბანეთი","Albania"],["DZ","213","ალჟირი","Algeria"],["AD","376","ანდორა","Andorra"],["AO","244","ანგოლა","Angola"],["AG","1268","ანტიგუა და ბარბუდა","Antigua & Barbuda"],["AR","54","არგენტინა","Argentina"],["AM","374","სომხეთი","Armenia"],["AW","297","არუბა","Aruba"],["AU","61","ავსტრალია","Australia"],["AT","43","ავსტრია","Austria"],["AZ","994","აზერბაიჯანი","Azerbaijan"],["BS","1242","ბაჰამის კუნძულები","Bahamas"],["BH","973","ბაჰრეინი","Bahrain"],["BD","880","ბანგლადეში","Bangladesh"],["BB","1246","ბარბადოსი","Barbados"],["BY","375","ბელარუსი","Belarus"],["BE","32","ბელგია","Belgium"],["BZ","501","ბელიზი","Belize"],["BJ","229","ბენინი","Benin"],["BM","1441","ბერმუდა","Bermuda"],["BT","975","ბუტანი","Bhutan"],["BO","591","ბოლივია","Bolivia"],["BA","387","ბოსნია და ჰერცეგოვინა","Bosnia & Herzegovina"],["BW","267","ბოტსვანა","Botswana"],["BR","55","ბრაზილია","Brazil"],["BN","673","ბრუნეი","Brunei"],["BG","359","ბულგარეთი","Bulgaria"],["BF","226","ბურკინა-ფასო","Burkina Faso"],["BI","257","ბურუნდი","Burundi"],["KH","855","კამბოჯა","Cambodia"],["CM","237","კამერუნი","Cameroon"],["CA","1","კანადა","Canada"],["CV","238","კაბო-ვერდე","Cape Verde"],["KY","1345","კაიმანის კუნძულები","Cayman Islands"],["CF","236","ცენტრალური აფრიკის რესპუბლიკა","Central African Republic"],["TD","235","ჩადი","Chad"],["CL","56","ჩილე","Chile"],["CN","86","ჩინეთი","China"],["CO","57","კოლუმბია","Colombia"],["KM","269","კომორის კუნძულები","Comoros"],["CG","242","კონგო - ბრაზავილი","Congo - Brazzaville"],["CD","243","კონგო - კინშასა","Congo - Kinshasa"],["CR","506","კოსტა-რიკა","Costa Rica"],["CI","225","კოტ-დივუარი","Côte d’Ivoire"],["HR","385","ხორვატია","Croatia"],["CU","53","კუბა","Cuba"],["CW","599","კიურასაო","Curaçao"],["CY","357","კვიპროსი","Cyprus"],["CZ","420","ჩეხეთი","Czechia"],["DK","45","დანია","Denmark"],["DJ","253","ჯიბუტი","Djibouti"],["DM","1767","დომინიკა","Dominica"],["DO","1809","დომინიკელთა რესპუბლიკა","Dominican Republic"],["EC","593","ეკვადორი","Ecuador"],["EG","20","ეგვიპტე","Egypt"],["SV","503","სალვადორი","El Salvador"],["GQ","240","ეკვატორული გვინეა","Equatorial Guinea"],["ER","291","ერიტრეა","Eritrea"],["EE","372","ესტონეთი","Estonia"],["SZ","268","სვაზილენდი","Eswatini"],["ET","251","ეთიოპია","Ethiopia"],["FO","298","ფარერის კუნძულები","Faroe Islands"],["FJ","679","ფიჯი","Fiji"],["FI","358","ფინეთი","Finland"],["FR","33","საფრანგეთი","France"],["GF","594","საფრანგეთის გვიანა","French Guiana"],["PF","689","საფრანგეთის პოლინეზია","French Polynesia"],["GA","241","გაბონი","Gabon"],["GM","220","გამბია","Gambia"],["GE","995","საქართველო","Georgia"],["DE","49","გერმანია","Germany"],["GH","233","განა","Ghana"],["GI","350","გიბრალტარი","Gibraltar"],["GR","30","საბერძნეთი","Greece"],["GL","299","გრენლანდია","Greenland"],["GD","1473","გრენადა","Grenada"],["GP","590","გვადელუპა","Guadeloupe"],["GT","502","გვატემალა","Guatemala"],["GN","224","გვინეა","Guinea"],["GW","245","გვინეა-ბისაუ","Guinea-Bissau"],["GY","592","გაიანა","Guyana"],["HT","509","ჰაიტი","Haiti"],["HN","504","ჰონდურასი","Honduras"],["HK","852","ჰონკონგის სპეციალური ადმინისტრაციული რეგიონი, ჩინეთი","Hong Kong SAR China"],["HU","36","უნგრეთი","Hungary"],["IS","354","ისლანდია","Iceland"],["IN","91","ინდოეთი","India"],["ID","62","ინდონეზია","Indonesia"],["IR","98","ირანი","Iran"],["IQ","964","ერაყი","Iraq"],["IE","353","ირლანდია","Ireland"],["IL","972","ისრაელი","Israel"],["IT","39","იტალია","Italy"],["JM","1876","იამაიკა","Jamaica"],["JP","81","იაპონია","Japan"],["JO","962","იორდანია","Jordan"],["KZ","7","ყაზახეთი","Kazakhstan"],["KE","254","კენია","Kenya"],["KI","686","კირიბატი","Kiribati"],["XK","383","კოსოვო","Kosovo"],["KW","965","ქუვეითი","Kuwait"],["KG","996","ყირგიზეთი","Kyrgyzstan"],["LA","856","ლაოსი","Laos"],["LV","371","ლატვია","Latvia"],["LB","961","ლიბანი","Lebanon"],["LS","266","ლესოთო","Lesotho"],["LR","231","ლიბერია","Liberia"],["LY","218","ლიბია","Libya"],["LI","423","ლიხტენშტაინი","Liechtenstein"],["LT","370","ლიეტუვა","Lithuania"],["LU","352","ლუქსემბურგი","Luxembourg"],["MO","853","მაკაოს სპეციალური ადმინისტრაციული რეგიონი, ჩინეთი","Macao SAR China"],["MG","261","მადაგასკარი","Madagascar"],["MW","265","მალავი","Malawi"],["MY","60","მალაიზია","Malaysia"],["MV","960","მალდივები","Maldives"],["ML","223","მალი","Mali"],["MT","356","მალტა","Malta"],["MH","692","მარშალის კუნძულები","Marshall Islands"],["MQ","596","მარტინიკა","Martinique"],["MR","222","მავრიტანია","Mauritania"],["MU","230","მავრიკი","Mauritius"],["MX","52","მექსიკა","Mexico"],["FM","691","მიკრონეზია","Micronesia"],["MD","373","მოლდოვა","Moldova"],["MC","377","მონაკო","Monaco"],["MN","976","მონღოლეთი","Mongolia"],["ME","382","მონტენეგრო","Montenegro"],["MA","212","მაროკო","Morocco"],["MZ","258","მოზამბიკი","Mozambique"],["MM","95","მიანმარი (ბირმა)","Myanmar (Burma)"],["NA","264","ნამიბია","Namibia"],["NR","674","ნაურუ","Nauru"],["NP","977","ნეპალი","Nepal"],["NL","31","ნიდერლანდები","Netherlands"],["NC","687","ახალი კალედონია","New Caledonia"],["NZ","64","ახალი ზელანდია","New Zealand"],["NI","505","ნიკარაგუა","Nicaragua"],["NE","227","ნიგერი","Niger"],["NG","234","ნიგერია","Nigeria"],["KP","850","ჩრდილოეთ კორეა","North Korea"],["MK","389","ჩრდილოეთ მაკედონია","North Macedonia"],["NO","47","ნორვეგია","Norway"],["OM","968","ომანი","Oman"],["PK","92","პაკისტანი","Pakistan"],["PW","680","პალაუ","Palau"],["PS","970","პალესტინის ტერიტორიები","Palestinian Territories"],["PA","507","პანამა","Panama"],["PG","675","პაპუა-ახალი გვინეა","Papua New Guinea"],["PY","595","პარაგვაი","Paraguay"],["PE","51","პერუ","Peru"],["PH","63","ფილიპინები","Philippines"],["PL","48","პოლონეთი","Poland"],["PT","351","პორტუგალია","Portugal"],["PR","1787","პუერტო-რიკო","Puerto Rico"],["QA","974","კატარი","Qatar"],["RE","262","რეუნიონი","Réunion"],["RO","40","რუმინეთი","Romania"],["RU","7","რუსეთი","Russia"],["RW","250","რუანდა","Rwanda"],["KN","1869","სენტ-კიტსი და ნევისი","St. Kitts & Nevis"],["LC","1758","სენტ-ლუსია","St. Lucia"],["VC","1784","სენტ-ვინსენტი და გრენადინები","St. Vincent & Grenadines"],["WS","685","სამოა","Samoa"],["SM","378","სან-მარინო","San Marino"],["ST","239","სან-ტომე და პრინსიპი","São Tomé & Príncipe"],["SA","966","საუდის არაბეთი","Saudi Arabia"],["SN","221","სენეგალი","Senegal"],["RS","381","სერბეთი","Serbia"],["SC","248","სეიშელის კუნძულები","Seychelles"],["SL","232","სიერა-ლეონე","Sierra Leone"],["SG","65","სინგაპური","Singapore"],["SK","421","სლოვაკეთი","Slovakia"],["SI","386","სლოვენია","Slovenia"],["SB","677","სოლომონის კუნძულები","Solomon Islands"],["SO","252","სომალი","Somalia"],["ZA","27","სამხრეთ აფრიკის რესპუბლიკა","South Africa"],["KR","82","სამხრეთ კორეა","South Korea"],["SS","211","სამხრეთ სუდანი","South Sudan"],["ES","34","ესპანეთი","Spain"],["LK","94","შრი-ლანკა","Sri Lanka"],["SD","249","სუდანი","Sudan"],["SR","597","სურინამი","Suriname"],["SE","46","შვედეთი","Sweden"],["CH","41","შვეიცარია","Switzerland"],["SY","963","სირია","Syria"],["TW","886","ტაივანი","Taiwan"],["TJ","992","ტაჯიკეთი","Tajikistan"],["TZ","255","ტანზანია","Tanzania"],["TH","66","ტაილანდი","Thailand"],["TL","670","ტიმორ-ლესტე","Timor-Leste"],["TG","228","ტოგო","Togo"],["TO","676","ტონგა","Tonga"],["TT","1868","ტრინიდადი და ტობაგო","Trinidad & Tobago"],["TN","216","ტუნისი","Tunisia"],["TR","90","თურქეთი","Türkiye"],["TM","993","თურქმენეთი","Turkmenistan"],["TV","688","ტუვალუ","Tuvalu"],["UG","256","უგანდა","Uganda"],["UA","380","უკრაინა","Ukraine"],["AE","971","არაბთა გაერთიანებული საამიროები","United Arab Emirates"],["GB","44","გაერთიანებული სამეფო","United Kingdom"],["US","1","ამერიკის შეერთებული შტატები","United States"],["UY","598","ურუგვაი","Uruguay"],["UZ","998","უზბეკეთი","Uzbekistan"],["VU","678","ვანუატუ","Vanuatu"],["VA","379","ქალაქი ვატიკანი","Vatican City"],["VE","58","ვენესუელა","Venezuela"],["VN","84","ვიეტნამი","Vietnam"],["YE","967","იემენი","Yemen"],["ZM","260","ზამბია","Zambia"],["ZW","263","ზიმბაბვე","Zimbabwe"]]; // country, dial code, name in Georgian and English
@@ -103,7 +38,7 @@ const $=id=>document.getElementById(id),all=(s,r=document)=>[...r.querySelectorA
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const hero=$('hero'),dlg=$('dlg'),dimg=$('dimg'),nav=$('nav'),lang=$('lang');
 const cards=all('.work'),order=cards.map(c=>c.dataset.w),art=n=>ART.find(a=>a.f===n),rbs=all('.rb'),front=D.front;
-let L='ka',on=-1,cur=null,heroSeen=true;
+let L=document.documentElement.lang,on=-1,cur=null,heroSeen=true;
 const t=k=>U[k][L==='ka'?0:1];
 // Puts both languages into an element; the page's lang attribute decides which one shows.
 const duo=(e,ka,en,flip)=>{const b=document.createElement('span');b.className='tt';
@@ -175,8 +110,8 @@ const spy=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)h
 ['hero','works','commission','contact'].forEach(i=>spy.observe($(i)));
 addEventListener('resize',dot);document.fonts&&document.fonts.addEventListener('loadingdone',dot);
 const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');rise.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
-all('.rv,.work').forEach(e=>rise.observe(e));
-all('.work img').forEach(i=>{const ok=()=>i.parentNode.classList.add('ok');i.complete&&i.naturalWidth?ok():i.addEventListener('load',ok)});
+all('.rv,.work,.steps li,.comm .bg').forEach(e=>rise.observe(e));
+all('.work img').forEach(i=>{const ok=()=>i.parentNode.classList.add('ok');if(i.complete&&i.naturalWidth)return ok();i.addEventListener('load',ok);i.addEventListener('error',ok)});
 
 /* ---- the wall: rows of even height on any screen ---- */
 const wallBox=document.querySelector('.wall');
@@ -186,7 +121,7 @@ function rowsOf(ars,W,gap){
   for(let j=1;j<=ars.length;j++){
     cost[j]=Infinity;
     for(let i=j-1,sum=0;i>=0&&j-i<=max;i--){
-      sum+=ars[i];const c=cost[i]+Math.min(Math.log((W-(j-i-1)*gap)/sum/H)**2,.5);
+      sum+=ars[i];const c=cost[i]+Math.min(Math.log((W-(j-i-1)*gap)/sum/H)**2,1);
       if(c<cost[j]){cost[j]=c;from[j]=i}
     }
   }
@@ -214,13 +149,14 @@ addEventListener('resize',()=>{arranging=arranging||requestAnimationFrame(()=>{a
 arrange();
 // Runs a change, then lets every picture that stays travel from its old place to the new one.
 function glide(change){
+  cards.forEach(c=>c.classList.contains('seen')&&c.classList.add('hung')); // hung once is enough
   const was=new Map(calm?[]:cards.filter(c=>c.offsetParent).map(c=>[c,c.getBoundingClientRect()]));change();
   if(calm)return;
   for(const c of cards){
     if(!c.offsetParent)continue;
     const a=was.get(c),b=c.getBoundingClientRect(),near=r=>r.bottom>-200&&r.top<innerHeight+200;
     if(!near(b)&&!(a&&near(a)))continue;
-    c.classList.add('seen');
+    c.classList.add('seen','hung');
     if(!a)c.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:480,delay:90,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'});
     else if(Math.abs(a.left-b.left)+Math.abs(a.top-b.top)+Math.abs(a.width-b.width)>1){
       c.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:560,easing:'cubic-bezier(.32,.72,0,1)'});
@@ -265,25 +201,26 @@ if(fl){
   document.addEventListener('pointerdown',e=>{if(!fp.hidden&&!fl.contains(e.target)){panel(false);if(sheet.matches)shutAt=e.timeStamp}});
   document.addEventListener('click',e=>{if(e.timeStamp-shutAt<700){e.preventDefault();e.stopPropagation()}shutAt=-1e9},true);
 }
-// Previous and next stay inside the chosen filter, unless the open work came from elsewhere (the top pictures).
-const ring=()=>picked.includes(cur)?picked:order;
 
 /* ---- one work, close up: it grows out of the picture you pressed and returns to it ---- */
 const spring={duration:460,easing:'cubic-bezier(.32,.72,0,1)'};
-let from=null,leaving=false,shown=0;
+const pic=dimg.parentNode;
+let from=null,leaving=false,shown=0,ring=order; // ring: the works that previous and next go through
 // A slow computer may skip frames; never let the page wait on an animation longer than it should take.
 const ended=(a,ms)=>Promise.race([a.finished.catch(()=>{}),wait(ms+120)]);
 const fly=(a,b)=>`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`;
 function fill(n){
-  const a=art(n),id=++shown;cur=n;
-  dimg.style.setProperty('--ar',a.ar);dimg.src=a.th;dimg.alt=a[L][0];
+  const a=art(n),id=++shown,small=cards[order.indexOf(n)].querySelector('img');cur=n;unzoom();
+  // It starts from the copy the gallery already shows. The work before it must not stand in while a new file loads.
+  dimg.style.setProperty('--ar',a.ar);dimg.removeAttribute('src');dimg.src=small.complete&&small.naturalWidth?small.currentSrc:a.th;dimg.alt=a[L][0];
   const big=new Image();big.src=a.im;big.decode().then(()=>{if(id===shown)dimg.src=big.src}).catch(()=>{});
-  duo($('dt'),a.ka[0],a.en[0]);duo($('dd'),a.ka[1],a.en[1]);$('ds').parentNode.classList.toggle('nosize',!a.s);duo($('ds'),`${a.s} ${U.cm[0]}`,`${a.s} ${U.cm[1]}`);a.sold?say($('dp'),'sold'):$('dp').textContent=a.p;$('dn').textContent=`${ring().indexOf(n)+1} / ${ring().length}`;
+  duo($('dt'),a.ka[0],a.en[0]);duo($('dd'),a.ka[1],a.en[1]);$('ds').parentNode.classList.toggle('nosize',!a.s);duo($('ds'),`${a.s} ${U.cm[0]}`,`${a.s} ${U.cm[1]}`);a.sold?say($('dp'),'sold'):$('dp').textContent=a.p;say($('dask'),a.sold?'d.ask':'d.buy');$('dn').textContent=`${ring.indexOf(n)+1} / ${ring.length}`;
 }
-// Name with description, and the details, each keep the height of the tallest work.
+// Name with description, and the details, each keep the height of the tallest work. Where that is too much for the screen,
+// the panel itself keeps one height instead, and the words follow each other without gaps.
 function room(){
-  const said=$('said'),ds=$('ds'),dl=ds.parentNode,box=document.createElement('div');
-  box.className='tall';
+  const said=$('said'),ds=$('ds'),dl=ds.parentNode,info=said.parentNode,box=document.createElement('div');
+  box.className='tall';info.classList.remove('tight');
   for(const a of ART){const d=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p');h.textContent=a[L][0];p.textContent=a[L][1];d.append(h,p);box.append(d)}
   said.before(box);said.style.minHeight=Math.ceil(box.getBoundingClientRect().height)+'px';box.remove();
   const was=[...ds.childNodes],no=dl.classList.contains('nosize'),cm=U.cm[L==='ka'?0:1];
@@ -291,31 +228,33 @@ function room(){
   ds.textContent=ART.map(a=>`${a.s} ${cm}`).sort((a,b)=>b.length-a.length)[0];
   dl.style.minHeight=Math.ceil(dl.getBoundingClientRect().height)+'px';
   dl.classList.toggle('nosize',no);ds.replaceChildren(...was);
+  info.classList.toggle('tight',info.scrollHeight>info.clientHeight+1);
 }
 addEventListener('resize',()=>dlg.open&&room());
 function open(n,el,push=true){
   if(dlg.open)return;
-  from=el;fill(n);dlg.classList.remove('bye');dlg.showModal();room();document.documentElement.style.overflow='hidden';
+  from=el;ring=el&&el.matches('.im')?picked:order;fill(n);dlg.classList.remove('bye');dlg.showModal();room();document.documentElement.style.overflow='hidden';
   if(push)history.pushState({w:n},'','#'+n);
   if(el&&!calm)dimg.animate([{transform:fly(el.getBoundingClientRect(),dimg.getBoundingClientRect())},{transform:'none'}],spring);
 }
 function hide(){
   if(!dlg.open||leaving)return;leaving=true;
-  const at=dimg.getBoundingClientRect();dimg.getAnimations().forEach(a=>a.cancel());dimg.style.transform='';
+  const at=dimg.getBoundingClientRect();zoom=null;pic.classList.remove('zoom');dimg.getAnimations().forEach(a=>a.cancel());dimg.style.transform='';
   const home=dimg.getBoundingClientRect(),el=from&&(front.includes(cur)&&from.classList.contains('ph')&&from===rbs[front.indexOf(cur)].querySelector('.ph')?from:cards[order.indexOf(cur)].querySelector('.im')),b=el&&el.getBoundingClientRect();
   const near=b&&b.bottom>0&&b.top<innerHeight;dlg.classList.add('bye');
   const end=calm||!near?[{opacity:1,transform:fly(at,home)},{opacity:0,transform:fly(at,home)}]:[{transform:fly(at,home)},{transform:fly(b,home)}];
-  const done=()=>{leaving=false;dlg.close();dimg.getAnimations().forEach(a=>a.cancel());document.documentElement.style.overflow=''};
+  const done=()=>{dlg.close();dimg.getAnimations().forEach(a=>a.cancel())};
   const ms=calm?150:near?380:220;ended(dimg.animate(end,{duration:ms,easing:spring.easing,fill:'forwards'}),ms).then(done);
 }
 const shut=()=>history.state&&history.state.w?history.back():hide();
 addEventListener('popstate',()=>{const n=location.hash.slice(1);order.includes(n)?dlg.open?fill(n):open(n,null,false):hide()});
 dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
+// Also runs when the browser closes the card by itself (Android's Back before the first tap).
+dlg.addEventListener('close',()=>{leaving=false;document.documentElement.style.overflow='';if(history.state&&history.state.w)history.replaceState(null,'',location.pathname)});
 $('shut').addEventListener('click',shut);
-document.querySelector('.pic').addEventListener('click',e=>e.target!==dimg&&shut());
 cards.forEach(c=>c.addEventListener('click',()=>open(c.dataset.w,c.querySelector('.im'))));
 function go(d,x=0){
-  const r=ring(),n=r[(r.indexOf(cur)+d+r.length)%r.length],w=innerWidth;
+  const n=ring[(ring.indexOf(cur)+d+ring.length)%ring.length],w=innerWidth;
   const swap=()=>{fill(n);history.replaceState({w:n},'','#'+n);dimg.style.transform='';if(!calm)dimg.animate([{transform:`translateX(${d*w*.35}px)`,opacity:0},{transform:'none',opacity:1}],{duration:340,easing:spring.easing})};
   if(calm)return swap();
   ended(dimg.animate([{transform:`translateX(${x}px)`,opacity:1},{transform:`translateX(${-d*w*.45+x*.3}px)`,opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'}),150).then(()=>{if(leaving||!dlg.open)return;dimg.getAnimations().forEach(a=>a.cancel());swap()});
@@ -323,16 +262,31 @@ function go(d,x=0){
 $('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 // Swipe: the picture stays under the finger; how fast it is let go decides whether it changes.
-let drag=null;
-dimg.addEventListener('pointerdown',e=>{if(leaving)return;dimg.getAnimations().forEach(a=>a.finish());dimg.setPointerCapture(e.pointerId);drag={x:e.clientX,p:[[e.clientX,e.timeStamp]]}});
-dimg.addEventListener('pointermove',e=>{if(!drag)return;drag.p.push([e.clientX,e.timeStamp]);if(drag.p.length>5)drag.p.shift();dimg.style.transform=`translateX(${e.clientX-drag.x}px)`});
+let drag=null,mouse=false,moved=false;
+dimg.addEventListener('pointerdown',e=>{moved=false;mouse=e.pointerType==='mouse';if(leaving||zoom||!e.isPrimary||e.button||pinched())return;dimg.getAnimations().forEach(a=>a.finish());dimg.setPointerCapture(e.pointerId);drag={x:e.clientX,p:[[e.clientX,e.timeStamp]]}});
+dimg.addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;drag.p.push([e.clientX,e.timeStamp]);if(drag.p.length>5)drag.p.shift();dimg.style.transform=`translateX(${e.clientX-drag.x}px)`});
 const drop=e=>{
-  if(!drag)return;const x=e.clientX-drag.x,[a,b]=[drag.p[0],drag.p[drag.p.length-1]],v=(b[0]-a[0])/Math.max(1,b[1]-a[1])*1000;drag=null;
+  if(!drag||!e.isPrimary)return;const x=e.clientX-drag.x,[a,b]=[drag.p[0],drag.p[drag.p.length-1]],v=(b[0]-a[0])/Math.max(1,b[1]-a[1])*1000;drag=null;moved=Math.abs(x)>4;
   const goal=x+v*.12;
   if(e.type==='pointerup'&&Math.abs(goal)>innerWidth*.18)return go(goal<0?1:-1,x);
   dimg.style.transform='';if(x)dimg.animate([{transform:`translateX(${x}px)`},{transform:'none'}],{duration:400,easing:spring.easing});
 };
 dimg.addEventListener('pointerup',drop);dimg.addEventListener('pointercancel',drop);
+// Looking closer. With two fingers the browser enlarges the page itself, and one finger then moves it around.
+const eye=window.visualViewport,pinched=()=>!!eye&&eye.scale>1.02;
+if(eye)eye.addEventListener('resize',()=>{dimg.style.touchAction=pinched()?'auto':''});
+// With a mouse, a click brings the picture nearer at that spot; it follows the mouse until the next click.
+let zoom=null;
+const aim=e=>{const {b,k}=zoom,at=(v,size)=>Math.max(0,Math.min(size,v))*(1-k);dimg.style.transform=`translate(${at(e.clientX-b.left,b.width)}px,${at(e.clientY-b.top,b.height)}px) scale(${k})`};
+function unzoom(){
+  if(!zoom)return;const was=getComputedStyle(dimg).transform;zoom=null;pic.classList.remove('zoom');dimg.style.transform='';
+  if(!calm)dimg.animate([{transform:was},{transform:'none'}],spring);
+}
+pic.addEventListener('click',e=>{
+  if(zoom)return unzoom();if(e.target!==dimg)return shut();if(!mouse||moved)return;
+  const b=dimg.getBoundingClientRect();zoom={b,k:Math.max(2,Math.min(3,1800/Math.max(b.width,b.height)))};pic.classList.add('zoom');aim(e);
+});
+pic.addEventListener('pointermove',e=>zoom&&aim(e));pic.addEventListener('pointerleave',unzoom);addEventListener('resize',unzoom);
 
 /* ---- contact ---- */
 // The phone button opens a small menu: a normal call or WhatsApp. Without JavaScript it simply calls.
@@ -369,9 +323,17 @@ phone.addEventListener('change',()=>{
 function about(v){
   const s=$('about'),keep=v??s.value;s.textContent='';
   for(const [k,x] of [['comm',t('o.comm')],...order.map(n=>[n,art(n)[L][0]]),['other',t('o.other')]])s.add(new Option(x,k));
-  s.value=keep||'comm';
+  s.value=keep||'comm';topic();
 }
-function write(v){about(v);$('contact').scrollIntoView({behavior:calm?'auto':'smooth'});$('form').elements.nm.focus({preventScroll:true})}
+// The hint in the message box and the ready-made WhatsApp text follow the chosen topic.
+const wa=$('wa'),waTo=wa.href;
+function topic(){
+  const v=$('about').value,a=art(v);
+  $('msg').placeholder=t(a?'f.buy':v==='comm'?'f.ph':'f.any');
+  wa.href=waTo+(v==='other'?'':'?text='+encodeURIComponent(t(a?'wa.work':'wa.comm').replace('{}',a?a[L][0]:'')));
+}
+$('about').addEventListener('change',topic);
+function write(v){about(v);$('form').scrollIntoView({behavior:calm?'auto':'smooth'});$('form').elements.nm.focus({preventScroll:true})}
 $('ask').addEventListener('click',()=>write('comm'));
 $('dask').addEventListener('click',()=>{const n=cur;history.replaceState(null,'',location.pathname);from=null;hide();setTimeout(()=>write(n),260)});
 // One object with everything the visitor wrote; it is sent to /api/message and shows up in the admin page.
@@ -384,41 +346,51 @@ function wrong(d){
   if(!d.name)return['nm','n.name'];
   if(!d.phone&&!d.email&&!d.social)return['phone','n.one'];
   if(d.phone&&(d.country==='GE'?n!==9:n<4||n>12))return['phone','n.phone'];
-  if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))return['mail','n.mail'];
+  if(d.email&&!/^(?!\.)(?!.*\.\.)[\w'+\-.]*[\w+-]@([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i.test(d.email))return['mail','n.mail'];
   if(!d.message)return['msg','n.msg'];
 }
 $('form').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target.elements,bad=wrong(read());
   all('[aria-invalid]',e.target).forEach(x=>x.removeAttribute('aria-invalid'));
-  if(bad){f[bad[0]].setAttribute('aria-invalid','true');f[bad[0]].focus()}
-  if(bad)return say($('note'),bad[1]);
+  // What to fix is written right under the field it is about.
+  const x=bad&&f[bad[0]],note=$('note');note.className='';
+  if(!bad)e.target.append(note);
+  else{(x.closest('.two')||x.closest('.field')||x.closest('label')).after(note);x.setAttribute('aria-invalid','true');say(note,bad[1]);return x.focus()}
   send(e.target);
 });
 let sending=false;const born=performance.now();
 async function send(form){
   if(sending)return;sending=true;say($('note'),'f.sending');
   let error='fail';
+  const stop=new AbortController(),late=setTimeout(()=>stop.abort(),20000);
   try{
-    const r=await fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(read())}),b=await r.json();
+    const r=await fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(read()),signal:stop.signal}),b=await r.json();
     error=b.ok?'':b.error;
   }catch{}
-  sending=false;
+  clearTimeout(late);sending=false;
   if(!error){form.reset();countries();about('comm')}
-  say($('note'),!error?'f.ok':error==='unavailable'?'n.off':error==='limit'?'n.limit':'n.fail');
+  say($('note'),!error?'f.ok':{unavailable:'n.off',limit:'n.limit',invalid:'n.bad'}[error]||'n.fail');
+  if(!error)thank();
 }
-$('form').addEventListener('input',e=>e.target.removeAttribute('aria-invalid'));
+$('form').addEventListener('input',e=>{if(e.target.hasAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');$('note').textContent='';$('form').append($('note'))}});
+// A small flower opens beside the thanks.
+function thank(){
+  const note=$('note'),box=document.createElement('span');note.className='sent';
+  box.innerHTML='<svg class="bloom" viewBox="-190 -190 380 380" aria-hidden="true">'+[...Array(10)].map((_,i)=>`<g style="--n:${i}"><use href="#pt" transform="rotate(${i*36}) translate(0 -96) scale(.62) rotate(60.6) translate(-391 -331)"/></g>`).join('')+'<circle r="26"/></svg>';
+  note.prepend(box.firstChild);
+}
 
 /* ---- language ---- */
 function paint(){
   document.documentElement.lang=L;
-  $('msg').placeholder=t('f.ph');
-  cards.forEach(c=>{c.querySelector('img').alt=art(c.dataset.w)[L][1]});if(cur)dimg.alt=art(cur)[L][0];
+  cards.forEach(c=>{c.querySelector('img').alt=art(c.dataset.w)[L][0]});if(cur)dimg.alt=art(cur)[L][0];
   rbs.forEach((r,i)=>r.setAttribute('aria-label',art(front[i])[L][0]));
   $('prev').setAttribute('aria-label',t('prev'));$('next').setAttribute('aria-label',t('next'));$('shut').setAttribute('aria-label',t('close'));
   if(fl){fp.setAttribute('aria-label',t('g.aria'));fx.setAttribute('aria-label',t('f.clear'))}tel.setAttribute('aria-label',t('c.aria'));pop.setAttribute('aria-label',t('c.aria'));country.setAttribute('aria-label',t('f.country'));
   about();countries();
 }
 duo(lang,...U.other,true);label();
-lang.addEventListener('click',()=>{L=L==='ka'?'en':'ka';paint()});
+// The address follows the language (/ or /en), so a reload, a bookmark or a shared link keeps it.
+lang.addEventListener('click',()=>{L=L==='ka'?'en':'ka';paint();history.replaceState(history.state,'',(L==='en'?'/en':'/')+location.search+location.hash)});
 paint();
 if(order.includes(location.hash.slice(1))){const n=location.hash.slice(1);history.replaceState(null,'',location.pathname);open(n,null)}

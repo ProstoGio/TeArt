@@ -3,7 +3,7 @@ import path from 'node:path'
 import depth from '../data/depth.json'
 import { formatPrice } from '../lib/format'
 import { photo, sizedUrl, srcSet } from '../lib/images'
-import { TAG_GROUPS, TAGS, type Localized, type PublicData, type Tag, type TagGroup, type TextKey, type Work } from '../lib/schema'
+import { TAG_GROUPS, TAGS, type Lang, type Localized, type PublicData, type Tag, type TagGroup, type TextKey, type Work } from '../lib/schema'
 
 /* Builds the public page: page.html is the layout, site.css and site.js go inside it, and the
    {{…}} marks are filled with what the owner saved. Everything from the database is escaped. */
@@ -26,7 +26,7 @@ function card(w: Work) {
   const ar = ratio(w)
   const { width, height } = w.image!
   const text = (name: string, small: string) => `<b>${esc(name)}</b><small>${small}</small>`
-  return `<button class="work" type="button" data-w="${w.id}" style="--ar:${ar}"><span class="im"><img src="${esc(sizedUrl(w.image!, 720))}" srcset="${esc(srcSet(w.image!))}" sizes="(max-width:700px) 46vw, 380px" width="${width}" height="${height}" alt="" loading="lazy" decoding="async"></span>${both(text(w.name.ka, caption(w, 'სმ', 'გაყიდულია')), text(en(w.name), caption(w, 'cm', 'Sold')))}</button>`
+  return `<button class="work" type="button" data-w="${w.id}" aria-labelledby="c-${w.id}" style="--ar:${ar}"><span class="im"><img src="${esc(sizedUrl(w.image!, 720))}" srcset="${esc(srcSet(w.image!))}" sizes="(max-width:700px) 46vw, 380px" width="${width}" height="${height}" alt="${esc(w.name.ka)}" loading="lazy" decoding="async"></span>${both(text(w.name.ka, caption(w, 'სმ', 'გაყიდულია')), text(en(w.name), caption(w, 'cm', 'Sold'))).replace('<span', `<span id="c-${w.id}"`)}</button>`
 }
 
 /** How many works each part of the gallery holds: 12, then up to 9 more per press. A few left over join the part before. */
@@ -84,7 +84,8 @@ export function hero(works: Work[]) {
       const place = PLACES[i]
       const width = Math.min(0.62, Math.sqrt(place.area * ratio(w)))
       const left = place.left ?? place.right! - width
-      const sizes = (part: number) => `(max-width:700px) ${(85 * width * part).toFixed(1)}vw, calc(min(44vw, 80vh)*${(width * part).toFixed(3)})`
+      // The same widths as --w in site.css.
+      const sizes = (part: number) => `(max-aspect-ratio:1/1) calc(min(92vw, 111vh - 35vw - 283px)*${(width * part).toFixed(3)}), calc(min(44vw, 80vh)*${(width * part).toFixed(3)})`
       const img = (cls: string, src: string, set: string, p: { width: number; height: number }, part: number, style = '') =>
         `<img class="${cls}" src="${esc(src)}" srcset="${esc(set)}" sizes="${sizes(part)}" width="${p.width}" height="${p.height}" alt="" draggable="false"${style && ` style="${style}"`}>`
       const cut = (depth as Record<string, Depth>)[w.image!.publicId]
@@ -116,7 +117,36 @@ function social({ social: s, email }: PublicData['site']) {
   ].filter(Boolean).join('')
 }
 
-export function renderPage({ site, works: saved, year }: PublicData): string {
+/** The site's address, known on Vercel. Link previews and search engines need full addresses. */
+const origin = () => (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+// "<" is written as \u003c so no text can close a script element.
+const inScript = (v: unknown) => JSON.stringify(v).replace(/[<\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+
+/** What search engines and shared links show. */
+function head(site: PublicData['site'], lang: Lang) {
+  const say = (v: Localized) => (lang === 'en' ? en(v) : v.ka)
+  const about = say(site.texts.searchText).replace(/\s+/g, ' ')
+  const url = origin()
+  const meta = (property: string, content: string) => `<meta property="${property}" content="${esc(content)}">`
+  const tags = [`<meta name="description" content="${esc(about)}">`]
+  if (url)
+    tags.push(
+      `<link rel="canonical" href="${url}${lang === 'en' ? '/en' : '/'}">`,
+      `<link rel="alternate" hreflang="ka" href="${url}/"><link rel="alternate" hreflang="en" href="${url}/en"><link rel="alternate" hreflang="x-default" href="${url}/">`,
+      meta('og:type', 'website'), meta('og:site_name', 'TeArt'), meta('og:title', `თეart – ${say(site.texts.line)}`), meta('og:description', about),
+      meta('og:url', `${url}${lang === 'en' ? '/en' : '/'}`), meta('og:locale', lang === 'en' ? 'en_US' : 'ka_GE'),
+      meta('og:image', `${url}/brand/share.jpg`), meta('og:image:width', '1200'), meta('og:image:height', '630'),
+      '<meta name="twitter:card" content="summary_large_image">',
+      `<script type="application/ld+json">${inScript({
+        '@context': 'https://schema.org', '@type': 'Organization', name: 'თეart', alternateName: 'TeArt', url: `${url}/`, logo: `${url}/brand/icon-180.png`, description: about,
+        telephone: site.phone, ...(site.email && { email: site.email }), sameAs: Object.values(site.social).filter(Boolean),
+      })}</script>`,
+    )
+  return tags.join('\n')
+}
+
+/** The page in Georgian at "/" and in English at "/en"; both hold both languages, so the button on the page switches at once. */
+export function renderPage({ site, works: saved, year }: PublicData, lang: Lang = 'ka'): string {
   const works = saved.map((w) => ({ ...w, image: photo(w.image!) }))
   const front = works.filter((w) => w.heroSlot !== null).sort((a, b) => a.heroSlot! - b.heroSlot!).slice(0, 3)
   const data = {
@@ -130,8 +160,7 @@ export function renderPage({ site, works: saved, year }: PublicData): string {
   const fill: Record<string, string> = {
     css, js, hero: hero(front), wall: wall(works), more: more(works), filters: filters(works), social: social(site), year: String(year),
     phone: esc(site.phone), phoneDisplay: esc(site.phoneDisplay), whatsapp: (site.whatsapp || site.phone).replace(/\D/g, ''),
-    // "<" is written as \u003c so no text can close the script element.
-    data: JSON.stringify(data).replace(/[<\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`),
+    lang, head: head(site, lang), data: inScript(data),
   }
   return page.replace(/\{\{(?:(t|ka|en):)?(\w+)\}\}/g, (_, kind: string | undefined, key: string) => {
     if (!kind) return fill[key]

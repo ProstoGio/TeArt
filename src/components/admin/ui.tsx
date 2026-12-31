@@ -23,7 +23,7 @@ interface AdminUi {
   lang: Lang
   setLang: (lang: Lang) => void
   t: AdminDict
-  toast: (message: string, kind?: 'ok' | 'err') => void
+  toast: (message: ReactNode, kind?: 'ok' | 'err', ms?: number) => void
   confirm: (message: string, confirmLabel?: string) => Promise<boolean>
 }
 
@@ -38,7 +38,7 @@ export function useAdmin() {
 export function AdminProviders({ lang: initial, children }: { lang: Lang; children: ReactNode }) {
   const [lang, setLang] = useState(initial)
   const t = adminDict[lang]
-  const [toastState, setToastState] = useState<{ message: string; kind: 'ok' | 'err'; id: number } | null>(null)
+  const [toastState, setToastState] = useState<{ message: ReactNode; kind: 'ok' | 'err'; ms: number; id: number } | null>(null)
   const [ask, setAsk] = useState<{ message: string; label: string; resolve: (v: boolean) => void } | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -48,7 +48,7 @@ export function AdminProviders({ lang: initial, children }: { lang: Lang; childr
 
   useEffect(() => {
     if (!toastState) return
-    const id = setTimeout(() => setToastState(null), toastState.kind === 'err' ? 6000 : 3500)
+    const id = setTimeout(() => setToastState(null), toastState.ms)
     return () => clearTimeout(id)
   }, [toastState])
 
@@ -56,7 +56,7 @@ export function AdminProviders({ lang: initial, children }: { lang: Lang; childr
     if (ask && dialog.current && !dialog.current.open) dialog.current.showModal()
   }, [ask])
 
-  const toast = useCallback((message: string, kind: 'ok' | 'err' = 'ok') => setToastState({ message, kind, id: Date.now() }), [])
+  const toast = useCallback((message: ReactNode, kind: 'ok' | 'err' = 'ok', ms = kind === 'err' ? 6000 : 3500) => setToastState({ message, kind, ms, id: Date.now() }), [])
   const confirm = useCallback(
     (message: string, label?: string) => new Promise<boolean>((resolve) => setAsk({ message, label: label ?? t.common.confirmDelete, resolve })),
     [t],
@@ -82,12 +82,13 @@ export function AdminProviders({ lang: initial, children }: { lang: Lang; childr
       <dialog
         ref={dialog}
         className="confirm"
+        aria-labelledby="confirm-text"
         onCancel={(e) => {
           e.preventDefault()
           answer(false)
         }}
       >
-        <p>{ask?.message}</p>
+        <p id="confirm-text">{ask?.message}</p>
         <div className="btns">
           <button type="button" className="b alt" onClick={() => answer(false)} autoFocus>
             {t.common.cancel}
@@ -101,12 +102,27 @@ export function AdminProviders({ lang: initial, children }: { lang: Lang; childr
   )
 }
 
-/** Runs a Server Action: shows the right message, and sends the owner to the login page if the session ended. */
+/** What went wrong, in words. When the session ended, signing in happens in a new tab, so nothing typed here is lost. */
+export function Problem({ error }: { error: string }) {
+  const { t } = useAdmin()
+  if (error !== 'auth') return t.common[error === 'changed' || error === 'gone' ? error : 'failed']
+  return (
+    <>
+      {t.common.authLost}{' '}
+      <a href="/admin/login" target="_blank" rel="noopener">
+        {t.login.submit}
+      </a>
+    </>
+  )
+}
+
+/** Runs a Server Action and shows the right message. `quiet`: the caller shows what went wrong itself,
+ *  because a message at the bottom of the page would be hidden behind an open editor. */
 export function useRunAction() {
   const { t, toast } = useAdmin()
   const router = useRouter()
   return useCallback(
-    async <T,>(call: () => Promise<ActionResult<T>>, opts: { success?: string | false; refresh?: boolean } = {}) => {
+    async <T,>(call: () => Promise<ActionResult<T>>, opts: { success?: string | false; refresh?: boolean; quiet?: boolean } = {}) => {
       let result: ActionResult<T>
       try {
         result = await call()
@@ -116,11 +132,8 @@ export function useRunAction() {
       if (result.ok) {
         if (opts.success !== false) toast(opts.success ?? t.common.saved)
         if (opts.refresh !== false) router.refresh()
-      } else if (result.error === 'auth') {
-        toast(t.common.authLost, 'err')
-        router.push('/admin/login')
-      } else if (!result.error.startsWith('invalid')) {
-        toast(t.common.failed, 'err')
+      } else if (!opts.quiet && !result.error.startsWith('invalid')) {
+        toast(<Problem error={result.error} />, 'err', result.error === 'auth' ? 30_000 : undefined)
       }
       return result
     },
@@ -208,9 +221,10 @@ export function ErrorSummary({ errors, title }: { errors: FieldErrors; title: Re
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
   const entries = Object.entries(errors)
+  // Every failed save brings a new `errors`, so the list is shown again even when the problems are the same.
   useEffect(() => {
-    if (entries.length) ref.current?.focus()
-  }, [entries.length])
+    if (Object.keys(errors).length) ref.current?.focus()
+  }, [errors])
   if (!entries.length) return null
   return (
     <div className="summary" role="alert" tabIndex={-1} ref={ref} aria-labelledby={id}>
@@ -240,6 +254,8 @@ export function useUnsavedWarning(dirty: boolean) {
     const onClick = (e: MouseEvent) => {
       const link = (e.target as Element | null)?.closest('a[href]') as HTMLAnchorElement | null
       if (!link || link.target === '_blank' || link.hasAttribute('data-tab') || e.defaultPrevented) return
+      // Links that stay on this page: a field in the error list, a phone number, an email address.
+      if (!/^https?:$/.test(link.protocol) || link.getAttribute('href')!.startsWith('#')) return
       if (!window.confirm(t.common.unsaved)) {
         e.preventDefault()
         e.stopPropagation()
@@ -274,15 +290,14 @@ export function LangSwitch() {
 }
 
 export function SignOutButton() {
-  const router = useRouter()
   return (
     <button
       type="button"
       className="linkbtn"
       onClick={async () => {
         await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => null)
-        router.replace('/admin/login')
-        router.refresh()
+        // A full load: otherwise the old sign-in form comes back with the password still in it.
+        window.location.replace('/admin/login')
       }}
     >
       {tx.nav.signOut}

@@ -1,6 +1,6 @@
 'use client'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { settingsSchema, TEXTS, type SiteSettings, type TextKey } from '@/lib/schema'
+import { changesBetween, settingsSchema, TEXTS, withChanges, type SiteSettings, type TextKey } from '@/lib/schema'
 import { saveSettings } from '@/lib/server/actions/admin'
 import { BiField, ErrorSummary, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
 
@@ -13,12 +13,21 @@ const SECTIONS: { id: 'top' | 'commission' | 'contactPart' | 'workView' | 'botto
   { id: 'bottom', keys: ['footer', 'searchText'] },
 ]
 
+/** Moves a draft onto a newer version of the texts: what was typed stays, everything else follows the newer one. */
+const rebase = (draft: SiteSettings, from: SiteSettings, to: SiteSettings) => withChanges(to, changesBetween(from, draft))
+
 export function InfoForm({ settings }: { settings: SiteSettings }) {
   const { t } = useAdmin()
   const run = useRunAction()
-  // What was last saved. Kept here, so data refreshed by another tab's save never replaces what is being typed.
   const [saved, setSaved] = useState(settings)
   const [draft, setDraft] = useState(settings)
+  const [seen, setSeen] = useState(settings)
+  // Fresh data from the server (after any save, here or in another window).
+  if (seen !== settings) {
+    setSeen(settings)
+    setSaved(settings)
+    setDraft(rebase(draft, saved, settings))
+  }
   const [errors, setErrors] = useState<FieldErrors>({})
   const [saving, setSaving] = useState(false)
   useUnsavedWarning(JSON.stringify(draft) !== JSON.stringify(saved))
@@ -44,11 +53,12 @@ export function InfoForm({ settings }: { settings: SiteSettings }) {
     setErrors(next)
     if (!parsed.success) return
     setSaving(true)
-    const result = await run(() => saveSettings(parsed.data))
+    const result = await run(() => saveSettings(changesBetween(saved, parsed.data)))
     setSaving(false)
     if (result.ok) {
-      setSaved(parsed.data)
-      setDraft(parsed.data)
+      setSaved(result.data)
+      // Letters typed while it was being saved stay.
+      setDraft((now) => rebase(now, draft, result.data))
     } else if (result.error.startsWith('invalid:')) {
       const path = result.error.slice('invalid:'.length)
       setErrors({ [keyFor(path)]: messageFor(path) })

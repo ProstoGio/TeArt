@@ -63,6 +63,32 @@ export const settingsSchema = z.object({
 })
 export type SiteSettings = z.infer<typeof settingsSchema>
 
+/** The settings with some of them changed: { "texts.line.ka": "…" }. Names that don't exist are ignored. */
+export function withChanges(settings: SiteSettings, changes: Record<string, unknown>): SiteSettings {
+  const walk = (node: object, path: string): object =>
+    Object.fromEntries(
+      Object.entries(node).map(([k, v]: [string, unknown]) => {
+        const name = path + k
+        if (typeof v !== 'string') return [k, walk(v as object, `${name}.`)]
+        return [k, typeof changes[name] === 'string' ? changes[name] : v]
+      }),
+    )
+  return walk(settings, '') as SiteSettings
+}
+
+/** What differs between two versions, in the form withChanges() takes. */
+export function changesBetween(from: SiteSettings, to: SiteSettings): Record<string, string> {
+  const out: Record<string, string> = {}
+  const walk = (a: Record<string, unknown>, b: Record<string, unknown>, path: string) => {
+    for (const [k, v] of Object.entries(b)) {
+      if (typeof v !== 'string') walk(a[k] as Record<string, unknown>, v as Record<string, unknown>, `${path}${k}.`)
+      else if (v !== a[k]) out[path + k] = v
+    }
+  }
+  walk(from, to, '')
+  return out
+}
+
 /* ---------- works ---------- */
 
 export const imageSchema = z.object({
@@ -84,8 +110,8 @@ export const TAG_GROUPS = {
     roses: ['ვარდები', 'Roses'],
     lilac: ['იასამანი', 'Lilac'],
     daisies: ['გვირილები', 'Daisies'],
-    vase: ['ლარნაკით', 'In a vase'],
-    basket: ['კალათით', 'In a basket'],
+    vase: ['ლარნაკი', 'Vase'],
+    basket: ['კალათა', 'Basket'],
     fruit: ['ხილი', 'Fruit'],
     birds: ['ფრინველები', 'Birds'],
     people: ['ადამიანები', 'People'],
@@ -102,7 +128,7 @@ export const workSchema = z.object({
   name: requiredLocalized(80),
   desc: localized(400),
   /** "50 × 37", in centimetres; the site adds სმ / cm. */
-  size: text(40)
+  size: text(80)
     .transform((s) => s.replace(/(\d)\s*[xXхХ*×]\s*(?=\d)/g, '$1 × ').replace(/\s*(სმ|cm|см)\.?$/i, ''))
     .default(''),
   price: z

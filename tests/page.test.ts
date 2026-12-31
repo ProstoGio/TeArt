@@ -1,17 +1,20 @@
 import { existsSync } from 'node:fs'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import depth from '@/data/depth.json'
 import photos from '@/data/photos.json'
 import seed from '@/data/seed.json'
 import { adminDict } from '@/lib/i18n/admin'
-import { photo, SIZES, srcSet } from '@/lib/images'
-import { settingsSchema, TEXT_KEYS, workSchema } from '@/lib/schema'
+import imageLoader from '@/lib/image-loader'
+import { photo, SIZES, srcSet, THUMB } from '@/lib/images'
+import { changesBetween, settingsSchema, TEXT_KEYS, withChanges, workSchema } from '@/lib/schema'
 import { filters, hero, more, parts, renderPage, wall } from '@/site/render'
 
 vi.mock('server-only', () => ({}))
 const site = () => settingsSchema.parse(structuredClone(seed.settings))
 const works = () => seed.works.map((w) => workSchema.parse(w))
-const render = (s = site(), w = works()) => renderPage({ site: s, works: w, year: 2026 })
+const render = (s = site(), w = works(), lang?: 'ka' | 'en') => renderPage({ site: s, works: w, year: 2026 }, lang)
+// Vercel sets the site's address while it runs these tests; each test starts without one.
+beforeEach(() => vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', ''))
 afterEach(() => vi.unstubAllEnvs())
 
 describe('public page', () => {
@@ -39,6 +42,24 @@ describe('public page', () => {
     expect(html).not.toMatch(/<script>alert/)
     expect(html.match(/<\/script>/g)).toHaveLength(2)
   })
+  it('describes itself to Google and to apps that preview a link, in both languages', () => {
+    expect(render()).not.toContain('og:image')
+    vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', 'teart.example')
+    const s = site()
+    s.texts.artist.ka = '</script><script>alert(4)</script>'
+    const [ka, en] = [render(s), render(s, works(), 'en')]
+    expect(ka).toContain('<html lang="ka"')
+    expect(en).toContain('<html lang="en"')
+    expect(ka).toContain('<link rel="canonical" href="https://teart.example/">')
+    expect(en).toContain('<link rel="canonical" href="https://teart.example/en">')
+    for (const html of [ka, en]) {
+      expect(html).toContain('<title>TeArt</title>')
+      expect(html).toContain('content="https://teart.example/brand/share.jpg"')
+      expect(html.match(/<\/script>/g)).toHaveLength(3)
+      expect(html).not.toMatch(/<script>alert/)
+    }
+    expect(existsSync('public/brand/share.jpg')).toBe(true)
+  })
   it('shows sold, no price, no size and missing English', () => {
     const [a, b] = works()
     const row = wall([{ ...a, available: false }, { ...b, price: null, size: '', name: { ka: 'ია', en: '' } }])
@@ -63,7 +84,7 @@ describe('public page', () => {
   })
   it('has every size of every cut photo and every raised part as a file', () => {
     const cut = Object.values(photos).map((p) => p.publicId)
-    for (const id of [...cut, ...works().map((w) => w.image!.publicId)]) for (const s of SIZES) expect(existsSync(`public${id.replace('-1800', `-${s}`)}`), id).toBe(true)
+    for (const id of [...cut, ...works().map((w) => w.image!.publicId)]) for (const s of [THUMB, ...SIZES]) expect(existsSync(`public${id.replace('-1800', `-${s}`)}`), id).toBe(true)
     for (const [id, d] of Object.entries(depth)) {
       expect(cut).toContain(id)
       for (const part of ['0', ...d.layers.map((l) => l.id)]) for (const s of [640, 1200]) expect(existsSync(`public${d.src}-${part}-${s}.webp`), `${d.src} ${part}`).toBe(true)
@@ -94,6 +115,21 @@ describe('public page', () => {
     expect(wall(w).match(/class="part later"/g)).toHaveLength(1)
     expect(more(w)).toContain('id="more"')
     expect(more(works())).toBe('')
+  })
+  it('loads small copies into the admin list', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'demo')
+    expect(imageLoader({ src: '/img/works/poppy-1800.webp', width: 128 })).toContain('/img/works/poppy-240.webp')
+    expect(imageLoader({ src: '/img/works/poppy-1800.webp', width: 640 })).toContain('/img/works/poppy-720.webp')
+    expect(imageLoader({ src: 'v1/teart/works/a', width: 128 })).toContain(',w_128/v1/teart/works/a')
+  })
+  it('finds and applies changed settings, and ignores names that don’t exist', () => {
+    const [a, b] = [site(), site()]
+    expect(changesBetween(a, b)).toEqual({})
+    b.email = 'new@example.com'
+    b.texts.line.en = 'New line'
+    const changes = changesBetween(a, b)
+    expect(changes).toEqual({ email: 'new@example.com', 'texts.line.en': 'New line' })
+    expect(withChanges(a, { ...changes, 'texts.nope.ka': 'x', '__proto__.x': 'y', phone: 5 })).toEqual(b)
   })
   it('hides links left empty', () => {
     const s = site()

@@ -1,8 +1,8 @@
 import { FieldValue } from 'firebase-admin/firestore'
 import { messageInputSchema } from '@/lib/schema'
-import { db, demoMode, firebaseConfigured } from '@/lib/server/firebase'
+import { demoMode, firebaseConfigured } from '@/lib/server/firebase'
 import { json, sameOrigin } from '@/lib/server/origin'
-import { checkMessageRateLimit } from '@/lib/server/ratelimit'
+import { saveMessage } from '@/lib/server/ratelimit'
 
 /* The contact form on the public page. Messages are kept in Firestore and shown in the admin page. */
 
@@ -25,9 +25,8 @@ export async function POST(req: Request) {
 
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
   try {
-    if (!(await checkMessageRateLimit(ip))) return fail('limit', 429)
-    await db().collection('messages').add({ ...parsed.data, status: 'new', createdAt: FieldValue.serverTimestamp() })
-    return json({ ok: true })
+    const saved = await saveMessage(ip, { ...parsed.data, status: 'new', createdAt: FieldValue.serverTimestamp() })
+    return saved ? json({ ok: true }) : fail('limit', 429)
   } catch (error) {
     console.error('[teart] saving a message failed', error)
     return fail('failed', 500)
