@@ -92,6 +92,8 @@ html[lang=ka] :is(.fp,.info) .tt>[data-l=en],html[lang=en] :is(.fp,.info) .tt>[d
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.btn.glass{background:var(--cream);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--dark)}}
 
 section{--y:clamp(72px,min(11vw,14vh),150px);--x:clamp(20px,5vw,72px);padding:var(--y) max(var(--x),env(safe-area-inset-right)) var(--y) max(var(--x),env(safe-area-inset-left))}
+/* While the filter moves the pictures, a wide one may pass the page's edge for a moment: no sideways scroll bar for that. */
+#works{overflow-x:clip}
 .in{max-width:73.75rem;margin:0 auto}
 h2{margin:0;font:500 clamp(1.9rem,4.2vw,3.4rem)/1.16 var(--serif);text-wrap:balance}
 h3{margin:0 0 6px;font:500 1.3rem/1.35 var(--serif)}
