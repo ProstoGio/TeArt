@@ -130,8 +130,8 @@ describe('public page', () => {
     const colour = { id: 'colour', name: { ka: '<b>ფერი</b>', en: '' }, tags: [{ id: 'red', name: { ka: 'წითელი', en: '<i>Red</i>' } }, { id: 'blue', name: { ka: 'ლურჯი', en: 'Blue' } }] }
     const html = filters(w, [...topics().filter((t) => t.id !== 'general'), colour])
     expect([...html.matchAll(/data-f="(\w+)"/g)].map((m) => m[1])).toEqual(['all', 'sale', 'red'])
-    expect(html).toContain('&lt;b&gt;ფერი&lt;/b&gt;')
-    expect(html).toContain('&lt;i&gt;Red&lt;/i&gt;')
+    expect(html).toContain('&#60;b&#62;ფერი&#60;/b&#62;')
+    expect(html).toContain('&#60;i&#62;Red&#60;/i&#62;')
     expect(html).not.toMatch(/<b>|<i>|gone/)
   })
   it('every work has only tags that exist', () => {
