@@ -1,4 +1,5 @@
 'use client'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { pick, tpl } from '@/lib/format'
 import { knownTags, type Localized, type Topic, type Work } from '@/lib/schema'
@@ -34,6 +35,7 @@ export function TagField({
 }) {
   const { t, lang, confirm } = useAdmin()
   const run = useRunAction()
+  const router = useRouter()
   const box = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -74,7 +76,11 @@ export function TagField({
     const { kind, id, name } = form
     const result = await run(() => (kind === 'tag' ? saveTag({ id, name, topic: form.topic }) : saveTopic({ id, name })), { quiet: true, success: false })
     setBusy(false)
-    if (!result.ok) return setError(result.error === 'exists' ? t.form.errors.tagExists : <Problem error={result.error} />)
+    if (!result.ok) {
+      // Deleted in another window: say so, and get the list as it is now.
+      if (result.error === 'missing') router.refresh()
+      return setError(result.error === 'exists' ? t.form.errors.tagExists : result.error === 'missing' ? t.form.errors.tagGone : <Problem error={result.error} />)
+    }
     const { id: made, topics: next } = result.data
     setTopicId(kind === 'topic' ? made : form.topic)
     // A tag added here is meant for this work.
@@ -106,7 +112,8 @@ export function TagField({
   const title = () =>
     both((d, l) => {
       if (form!.kind === 'topic') return stored ? tpl(d.form.topicOne, { name: pick(stored.name, l) }) : d.form.topicNew
-      return stored ? tpl(d.form.tagOne, { name: pick(stored.name, l) }) : tpl(d.form.tagNewIn, { topic: pick(topic.name, l) })
+      if (stored) return tpl(d.form.tagOne, { name: pick(stored.name, l) })
+      return topic ? tpl(d.form.tagNewIn, { topic: pick(topic.name, l) }) : d.form.tagNew
     })
 
   return (

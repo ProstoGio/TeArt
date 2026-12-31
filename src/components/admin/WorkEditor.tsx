@@ -6,7 +6,7 @@ import { deleteWork, saveWork } from '@/lib/server/actions/admin'
 import { PhotoField } from './PhotoField'
 import { Select } from './Select'
 import { TagField } from './TagField'
-import { BiField, ErrorSummary, Icon, Problem, both, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
+import { BiField, ErrorSummary, Icon, Problem, Switch, both, tx, useAdmin, useRunAction, useUnsavedWarning, type FieldErrors } from './ui'
 
 interface Draft {
   id?: string
@@ -211,15 +211,9 @@ export function WorkEditor({ work, rev, works, topics, onTopics, onClose }: { wo
                 {tx.form.heroHint}
               </p>
             </div>
-            <div className="checks">
-              <label className="chk">
-                <input type="checkbox" checked={draft.available} onChange={(e) => set('available', e.target.checked)} />
-                {tx.works.available}
-              </label>
-              <label className="chk">
-                <input type="checkbox" checked={draft.visible} onChange={(e) => set('visible', e.target.checked)} />
-                {tx.works.visible}
-              </label>
+            <div className="switches">
+              <Switch checked={draft.available} onChange={(v) => set('available', v)} label={tx.works.available} />
+              <Switch checked={draft.visible} onChange={(v) => set('visible', v)} label={tx.works.visible} />
             </div>
           </section>
         </div>
