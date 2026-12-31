@@ -58,28 +58,33 @@ rbs.forEach((r,i)=>{
   r.addEventListener('click',()=>open(front[i],r.querySelector('.ph')));
 });
 // Every picture turns a little towards the mouse. Without one it follows the phone's own tilt where the phone tells it
-// (Android), and otherwise sways slowly, each picture in its own time.
+// (Android), and otherwise sways slowly, each picture in its own time. Without a graphics chip that is too much work for a
+// computer: there the pictures come to rest a little turned, and move only with the mouse.
+const REST=[[-.45,.2],[.4,-.1],[-.3,.25]];
 let wake=()=>{};
 function tilt(){
   const start=performance.now(),soft=d=>d/Math.sqrt(1+d*d),hold=v=>Math.max(-1,Math.min(1,v));
   const pics=rbs.map((r,i)=>({r,card:r.firstElementChild,x:-1.7,y:.7,dx:0,dy:0,i}));
-  let moved=-1e9,felt=-1e9,gx=0,gy=0,level=null,was=start,run=0;
-  hero.addEventListener('pointermove',e=>{moved=performance.now();for(const p of pics){const b=p.r.getBoundingClientRect();p.dx=soft((e.clientX-b.left-b.width/2)/b.width*1.3);p.dy=soft((e.clientY-b.top-b.height/2)/b.height*1.3)}});
+  let moved=-1e9,felt=-1e9,gx=0,gy=0,level=null,was=start,run=0,lag=16,weak=false;
+  hero.addEventListener('pointermove',e=>{moved=performance.now();for(const p of pics){const b=p.r.getBoundingClientRect();p.dx=soft((e.clientX-b.left-b.width/2)/b.width*1.3);p.dy=soft((e.clientY-b.top-b.height/2)/b.height*1.3)}wake()});
   addEventListener('deviceorientation',e=>{
     if(e.gamma==null)return;
     const a=(screen.orientation||{}).angle||0,[u,v]=a===90?[e.beta,-e.gamma]:a===270?[-e.beta,e.gamma]:a===180?[-e.gamma,-e.beta]:[e.gamma,e.beta];
     level=level?[level[0]+(u-level[0])*.015,level[1]+(v-level[1])*.015]:[u,v]; // however the phone is usually held counts as straight
-    gx=hold((u-level[0])/15);gy=hold((v-level[1])/15);if(Math.abs(gx)+Math.abs(gy)>.15)felt=performance.now();
+    gx=hold((u-level[0])/15);gy=hold((v-level[1])/15);if(Math.abs(gx)+Math.abs(gy)>.15){felt=performance.now();wake()}
   });
   function step(t){
     run=heroSeen&&!dlg.open?requestAnimationFrame(step):0; // nothing to move while it is out of view
-    const k=1-Math.exp(-Math.min(60,t-was)/270),away=Math.min(1,scrollY/innerHeight)*.9;was=t;
+    const ms=t-was,k=1-Math.exp(-Math.min(60,ms)/270);was=t;
+    if(!weak&&t>start+5000){lag+=(Math.min(200,ms)-lag)*.03;weak=lag>38}
+    const away=weak?0:Math.min(1,scrollY/innerHeight)*.9,led=t-moved<2500?'mouse':t-felt<4000?'phone':'';let still=weak&&!led;
     for(const p of pics){
       if(t<start+600+p.i*280)continue;
-      const [x,y]=t-moved<2500?[p.dx,p.dy]:t-felt<4000?[gx,gy]:[Math.sin(t/2300+p.i*.9)*.6,Math.cos(t/3100+p.i*1.3)*.45];
-      p.x+=(x-p.x)*k;p.y+=(y-away-p.y)*k;
+      const [x,y]=led==='mouse'?[p.dx,p.dy]:led?[gx,gy]:weak?REST[p.i]:[Math.sin(t/2300+p.i*.9)*.6,Math.cos(t/3100+p.i*1.3)*.45];
+      p.x+=(x-p.x)*k;p.y+=(y-away-p.y)*k;if(Math.abs(x-p.x)+Math.abs(y-away-p.y)>.01)still=false;
       p.card.style.transform=`perspective(calc(var(--w)*1.42)) rotateX(${(-p.y*10).toFixed(2)}deg) rotateY(${(p.x*14).toFixed(2)}deg)`;
     }
+    if(still){cancelAnimationFrame(run);run=0}
   }
   wake=()=>{if(!run){was=performance.now();run=requestAnimationFrame(step)}};wake();
   dlg.addEventListener('close',()=>wake());
@@ -266,9 +271,9 @@ let drag=null,mouse=false,moved=false;
 dimg.addEventListener('pointerdown',e=>{moved=false;mouse=e.pointerType==='mouse';if(leaving||zoom||!e.isPrimary||e.button||pinched())return;dimg.getAnimations().forEach(a=>a.finish());dimg.setPointerCapture(e.pointerId);drag={x:e.clientX,p:[[e.clientX,e.timeStamp]]}});
 dimg.addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;drag.p.push([e.clientX,e.timeStamp]);if(drag.p.length>5)drag.p.shift();dimg.style.transform=`translateX(${e.clientX-drag.x}px)`});
 const drop=e=>{
-  if(!drag||!e.isPrimary)return;const x=e.clientX-drag.x,[a,b]=[drag.p[0],drag.p[drag.p.length-1]],v=(b[0]-a[0])/Math.max(1,b[1]-a[1])*1000;drag=null;moved=Math.abs(x)>4;
+  if(!drag||!e.isPrimary)return;const x=e.clientX-drag.x,a=drag.p.find(p=>e.timeStamp-p[1]<120),v=a?(e.clientX-a[0])/Math.max(16,e.timeStamp-a[1])*1000:0;drag=null;moved=Math.abs(x)>4;
   const goal=x+v*.12;
-  if(e.type==='pointerup'&&Math.abs(goal)>innerWidth*.18)return go(goal<0?1:-1,x);
+  if(e.type==='pointerup'&&Math.abs(x)>14&&Math.abs(goal)>innerWidth*.18)return go(goal<0?1:-1,x);
   dimg.style.transform='';if(x)dimg.animate([{transform:`translateX(${x}px)`},{transform:'none'}],{duration:400,easing:spring.easing});
 };
 dimg.addEventListener('pointerup',drop);dimg.addEventListener('pointercancel',drop);
@@ -335,7 +340,7 @@ function topic(){
 $('about').addEventListener('change',topic);
 function write(v){about(v);$('form').scrollIntoView({behavior:calm?'auto':'smooth'});$('form').elements.nm.focus({preventScroll:true})}
 $('ask').addEventListener('click',()=>write('comm'));
-$('dask').addEventListener('click',()=>{const n=cur;history.replaceState(null,'',location.pathname);from=null;hide();setTimeout(()=>write(n),260)});
+$('dask').addEventListener('click',()=>{if(leaving)return;const n=cur;history.replaceState(null,'',location.pathname);from=null;dlg.addEventListener('close',()=>write(n),{once:true});hide()});
 // One object with everything the visitor wrote; it is sent to /api/message and shows up in the admin page.
 function read(){
   const f=$('form').elements,v=k=>f[k].value.trim(),n=v('phone').replace(/\D/g,'').replace(/^0+/,'');

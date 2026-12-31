@@ -5,10 +5,10 @@ html{font-size:max(100%,min(.42vw + 9.2px,20px));scroll-behavior:smooth;-webkit-
 body{margin:0;background:var(--brown);color:var(--dark);font:400 1.0625rem/1.65 var(--sans)}
 /* ---- opening ---- */
 /* --h is the height of the opening screen, --w the width of the group of three pictures. */
-.hero{--vh:1vh;--h:max(calc(var(--vh)*100),360px);--w:min(44vw,80vh,calc((var(--h) - 128px)/.9));position:relative;height:var(--h);overflow:hidden}
+.hero{--vh:1vh;--h:max(calc(var(--vh)*100),360px);--w:min(44vw,80vh,calc((var(--h) - 140px)/.9));position:relative;height:var(--h);overflow:hidden}
 @supports(height:1svh){.hero{--vh:1svh}}
 .mark{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;transition:transform 1.5s cubic-bezier(.65,0,.2,1)}
-.open .mark{transform:translateX(-21vw) scale(.86)}
+.open .mark{transform:translateX(calc(-1*min(21vw,44vh))) scale(.86)}
 .sun{position:absolute;left:50%;top:50%;width:max(112vh,72vw);aspect-ratio:1;translate:-50% -50%;color:#fff;opacity:.24;pointer-events:none;will-change:rotate}
 .sun g{animation:show 1.1s var(--d) ease-out both}
 h1{position:relative;width:min(46vw,84vh);margin:0;animation:show 1.2s ease-out both}
@@ -18,9 +18,9 @@ h1 svg{display:block;width:100%;aspect-ratio:936/450;overflow:visible;--te:#fff;
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Whole pictures, overlapping a little. Each one is built from its frame, its canvas and its flowers at their own heights.
    Seen straight on they line up into the photo; as soon as the picture turns, the ribbon stands off the canvas. */
-.stack{position:absolute;left:75.5%;top:max(47%,calc(64px + var(--w)*.45));width:var(--w);aspect-ratio:1/.9;translate:-50% -50%}
+.stack{position:absolute;left:min(75.5%,calc(50% + 53vh));top:max(47%,calc(76px + var(--w)*.45));width:var(--w);aspect-ratio:1/.9;translate:-50% -50%}
 .rb{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer;opacity:0;transform:translateX(9vw);transition:transform 1.3s cubic-bezier(.2,.75,.2,1) calc(.6s + var(--i)*.28s),opacity .8s ease-out calc(.6s + var(--i)*.28s);-webkit-tap-highlight-color:transparent}
-.rb:nth-child(1){top:9%;z-index:1}.rb:nth-child(2){top:0;z-index:2}.rb:nth-child(3){top:47%;z-index:3}
+.rb:nth-child(1){z-index:1}.rb:nth-child(2){z-index:2}.rb:nth-child(3){z-index:3}
 .open .rb{opacity:1;transform:none}
 .ready .rb{transition:transform .5s cubic-bezier(.2,.75,.2,1)}
 .ready .rb.on{z-index:4;transform:scale(1.06)}
@@ -45,9 +45,9 @@ h1{width:80vw}.sun{width:min(82vh,170vw)}
 @media(max-aspect-ratio:1/1) and (min-width:701px){.hero{--logo:26vw;--foot:96px;--w:min(88vw,calc((var(--h) - 124px - var(--foot) - var(--logo))/.9))}h1{width:66vw}#line{bottom:max(34px,env(safe-area-inset-bottom))}}
 /* A phone on its side: the line goes under the logo, so the pictures get the whole height. */
 @media(max-height:500px) and (min-aspect-ratio:13/10){
-.hero{--w:min(43vw,calc((var(--h) - 88px)/.9))}
+.hero{--w:min(43vw,calc((var(--h) - 98px)/.9))}
 .open .mark{transform:translate(-22vw,-5vh) scale(.8)}
-.stack{top:calc(68px + var(--w)*.45)}
+.stack{top:calc(76px + var(--w)*.45)}
 #line{right:52vw;font-size:1.4rem;opacity:0;transition:opacity 1s 1s}.open #line{opacity:1}
 }
 @media(max-height:500px) and (min-aspect-ratio:13/10) and (max-width:700px){.hero{--w:min(43vw,calc((var(--h) - 146px)/.9))}#line{bottom:76px;font-size:1.2rem}}
@@ -208,12 +208,12 @@ footer p{margin:0;font-size:.9375rem}
 dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--dark);overflow:hidden}
 dialog::backdrop{background:rgba(30,18,12,.8);animation:show .3s ease-out}
 dialog.bye::backdrop{opacity:0;transition:opacity .28s}
-.view{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 23.75rem}
+.view{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,42vw,23.75rem)}
 .pic{display:grid;place-items:center;padding:36px;min-width:0;min-height:0;overflow:hidden}
 .pic img{display:block;width:min(100%,calc((100vh - 72px)*var(--ar)));aspect-ratio:var(--ar);height:auto;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;background:#e6d8c4;color:transparent;box-shadow:0 30px 70px rgba(0,0,0,.45);transform-origin:0 0}
 @media(hover:hover) and (pointer:fine){.pic img{cursor:zoom-in}.pic.zoom img{cursor:zoom-out;transition:transform .4s var(--ease)}}
 .info,#shut{grid-area:1/2;animation:slide .45s var(--ease)}
-.info{display:flex;flex-direction:column;min-width:0;background:var(--cream);padding:92px 36px 32px;overflow:auto}
+.info{display:flex;flex-direction:column;min-width:0;background:var(--cream);padding:92px 36px 32px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .bye :is(.info,#shut){opacity:0;transform:translateX(40px);transition:opacity .22s,transform .28s}
 /* Every work gets the room of the longest one (measured in site.js), so the card never changes height between works. */
 .tight :is(#said,dl){min-height:0!important}
@@ -232,18 +232,18 @@ dialog.bye::backdrop{opacity:0;transition:opacity .28s}
 #shut{z-index:2;place-self:start end;margin:20px max(20px,env(safe-area-inset-right)) 0 0}
 @keyframes slide{from{transform:translateX(60px);opacity:0}}
 
-@media(max-width:900px){.top{--side:20px;column-gap:10px}.nav a{padding:0 13px}}
+@media(max-width:900px){.top{--side:20px;column-gap:10px}.nav a{padding:0 13px}.pic{padding:24px 20px}}
 /* On short screens and phones the arrows stand on both sides of the button. That row and the price stay in view if a long text scrolls. */
 @media(max-height:760px),(max-width:640px),(max-width:860px) and (max-aspect-ratio:1/1){
-.info{padding:28px 32px 0}.info :is(#said,.tall){padding-right:48px}#shut{margin-top:16px}
+.info{padding:28px clamp(24px,3vw,32px) 0}.info h2{padding-right:48px}#shut{margin-top:16px}
 .info h2{font-size:1.45rem}.info dl{margin:14px 0 6px}
 .info .price{position:sticky;z-index:1;bottom:calc(64px + max(18px,env(safe-area-inset-bottom)));margin:auto 0 0;padding-top:8px;background:var(--cream)}
 .act{position:sticky;z-index:1;bottom:0;display:flex;align-items:center;gap:10px;padding:14px 0 max(18px,env(safe-area-inset-bottom));background:var(--cream)}
-.step{display:contents}#dn{display:none}.act .btn{order:1;flex:1;min-width:0;padding:0 12px;font-size:.9375rem}#next{order:2}
+.step{display:contents}#dn{display:none}.act .btn{order:1;flex:1;min-width:0;padding:0 8px;font-size:.9375rem}#next{order:2}
 }
 /* A phone on its side: smaller margins, the same two columns. */
 @media(max-height:560px) and (min-aspect-ratio:13/10){
-.view{grid-template-columns:minmax(0,1fr) minmax(300px,46%)}
+.view{grid-template-columns:minmax(0,1fr) minmax(min(340px,54%),46%)}
 .pic{padding:16px 20px 16px max(20px,env(safe-area-inset-left))}
 .info{padding:22px max(24px,env(safe-area-inset-right)) 0 24px}
 }
@@ -278,7 +278,7 @@ dialog.bye::backdrop{opacity:0;transition:opacity .28s}
 .wh h2,.fl{width:100%}
 /* The panel is a sheet at the bottom of the screen, above the menu, with the page dimmed behind it. */
 .wh:has(.fp:not([hidden])){z-index:30}
-.fp{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom));width:auto;max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain;grid-template-columns:none;gap:18px;padding:22px 16px;border-radius:28px;background:#FBF4EA;box-shadow:0 0 0 100vmax rgba(43,26,18,.42);animation:rise .38s var(--ease)}
+.fp{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom));width:auto;max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;grid-template-columns:none;gap:18px;padding:22px 16px;border-radius:28px;background:#FBF4EA;box-shadow:0 0 0 100vmax rgba(43,26,18,.42);animation:rise .38s var(--ease)}
 .fo{min-height:42px;padding:0 12px}.fo small{display:none}
 @keyframes rise{from{transform:translateY(60%);opacity:0}}
 .work b{margin-top:10px;font-size:1rem}.work small{font-size:.875rem}
@@ -287,6 +287,7 @@ footer{padding-bottom:110px}
 @media(max-width:385px){.nav a{padding:0 9px}}
 @media(max-width:350px){.callpop{right:-60px;transform-origin:calc(100% - 82px) -10px}}
 @media(max-width:340px){.nav a{padding:0 7px;font-size:.8125rem}}
+@media(max-width:310px){.top{--side:10px}.nav a{padding:0 4px;font-size:.75rem}h2{font-size:1.55rem;overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sun g,h1,#line,.js .work.seen :is(.im,.tt),.info,.callpop,.fp,.js .work .im::after,.bloom :is(g,circle){animation:none}.mark,.rb,.ready .rb,.ly,.nav .dot,.home,.js .steps li:nth-child(n),.js .steps li:nth-child(n)>*,.js .steps li:nth-child(n)::before,.js .steps li:nth-child(n)::after{transition:none}.js .rv,.js .steps li>*{transform:none}.js .comm .bg{scale:1;transition:none}}
 .nosize>dt:nth-of-type(2),.nosize>#ds{display:none}
 @media print{.js .rv,.js .work>*,.js .work img,.js .steps li>*{opacity:1!important;transform:none!important;animation:none!important}.top{display:none}}

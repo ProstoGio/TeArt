@@ -4,6 +4,7 @@ import depth from '../data/depth.json'
 import { formatPrice } from '../lib/format'
 import { photo, sizedUrl, srcSet } from '../lib/images'
 import { TAG_GROUPS, TAGS, type Lang, type Localized, type PublicData, type Tag, type TagGroup, type TextKey, type Work } from '../lib/schema'
+import { places } from './places'
 
 /* Builds the public page: page.html is the layout, site.css and site.js go inside it, and the
    {{…}} marks are filled with what the owner saved. Everything from the database is escaped. */
@@ -70,20 +71,16 @@ export function filters(works: Work[]) {
   return `<div class="fl" id="fl"><button class="fb" id="fb" type="button" aria-expanded="false" aria-controls="fp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fbt">${both('ფილტრი', 'Filter')}</span></button><button class="fb fx" id="fx" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="fp" id="fp" role="group" hidden>${panel.join('')}</div></div>`
 }
 
-/* The three overlapping pictures. Each place has a fixed area, so a photo of any shape fits:
-   the first hangs from the left edge, the other two from the right. */
-const PLACES = [{ area: 0.28844, left: 0 }, { area: 0.28529, right: 1 }, { area: 0.27348, right: 0.98 }]
 /* Heights in depth.json are thousandths of the width of the whole group. The parts were cut out by hand
    (public/img/depth): the canvas with the flowers taken off it, the frame, and the flowers in two to four heights. */
 type Layer = { id: string; z: number; width: number; height: number; left: number; top: number; size: number; origin: number[] }
 type Depth = { src: string; width: number; height: number; layers: Layer[] }
 
 export function hero(works: Work[]) {
+  const spots = places(works.map(ratio))
   return works
     .map((w, i) => {
-      const place = PLACES[i]
-      const width = Math.min(0.62, Math.sqrt(place.area * ratio(w)))
-      const left = place.left ?? place.right! - width
+      const { x, y, w: width } = spots[i]
       // The same widths as --w in site.css.
       const sizes = (part: number) => `(max-aspect-ratio:1/1) calc(min(92vw, 111vh - 35vw - 283px)*${(width * part).toFixed(3)}), calc(min(44vw, 80vh)*${(width * part).toFixed(3)})`
       const img = (cls: string, src: string, set: string, p: { width: number; height: number }, part: number, style = '') =>
@@ -95,7 +92,7 @@ export function hero(works: Work[]) {
       }
       const layer = (l: Layer) => piece('ly', l.id, l, l.size / 100, `left:${l.left}%;top:${l.top}%;width:${l.size}%;--z:${l.z};transform-origin:${l.origin[0]}% ${l.origin[1]}%`)
       const card = cut ? piece('ph', '0', cut, 1) + cut.layers.map(layer).join('') : img('ph', sizedUrl(w.image!, 1200), srcSet(w.image!), w.image!, 1)
-      return `<button class="rb" type="button" style="--i:${i};left:${(left * 100).toFixed(1)}%;width:${(width * 100).toFixed(1)}%"><span class="card">${card}</span></button>`
+      return `<button class="rb" type="button" style="--i:${i};left:${(x * 100).toFixed(1)}%;top:${(y / 0.009).toFixed(1)}%;width:${(width * 100).toFixed(1)}%"><span class="card">${card}</span></button>`
     })
     .join('')
 }

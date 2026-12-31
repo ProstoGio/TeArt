@@ -7,6 +7,7 @@ import { adminDict } from '@/lib/i18n/admin'
 import imageLoader from '@/lib/image-loader'
 import { photo, SIZES, srcSet, THUMB } from '@/lib/images'
 import { changesBetween, settingsSchema, TEXT_KEYS, withChanges, workSchema } from '@/lib/schema'
+import { cross, places } from '@/site/places'
 import { filters, hero, more, parts, renderPage, wall } from '@/site/render'
 
 vi.mock('server-only', () => ({}))
@@ -71,6 +72,19 @@ describe('public page', () => {
     const tall = { ...works()[0], image: { publicId: 'teart/works/x-1', version: 5, width: 1000, height: 2000 } }
     expect(hero([tall, tall, tall])).toContain('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1200,h_1200/v5/teart/works/x-1')
     expect(render(site(), [])).toContain('"works":[]')
+  })
+  it('finds room for one, two or three top pictures of any shape', () => {
+    const [tall, wide, strip] = [0.72, 1.33, 2.83]
+    for (const shapes of [[tall, wide, 1.2], [tall, tall, tall], [wide, wide, wide], [wide, tall, strip], [strip, tall, tall], [tall, tall], [strip, tall], [tall], [strip]]) {
+      const spots = places(shapes)
+      expect(spots).toHaveLength(shapes.length)
+      for (const a of spots) {
+        expect(Math.min(a.x, a.y)).toBeGreaterThanOrEqual(0)
+        expect(Math.max(a.x + a.w, (a.y + a.h) / 0.9)).toBeLessThanOrEqual(1.01)
+        for (const b of spots) if (a !== b) expect(cross(a, b)).toBeLessThan(0.16)
+      }
+    }
+    expect(places([])).toEqual([])
   })
   it('shows the cut photo in place of the uploaded one, and leaves other photos alone', () => {
     const [uploaded, cut] = Object.entries(photos)[0]
