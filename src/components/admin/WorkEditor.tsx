@@ -48,7 +48,8 @@ export function WorkEditor({ work, rev, works, onClose }: { work: Work | null; r
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
   const close = () => {
-    dialog.current?.close()
+    if (!dialog.current) return // Closed while a save was still on its way: another editor may be open by now.
+    dialog.current.close()
     onClose()
   }
   const requestClose = async () => {

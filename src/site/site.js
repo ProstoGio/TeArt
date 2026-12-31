@@ -86,7 +86,7 @@ function tilt(){
     }
     if(still){cancelAnimationFrame(run);run=0}
   }
-  wake=()=>{if(!run){was=performance.now();run=requestAnimationFrame(step)}};wake();
+  wake=()=>{if(!run&&heroSeen&&!dlg.open){was=performance.now();run=requestAnimationFrame(step)}};wake();
   dlg.addEventListener('close',()=>wake());
 }
 
@@ -110,7 +110,7 @@ function dot(){
   all('a',nav).forEach(x=>x===a?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
   d.style.opacity=a?1:0;if(a){d.style.width=a.offsetWidth+'px';d.style.transform=`translateX(${a.offsetLeft}px)`}
 }
-new IntersectionObserver(([e])=>{heroSeen=e.isIntersecting;if(heroSeen)wake();document.body.classList.toggle('past',e.intersectionRatio<.35)},{threshold:[0,.35]}).observe(hero);
+new IntersectionObserver(es=>{const e=es[es.length-1];heroSeen=e.isIntersecting;if(heroSeen)wake();document.body.classList.toggle('past',e.intersectionRatio<.35)},{threshold:[0,.35]}).observe(hero);
 const spy=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)here=e.target.id==='hero'?null:e.target.id}dot()},{rootMargin:'-45% 0px -54% 0px'});
 ['hero','works','commission','contact'].forEach(i=>spy.observe($(i)));
 addEventListener('resize',dot);document.fonts&&document.fonts.addEventListener('loadingdone',dot);
@@ -122,7 +122,7 @@ all('.work img').forEach(i=>{const ok=()=>i.parentNode.classList.add('ok');if(i.
 const wallBox=document.querySelector('.wall');
 // Every way of breaking the works into rows is weighed; the one whose rows come closest to the ideal height wins.
 function rowsOf(ars,W,gap){
-  const H=188+.137*W,max=W<480?2:W<760?3:4,tall=H*1.45,cost=[0],from=[0],rows=[];
+  const H=Math.max(188+.137*W,.285*W),max=W<480?2:W<760?3:4,tall=H*1.45,cost=[0],from=[0],rows=[];
   for(let j=1;j<=ars.length;j++){
     cost[j]=Infinity;
     for(let i=j-1,sum=0;i>=0&&j-i<=max;i--){
@@ -139,12 +139,12 @@ function arrange(){
     const list=[...part.children],ars=list.map(c=>art(c.dataset.w).ar),{rows,tall}=rowsOf(ars,W,gap);
     for(const [i,j] of rows){
       // A row that would grow too tall (one upright picture left over) keeps a sensible height and ends early.
-      const sum=ars.slice(i,j).reduce((x,y)=>x+y,0),gaps=j-i-1,h=(W-gaps*gap)/sum,fit=h<=tall;
+      const sum=ars.slice(i,j).reduce((x,y)=>x+y,0),gaps=j-i-1,h=(W-gaps*gap)/sum,fit=h<=tall*1.2;
       list.slice(i,j).forEach((c,k)=>{
         const ar=ars[i+k];
         c.style.width=fit?`calc((100% - ${gaps}*var(--gx))*${(ar/sum).toFixed(5)} - .1px)`:(ar*tall).toFixed(1)+'px';
         c.style.marginRight=!fit&&k===gaps?`calc(100% - ${gaps}*var(--gx) - ${(sum*tall+.5).toFixed(1)}px)`:'';
-        c.style.setProperty('--k',k);c.querySelector('img').sizes=Math.ceil(ar*Math.min(h,tall))+'px';
+        c.style.setProperty('--k',k);c.querySelector('img').sizes=Math.ceil(ar*(fit?h:tall))+'px';
       });
     }
   }
@@ -174,7 +174,7 @@ function glide(change){
 const fl=$('fl'),fb=$('fb'),fx=$('fx'),fp=$('fp'),more=$('more');
 const sheet=matchMedia('(max-width:700px)'); // on phones the panel is a sheet over the page
 let picked=order; // the works on show, in order
-const panel=(o,focus)=>{fp.hidden=!o;fb.setAttribute('aria-expanded',o);if(o&&!sheet.matches)fp.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});if(focus)fb.focus({preventScroll:true})};
+const panel=(o,focus)=>{fp.hidden=!o;fl.parentNode.classList.toggle('up',o);fb.setAttribute('aria-expanded',o);if(o&&!sheet.matches)fp.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});if(focus)fb.focus({preventScroll:true})};
 function filter(f){
   const b=fp.querySelector(`[data-f="${f}"]`),any=f!=='all';
   all('.fo',fp).forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -251,27 +251,30 @@ function hide(){
   const done=()=>{dlg.close();dimg.getAnimations().forEach(a=>a.cancel())};
   const ms=calm?150:near?380:220;ended(dimg.animate(end,{duration:ms,easing:spring.easing,fill:'forwards'}),ms).then(done);
 }
-const shut=()=>history.state&&history.state.w?history.back():hide();
-addEventListener('popstate',()=>{const n=location.hash.slice(1);order.includes(n)?dlg.open?fill(n):open(n,null,false):hide()});
+// A second press must not go back twice: that would leave the site.
+let gone=-1e9;
+const shut=()=>{if(!(history.state&&history.state.w))return hide();if(performance.now()-gone>600){gone=performance.now();history.back()}};
+addEventListener('popstate',()=>{gone=-1e9;const n=location.hash.slice(1);order.includes(n)?dlg.open?fill(n):open(n,null,false):hide()});
 dlg.addEventListener('cancel',e=>{e.preventDefault();shut()});
 // Also runs when the browser closes the card by itself (Android's Back before the first tap).
-dlg.addEventListener('close',()=>{leaving=false;document.documentElement.style.overflow='';if(history.state&&history.state.w)history.replaceState(null,'',location.pathname)});
+dlg.addEventListener('close',()=>{leaving=false;to=null;document.documentElement.style.overflow='';if(history.state&&history.state.w)history.replaceState(null,'',location.pathname)});
 $('shut').addEventListener('click',shut);
 cards.forEach(c=>c.addEventListener('click',()=>open(c.dataset.w,c.querySelector('.im'))));
+let to=null; // the work on its way in: a quick second press moves on by one more
 function go(d,x=0){
-  const n=ring[(ring.indexOf(cur)+d+ring.length)%ring.length],w=innerWidth;
-  const swap=()=>{fill(n);history.replaceState({w:n},'','#'+n);dimg.style.transform='';if(!calm)dimg.animate([{transform:`translateX(${d*w*.35}px)`,opacity:0},{transform:'none',opacity:1}],{duration:340,easing:spring.easing})};
-  if(calm)return swap();
+  const busy=to,w=innerWidth;to=ring[(ring.indexOf(to||cur)+d+ring.length)%ring.length];
+  const swap=()=>{const n=to;if(!n)return;to=null;fill(n);history.replaceState({w:n},'','#'+n);dimg.style.transform='';if(!calm)dimg.animate([{transform:`translateX(${d*w*.35}px)`,opacity:0},{transform:'none',opacity:1}],{duration:340,easing:spring.easing})};
+  if(calm)return swap();if(busy)return;
   ended(dimg.animate([{transform:`translateX(${x}px)`,opacity:1},{transform:`translateX(${-d*w*.45+x*.3}px)`,opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'}),150).then(()=>{if(leaving||!dlg.open)return;dimg.getAnimations().forEach(a=>a.cancel());swap()});
 }
 $('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
-dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+dlg.addEventListener('keydown',e=>{if(e.repeat&&to)return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 // Swipe: the picture stays under the finger; how fast it is let go decides whether it changes.
 let drag=null,mouse=false,moved=false;
 dimg.addEventListener('pointerdown',e=>{moved=false;mouse=e.pointerType==='mouse';if(leaving||zoom||!e.isPrimary||e.button||pinched())return;dimg.getAnimations().forEach(a=>a.finish());dimg.setPointerCapture(e.pointerId);drag={x:e.clientX,p:[[e.clientX,e.timeStamp]]}});
 dimg.addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;drag.p.push([e.clientX,e.timeStamp]);if(drag.p.length>5)drag.p.shift();dimg.style.transform=`translateX(${e.clientX-drag.x}px)`});
 const drop=e=>{
-  if(!drag||!e.isPrimary)return;const x=e.clientX-drag.x,a=drag.p.find(p=>e.timeStamp-p[1]<120),v=a?(e.clientX-a[0])/Math.max(16,e.timeStamp-a[1])*1000:0;drag=null;moved=Math.abs(x)>4;
+  if(!drag||!e.isPrimary)return;const end=e.type==='pointerup'?e.clientX:drag.p[drag.p.length-1][0],x=end-drag.x,a=drag.p.find(p=>e.timeStamp-p[1]<120),v=a?(end-a[0])/Math.max(16,e.timeStamp-a[1])*1000:0;drag=null;moved=Math.abs(x)>4;
   const goal=x+v*.12;
   if(e.type==='pointerup'&&Math.abs(x)>14&&Math.abs(goal)>innerWidth*.18)return go(goal<0?1:-1,x);
   dimg.style.transform='';if(x)dimg.animate([{transform:`translateX(${x}px)`},{transform:'none'}],{duration:400,easing:spring.easing});
@@ -288,7 +291,7 @@ function unzoom(){
   if(!calm)dimg.animate([{transform:was},{transform:'none'}],spring);
 }
 pic.addEventListener('click',e=>{
-  if(zoom)return unzoom();if(e.target!==dimg)return shut();if(!mouse||moved)return;
+  if(leaving)return;if(zoom)return unzoom();if(e.target!==dimg)return shut();if(!mouse||moved)return;
   const b=dimg.getBoundingClientRect();zoom={b,k:Math.max(2,Math.min(3,1800/Math.max(b.width,b.height)))};pic.classList.add('zoom');aim(e);
 });
 pic.addEventListener('pointermove',e=>zoom&&aim(e));pic.addEventListener('pointerleave',unzoom);addEventListener('resize',unzoom);
@@ -341,9 +344,11 @@ $('about').addEventListener('change',topic);
 function write(v){about(v);$('form').scrollIntoView({behavior:calm?'auto':'smooth'});$('form').elements.nm.focus({preventScroll:true})}
 $('ask').addEventListener('click',()=>write('comm'));
 $('dask').addEventListener('click',()=>{if(leaving)return;const n=cur;history.replaceState(null,'',location.pathname);from=null;dlg.addEventListener('close',()=>write(n),{once:true});hide()});
+// In these countries (Italy, San Marino, Ivory Coast, Benin, Congo) the first 0 is dialled from abroad too.
+const zero=()=>/^(39|378|225|229|242)$/.test(dial());
 // One object with everything the visitor wrote; it is sent to /api/message and shows up in the admin page.
 function read(){
-  const f=$('form').elements,v=k=>f[k].value.trim(),n=v('phone').replace(/\D/g,'').replace(/^0+/,'');
+  const f=$('form').elements,v=k=>f[k].value.trim(),n=v('phone').replace(/\D/g,'').replace(zero()?'':/^0+/,'');
   return {name:v('nm'),phone:n&&'+'+dial()+n,country:country.value,email:v('mail'),social:v('soc').replace(/^@$/,''),about:f.about.value,message:v('msg'),lang:L,website:v('website'),elapsedMs:Math.round(performance.now()-born)};
 }
 function wrong(d){
@@ -360,12 +365,15 @@ $('form').addEventListener('submit',e=>{
   // What to fix is written right under the field it is about.
   const x=bad&&f[bad[0]],note=$('note');note.className='';
   if(!bad)e.target.append(note);
-  else{(x.closest('.two')||x.closest('.field')||x.closest('label')).after(note);x.setAttribute('aria-invalid','true');say(note,bad[1]);return x.focus()}
+  else{const two=x.closest('.two'),cell=x.closest('.field')||x.closest('label');(two&&cell.offsetWidth<two.offsetWidth*.7?two:cell).after(note);x.setAttribute('aria-invalid','true');say(note,bad[1]);return x.focus()}
   send(e.target);
 });
 let sending=false;const born=performance.now();
+// What became of the message must not stay hidden below the screen or under the menu.
+const reveal=()=>$('note').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
 async function send(form){
-  if(sending)return;sending=true;say($('note'),'f.sending');
+  if(sending)return;sending=true;say($('note'),'f.sending');reveal();
+  await wait(3100-(performance.now()-born)); // the server takes anything quicker than 3 seconds for a robot
   let error='fail';
   const stop=new AbortController(),late=setTimeout(()=>stop.abort(),20000);
   try{
@@ -375,13 +383,13 @@ async function send(form){
   clearTimeout(late);sending=false;
   if(!error){form.reset();countries();about('comm')}
   say($('note'),!error?'f.ok':{unavailable:'n.off',limit:'n.limit',invalid:'n.bad'}[error]||'n.fail');
-  if(!error)thank();
+  if(!error)thank();reveal();
 }
 $('form').addEventListener('input',e=>{if(e.target.hasAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');$('note').textContent='';$('form').append($('note'))}});
 // A small flower opens beside the thanks.
 function thank(){
   const note=$('note'),box=document.createElement('span');note.className='sent';
-  box.innerHTML='<svg class="bloom" viewBox="-190 -190 380 380" aria-hidden="true">'+[...Array(10)].map((_,i)=>`<g style="--n:${i}"><use href="#pt" transform="rotate(${i*36}) translate(0 -96) scale(.62) rotate(60.6) translate(-391 -331)"/></g>`).join('')+'<circle r="26"/></svg>';
+  box.innerHTML='<svg class="bloom" viewBox="-252 -252 504 504" aria-hidden="true">'+[...Array(10)].map((_,i)=>`<g style="--n:${i}"><use href="#pt" transform="rotate(${i*36}) translate(0 -96) scale(.62) rotate(60.6) translate(-391 -331)"/></g>`).join('')+'<circle r="26"/></svg>';
   note.prepend(box.firstChild);
 }
 

@@ -8,6 +8,7 @@ import {
   useId,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react'
 import { ADMIN_LANG_COOKIE, adminDict, type AdminDict } from '@/lib/i18n/admin'
@@ -216,6 +217,16 @@ export function BiField({
   )
 }
 
+/** Shows the field a problem is about. Without changing the address: an open editor would take that for the phone's Back. */
+function goToField(e: ReactMouseEvent<HTMLAnchorElement>) {
+  e.preventDefault()
+  const field = document.getElementById(e.currentTarget.hash.slice(1))
+  if (!field) return
+  field.scrollIntoView({ block: 'center' })
+  const control = field.matches('input, select, textarea') ? field : field.querySelector<HTMLElement>('button')
+  control?.focus({ preventScroll: true })
+}
+
 /** Focusable list of problems at the top of a form, linking to each field. */
 export function ErrorSummary({ errors, title }: { errors: FieldErrors; title: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -232,7 +243,9 @@ export function ErrorSummary({ errors, title }: { errors: FieldErrors; title: Re
       <ul>
         {entries.map(([key, message]) => (
           <li key={key}>
-            <a href={`#f-${key.replaceAll('.', '-')}`}>{message}</a>
+            <a href={`#f-${key.replaceAll('.', '-')}`} onClick={goToField}>
+              {message}
+            </a>
           </li>
         ))}
       </ul>

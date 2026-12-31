@@ -102,9 +102,9 @@ export function AdminsManager({ admins, myUid }: { admins: AdminRow[]; myUid: st
       <form className="sect" style={{ marginTop: '1.25rem' }} onSubmit={onInvite} noValidate>
         <h3>{tx.admins.addTitle}</h3>
         <div className="field">
-          <label htmlFor="f-email">{tx.admins.email}</label>
+          <label htmlFor="f-admin-email">{tx.admins.email}</label>
           <input
-            id="f-email"
+            id="f-admin-email"
             type="email"
             inputMode="email"
             autoComplete="off"
@@ -112,10 +112,10 @@ export function AdminsManager({ admins, myUid }: { admins: AdminRow[]; myUid: st
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? 'f-email-err' : undefined}
+            aria-describedby={error ? 'f-admin-email-err' : undefined}
           />
           {error && (
-            <p className="ferr" id="f-email-err">
+            <p className="ferr" id="f-admin-email-err">
               {error}
             </p>
           )}
