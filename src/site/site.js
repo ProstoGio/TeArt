@@ -61,7 +61,7 @@ function label(){
 rbs.forEach((r,i)=>{
   // Until it has faded in nobody can point at it, press it or reach it with the keyboard.
   r.inert=true;r.addEventListener('transitionend',()=>{r.inert=false},{once:true});
-  const set=v=>{on=v;label()};
+  const set=v=>{if(v!==on){on=v;label()}};
   r.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&set(i));
   r.addEventListener('pointerleave',()=>set(-1));
   r.addEventListener('focus',()=>r.matches(':focus-visible')&&set(i));
