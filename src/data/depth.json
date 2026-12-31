@@ -1,65 +1,36 @@
 {
- "/img/white-blossom.webp": {
-  "src": "/img/depth/white-blossom.webp",
-  "width": 1027,
-  "height": 1400,
+ "/img/works/white-blossom-1800.webp": {
+  "src": "/img/depth/white-blossom",
+  "width": 857,
+  "height": 1200,
   "layers": [
-   {
-    "src": "/img/depth/blo1.webp",
-    "width": 734,
-    "height": 576,
-    "style": "left:0.00%;top:12.60%;width:100.00%;--z:26"
-   },
-   {
-    "src": "/img/depth/blo2.webp",
-    "width": 364,
-    "height": 310,
-    "style": "left:21.66%;top:35.30%;width:49.59%;--z:54"
-   },
-   {
-    "src": "/img/depth/blo3.webp",
-    "width": 174,
-    "height": 179,
-    "style": "left:17.17%;top:76.40%;width:23.71%;--z:40"
-   }
+   { "id": "f", "z": 22, "width": 857, "height": 1200, "left": 0.0, "top": 0.0, "size": 100.0, "origin": [50.0, 50.0] },
+   { "id": "1", "z": 12, "width": 510, "height": 730, "left": 20.537, "top": 21.083, "size": 59.51, "origin": [49.51, 47.534] },
+   { "id": "2", "z": 28, "width": 669, "height": 971, "left": 10.968, "top": 10.583, "size": 78.063, "origin": [50.0, 48.713] },
+   { "id": "3", "z": 50, "width": 632, "height": 968, "left": 11.902, "top": 9.083, "size": 73.746, "origin": [51.661, 50.723] }
   ]
  },
- "/img/sunflowers.webp": {
-  "src": "/img/depth/sunflowers.webp",
-  "width": 1400,
-  "height": 1039,
+ "/img/works/sunflowers-1800.webp": {
+  "src": "/img/depth/sunflowers",
+  "width": 1200,
+  "height": 889,
   "layers": [
-   {
-    "src": "/img/depth/sun1.webp",
-    "width": 697,
-    "height": 467,
-    "style": "left:10.00%;top:3.50%;width:69.70%;--z:26"
-   },
-   {
-    "src": "/img/depth/sun2.webp",
-    "width": 360,
-    "height": 331,
-    "style": "left:43.60%;top:21.83%;width:36.00%;--z:54"
-   }
+   { "id": "1", "z": 14, "width": 1200, "height": 841, "left": 0.0, "top": 5.174, "size": 100.0, "origin": [50.0, 47.384] },
+   { "id": "2", "z": 30, "width": 1200, "height": 741, "left": 0.0, "top": 1.8, "size": 100.0, "origin": [50.0, 57.827] },
+   { "id": "3", "z": 48, "width": 465, "height": 365, "left": 9.917, "top": 13.161, "size": 38.75, "origin": [103.441, 89.726] },
+   { "id": "4", "z": 66, "width": 430, "height": 396, "left": 43.417, "top": 20.472, "size": 35.833, "origin": [18.372, 66.288] }
   ]
  },
- "/img/hydrangea.webp": {
-  "src": "/img/depth/hydrangea.webp",
-  "width": 1400,
-  "height": 996,
+ "/img/works/hydrangea-1800.webp": {
+  "src": "/img/depth/hydrangea",
+  "width": 1200,
+  "height": 915,
   "layers": [
-   {
-    "src": "/img/depth/hyd1.webp",
-    "width": 678,
-    "height": 527,
-    "style": "left:26.90%;top:0.00%;width:67.80%;--z:26"
-   },
-   {
-    "src": "/img/depth/hyd2.webp",
-    "width": 296,
-    "height": 313,
-    "style": "left:39.90%;top:29.40%;width:29.60%;--z:54"
-   }
+   { "id": "f", "z": 22, "width": 1200, "height": 915, "left": 0.0, "top": 0.0, "size": 100.0, "origin": [50.0, 50.0] },
+   { "id": "1", "z": 14, "width": 989, "height": 711, "left": 8.5, "top": 10.492, "size": 82.417, "origin": [50.354, 50.844] },
+   { "id": "2", "z": 30, "width": 916, "height": 624, "left": 13.167, "top": 10.383, "size": 76.333, "origin": [48.253, 58.093] },
+   { "id": "3", "z": 52, "width": 759, "height": 621, "left": 25.25, "top": 20.219, "size": 63.25, "origin": [39.13, 43.881] },
+   { "id": "4", "z": 64, "width": 659, "height": 543, "left": 28.083, "top": 25.137, "size": 54.917, "origin": [39.909, 41.897] }
   ]
  }
 }

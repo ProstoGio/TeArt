@@ -92,278 +92,406 @@
     {
       "id": "sunflowers",
       "name": {
-        "ka": "მზესუმზირები კალათში",
-        "en": "Sunflowers in a basket"
+        "ka": "მზესუმზირები და გვირილები",
+        "en": "Sunflowers and Chamomiles"
       },
       "desc": {
-        "ka": "სამი მზესუმზირა და გვირილები წნულ კალათში. ფურცლები ოქროსფერი ატლასის ლენტითაა ნაქარგი.",
-        "en": "Three sunflowers and daisies in a woven basket, petals stitched from golden satin ribbon."
+        "ka": "შესრულებულია მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "using the 3D satin ribbon embroidery technique"
       },
-      "size": "50 × 37",
-      "price": 900,
+      "size": "42 × 33",
+      "price": 120,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/sunflowers.webp",
-        "width": 1400,
-        "height": 1039
+        "publicId": "/img/works/sunflowers-1800.webp",
+        "width": 1800,
+        "height": 1333
       },
       "heroSlot": 2,
-      "tags": ["popular", "gift", "summer", "daisies", "basket", "birthday"],
+      "tags": [
+        "popular",
+        "gift",
+        "summer",
+        "daisies",
+        "basket",
+        "birthday"
+      ],
       "order": 1
     },
     {
       "id": "white-blossom",
       "name": {
-        "ka": "თეთრი ყვავილობა",
-        "en": "White blossom"
+        "ka": "ბროწეულები და საპოვნელები",
+        "en": "Pomegranates and flowers named \"Forget-Me-Not\""
       },
       "desc": {
-        "ka": "თეთრი და ვარდისფერი ყვავილობა კობალტისფერ ლარნაკში.",
-        "en": "White and pink blossom in a cobalt vase."
+        "ka": "შესრულებულია მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით). აგრეთვე გამოყენებულია წითელი ბისერები",
+        "en": "using a 3D embroidery technique (with satin ribbons). Red beads have also been used."
       },
-      "size": "30 × 40",
-      "price": 680,
+      "size": "30 × 42",
+      "price": 130,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/white-blossom.webp",
-        "width": 1027,
-        "height": 1400
+        "publicId": "/img/works/white-blossom-1800.webp",
+        "width": 1285,
+        "height": 1800
       },
       "heroSlot": 1,
-      "tags": ["popular", "spring", "lilac", "vase", "wedding"],
+      "tags": [
+        "popular",
+        "summer",
+        "wedding"
+      ],
       "order": 2
     },
     {
       "id": "rose-dancer",
       "name": {
-        "ka": "ვარდების მოცეკვავე",
-        "en": "The rose dancer"
+        "ka": "ვარდები ბოკალში",
+        "en": "Roses in a Glass"
       },
       "desc": {
-        "ka": "მოცეკვავე, რომლის კაბაც წითელი ლენტის ვარდების ნამგალად იქცევა.",
-        "en": "A dancer whose skirt turns into a crescent of red ribbon roses."
+        "ka": "შესრულებულია მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "using the 3D satin ribbon embroidery technique"
       },
-      "size": "40 × 40",
-      "price": 950,
+      "size": "25 × 33",
+      "price": 80,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/rose-dancer.webp",
-        "width": 1367,
-        "height": 1400
+        "publicId": "/img/works/rose-dancer-1800.webp",
+        "width": 1332,
+        "height": 1800
       },
       "heroSlot": null,
-      "tags": ["gift", "roses", "people", "birthday", "march8"],
+      "tags": [
+        "gift",
+        "roses",
+        "people",
+        "birthday",
+        "march8"
+      ],
       "order": 3
     },
     {
       "id": "poppy",
       "name": {
-        "ka": "წითელი ყაყაჩო",
-        "en": "A red poppy"
+        "ka": "თეთრი საკურა",
+        "en": "white Sakura"
       },
       "desc": {
-        "ka": "ერთი დიდი ყაყაჩო ველური გვირილების თავზე.",
-        "en": "One large poppy rising over wild chamomile."
+        "ka": "შესრულებულია მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "using the 3D satin ribbon embroidery technique"
       },
       "size": "30 × 45",
-      "price": 520,
+      "price": 120,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/poppy.webp",
-        "width": 924,
-        "height": 1400
+        "publicId": "/img/works/poppy-1800.webp",
+        "width": 1800,
+        "height": 1274
       },
       "heroSlot": null,
-      "tags": ["new", "summer", "daisies"],
+      "tags": [
+        "new",
+        "summer",
+        "daisies"
+      ],
       "order": 4
     },
     {
       "id": "hydrangea",
       "name": {
-        "ka": "ვარდისფერი ჰორტენზიები",
-        "en": "Pink hydrangeas"
+        "ka": "ნარცისები, საპოვნელები და გვირილები",
+        "en": "Narcissus, Forget-Me-Not and Chamomiles"
       },
       "desc": {
-        "ka": "ჰორტენზიის მრგვალი ყვავილედები ფერმკრთალ ფაიფურის თასში.",
-        "en": "Round heads of pink hydrangea in a pale porcelain bowl."
+        "ka": "გაზაფხულის თაიგული – შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "Spring Bouquet – using the technique of dimensional embroidery (with satin ribbons)"
       },
-      "size": "50 × 35",
-      "price": 820,
+      "size": "42 × 35",
+      "price": 200,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/hydrangea.webp",
-        "width": 1400,
-        "height": 996
+        "publicId": "/img/works/hydrangea-1800.webp",
+        "width": 1800,
+        "height": 1372
       },
       "heroSlot": 3,
-      "tags": ["popular", "summer", "vase", "birthday", "wedding"],
+      "tags": [
+        "popular",
+        "gift",
+        "spring",
+        "basket",
+        "birthday",
+        "wedding"
+      ],
       "order": 5
     },
     {
       "id": "spring-basket",
       "name": {
-        "ka": "გაზაფხულის კალათა",
-        "en": "Spring basket"
+        "ka": "ყვავილები ქილაში",
+        "en": "Flowers in a glass"
       },
       "desc": {
-        "ka": "იასამანი, მიმოზა, გვირილები და ვარდები წნულ კალათში.",
-        "en": "Lilac, mimosa, daisies and roses heaped in a wicker basket."
+        "ka": "ჰორტენზიები და ასკილის ვარდები – შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "Hydrangeas and wild roses – using a 3D embroidery technique (with satin ribbons)"
       },
-      "size": "30 × 40",
-      "price": 780,
+      "size": "25 × 32",
+      "price": 80,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/spring-basket.webp",
-        "width": 1050,
-        "height": 1400
+        "publicId": "/img/works/spring-basket-1800.webp",
+        "width": 1362,
+        "height": 1800
       },
       "heroSlot": null,
-      "tags": ["gift", "spring", "roses", "lilac", "daisies", "basket", "march8"],
+      "tags": [
+        "popular",
+        "gift",
+        "spring",
+        "summer",
+        "autumn",
+        "roses",
+        "lilac",
+        "daisies",
+        "basket",
+        "march8"
+      ],
       "order": 6
     },
     {
       "id": "lilac-jar",
       "name": {
-        "ka": "იასამანი მინის ქილაში",
-        "en": "Lilac in a glass jar"
+        "ka": "შემოდგომის სიმდიდრე",
+        "en": "The Riches of Autumn"
       },
       "desc": {
-        "ka": "ორი ელფერის იასამანი ატლასის ფოთლებით, მუქ მწვანე ჩარჩოში.",
-        "en": "Two shades of lilac with satin leaves, in a deep green frame."
+        "ka": "მზესუმზირები, გვირილები, ღიღილოები, პურის თავთავები და პეპლები - შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "Sunflowers, Chamomiles, Centaurea cyanus, ears of wheat, and Butterflies - Executed using a 3D embroidery technique (with satin ribbons)"
       },
-      "size": "40 × 40",
-      "price": 750,
+      "size": "85 × 30",
+      "price": 500,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/lilac-jar.webp",
-        "width": 1400,
-        "height": 1380
+        "publicId": "/img/works/lilac-jar-1800.webp",
+        "width": 1554,
+        "height": 607
       },
       "heroSlot": null,
-      "tags": ["spring", "lilac", "vase"],
+      "tags": [
+        "new",
+        "popular",
+        "gift",
+        "summer",
+        "autumn",
+        "daisies",
+        "vase"
+      ],
       "order": 7
     },
     {
       "id": "peach-roses",
       "name": {
-        "ka": "ატმისფერი ვარდები",
-        "en": "Peach roses"
+        "ka": "მინდორი ყვავილებით",
+        "en": "A field of flowers"
       },
       "desc": {
-        "ka": "ატმისფერი ვარდები მინის ჭიქაში, ჯერ კიდევ საქარგავ რგოლში.",
-        "en": "Peach roses in a glass goblet, still in the embroidery hoop."
+        "ka": "შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "using a 3D embroidery technique (with satin ribbons)"
       },
-      "size": "30 × 40",
-      "price": 620,
+      "size": "30 × 42",
+      "price": 100,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/peach-roses.webp",
-        "width": 970,
-        "height": 1400
+        "publicId": "/img/works/peach-roses-1800.webp",
+        "width": 1248,
+        "height": 1535
       },
       "heroSlot": null,
-      "tags": ["new", "gift", "summer", "roses", "vase", "wedding"],
+      "tags": [
+        "new",
+        "gift",
+        "summer",
+        "roses",
+        "vase",
+        "wedding"
+      ],
       "order": 8
     },
     {
       "id": "pomegranates",
       "name": {
-        "ka": "ბროწეულები",
-        "en": "Pomegranates"
+        "ka": "გვირილები ვაზაში",
+        "en": "Chamomiles in a Vase"
       },
       "desc": {
-        "ka": "მწიფე ბროწეულები აყვავებული ტოტის ქვეშ, მარცვლები მძივებითაა ნაქარგი.",
-        "en": "Ripe pomegranates under a flowering branch, seeds stitched in beads."
+        "ka": "შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით), გამოყენბულია აგრეთვე თეთრი ბისერები",
+        "en": "Executed using a 3D embroidery technique (with satin ribbons). White beads are also used."
       },
-      "size": "40 × 30",
-      "price": 720,
+      "size": "42 × 32",
+      "price": 130,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/pomegranates.webp",
-        "width": 1400,
-        "height": 1031
+        "publicId": "/img/works/pomegranates-1800.webp",
+        "width": 1409,
+        "height": 1800
       },
       "heroSlot": null,
-      "tags": ["autumn", "fruit", "newyear"],
+      "tags": [
+        "spring",
+        "summer",
+        "daisies",
+        "newyear"
+      ],
       "order": 9
     },
     {
       "id": "winter-bird",
       "name": {
-        "ka": "ზამთრის სტუმარი",
-        "en": "Winter guest"
+        "ka": "იასამნები, საპოვნელები და გვირილები ქუდში",
+        "en": "Lilacs, Forget-Me-Notთ and Chamomiles in a hat"
       },
       "desc": {
-        "ka": "პატარა ჩიტი თოვლიან ფიჭვზე, გირჩებსა და წითელ კენკრას შორის.",
-        "en": "A small bird on snowy pine, among cones and red berries."
+        "ka": "შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "Executed using a 3D embroidery technique (with satin ribbons)"
       },
-      "size": "30 × 42",
-      "price": 650,
+      "size": "32 × 42",
+      "price": 170,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/winter-bird.webp",
-        "width": 985,
-        "height": 1400
+        "publicId": "/img/works/winter-bird-1800.webp",
+        "width": 1706,
+        "height": 1292
       },
       "heroSlot": null,
-      "tags": ["new", "winter", "birds", "newyear"],
+      "tags": [
+        "new",
+        "winter",
+        "birds",
+        "newyear"
+      ],
       "order": 10
     },
     {
       "id": "lilac-blue-vase",
       "name": {
-        "ka": "ვარდისფერი და ლურჯი იასამანი",
-        "en": "Pink and blue lilac"
+        "ka": "დიდებული ნატურმორტი",
+        "en": "Magnificent still life with lilacs, cherry blossoms, and cyclamens"
       },
       "desc": {
-        "ka": "ვარდისფერი და ლურჯი იასამანი მრგვალ ლარნაკში.",
-        "en": "Pink and blue lilac spilling from a round vase."
+        "ka": "იასამნების, საკურების და ყოჩივარდების თაიგულები შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "Bouquets of lilacs, cherry blossoms, and cyclamens created using a 3D embroidery technique (with satin ribbons)"
       },
-      "size": "45 × 45",
-      "price": 850,
+      "size": "32 × 42",
+      "price": 250,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/lilac-blue-vase.webp",
-        "width": 1400,
-        "height": 1392
+        "publicId": "/img/works/lilac-blue-vase-1800.webp",
+        "width": 1328,
+        "height": 1800
       },
       "heroSlot": null,
-      "tags": ["spring", "lilac", "vase", "birthday"],
+      "tags": [
+        "spring",
+        "lilac",
+        "vase",
+        "birthday"
+      ],
       "order": 11
     },
     {
       "id": "lilac-gold-vase",
       "name": {
-        "ka": "იასამანი ლურჯ ხავერდზე",
-        "en": "Lilac on blue velvet"
+        "ka": "იასამანი ლურჯ ფონზე",
+        "en": "Lilacs on a blue background"
       },
       "desc": {
-        "ka": "იასამანი მაღალ ოქროსფერ ლარნაკში, მოხატულ ლურჯ ხავერდზე, ჩამოცვენილი ყვავილებით.",
-        "en": "Lilac in a tall gold vase over painted blue velvet, with fallen sprigs."
+        "ka": "იასამანი მაღალ ოქროსფერ ლარნაკში",
+        "en": "Lilacs in a tall, golden vase"
       },
-      "size": "30 × 40",
-      "price": 700,
+      "size": "32 × 42",
+      "price": 250,
       "available": true,
       "visible": true,
       "image": {
-        "publicId": "/img/lilac-gold-vase.webp",
-        "width": 1039,
-        "height": 1400
+        "publicId": "/img/works/lilac-gold-vase-1800.webp",
+        "width": 1155,
+        "height": 1541
       },
       "heroSlot": null,
-      "tags": ["spring", "lilac", "vase", "march8"],
+      "tags": [
+        "spring",
+        "lilac",
+        "vase",
+        "march8"
+      ],
       "order": 12
+    },
+    {
+      "id": "a-very-colorful-bouquet",
+      "name": {
+        "ka": "ძალიან ფერადი თაიგული",
+        "en": "A very colorful bouquet"
+      },
+      "desc": {
+        "ka": "შექმნილია მხატვრის ფლორიან გრასის ნახატის პრინტის მიხედვით – შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "Created based on a print of a painting by artist Florian Grass – Executed using a 3D embroidery technique (with satin ribbons)"
+      },
+      "size": "32 × 23",
+      "price": 80,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/works/a-very-colorful-bouquet-1800.webp",
+        "width": 1800,
+        "height": 1283
+      },
+      "heroSlot": null,
+      "tags": [
+        "gift",
+        "spring",
+        "summer",
+        "birthday",
+        "march8"
+      ],
+      "order": 13
+    },
+    {
+      "id": "a-bouquet-of-jasmines",
+      "name": {
+        "ka": "ჟასმიების თაიგული",
+        "en": "A Bouquet of Jasmines"
+      },
+      "desc": {
+        "ka": "შესრულებული მოცულობითი ქარგვის ტექნიკით (ატლასის ლენტებით)",
+        "en": "Executed using a 3D embroidery technique (with satin ribbons)"
+      },
+      "size": "21 × 30",
+      "price": 70,
+      "available": true,
+      "visible": true,
+      "image": {
+        "publicId": "/img/works/a-bouquet-of-jasmines-1800.webp",
+        "width": 1233,
+        "height": 1800
+      },
+      "heroSlot": null,
+      "tags": [
+        "new"
+      ],
+      "order": 14
     }
   ]
 }

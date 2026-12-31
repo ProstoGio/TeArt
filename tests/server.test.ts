@@ -69,7 +69,7 @@ describe('works', () => {
     const { id: _, order: __, ...input } = work('poppy')
     void _, __
     expect(await actions.saveWork({ ...input, name: { ka: 'ახალი ია', en: '' }, size: '30x40 სმ' })).toEqual({ ok: true, data: { id: 'akhali-ia' } })
-    expect(stored('works/akhali-ia')).toMatchObject({ order: 13, size: '30 × 40' })
+    expect(stored('works/akhali-ia')).toMatchObject({ order: seed.works.length + 1, size: '30 × 40' })
     expect(updateTag).toHaveBeenCalledWith('site')
   })
   it('never overwrites a work with the same name, or takes a reserved id', async () => {
@@ -113,13 +113,13 @@ describe('works', () => {
     await actions.setWorkFlag('hydrangea', 'visible', false)
     const html = renderPage({ site: await readSettings(), works: (await readWorks()).filter((w) => w.visible), year: 2026 })
     expect(html).toContain('ახალი სახელი')
-    expect(html).not.toContain('hydrangea.webp')
+    expect(html).not.toMatch(/\/hydrangea-/)
   })
   it('removes the old photo only after a replacement is saved', async () => {
     await actions.saveWork({ ...work('poppy'), image: { publicId: 'teart/works/a-1', width: 10, height: 10 } })
     await actions.deleteWork('poppy')
     for (const [fn] of after.mock.calls) await fn()
-    expect(destroyImage.mock.calls.map((c) => c[0])).toEqual(['/img/poppy.webp', 'teart/works/a-1'])
+    expect(destroyImage.mock.calls.map((c) => c[0])).toEqual([work('poppy').image.publicId, 'teart/works/a-1'])
     expect(mem.store.has('works/poppy')).toBe(false)
   })
 })

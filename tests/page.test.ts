@@ -1,6 +1,10 @@
+import { existsSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import depth from '@/data/depth.json'
+import photos from '@/data/photos.json'
 import seed from '@/data/seed.json'
 import { adminDict } from '@/lib/i18n/admin'
+import { photo, SIZES, srcSet } from '@/lib/images'
 import { settingsSchema, TEXT_KEYS, workSchema } from '@/lib/schema'
 import { filters, hero, more, parts, renderPage, wall } from '@/site/render'
 
@@ -14,9 +18,9 @@ describe('public page', () => {
   it('fills every mark and shows every work', () => {
     const html = render()
     expect(html.match(/\{\{(t|ka|en)?:?\w+\}\}/g)).toBeNull()
-    expect(html.match(/class="work"/g)).toHaveLength(12)
+    expect(html.match(/class="work"/g)).toHaveLength(seed.works.length)
     expect(html.match(/class="rb"/g)).toHaveLength(3)
-    expect(html).toContain('50 × 37 სმ, 900 ₾')
+    expect(html).toContain('42 × 33 სმ, 120 ₾')
   })
   it('uses every editable text', () => {
     const s = site()
@@ -38,14 +42,42 @@ describe('public page', () => {
   it('shows sold, no price, no size and missing English', () => {
     const [a, b] = works()
     const row = wall([{ ...a, available: false }, { ...b, price: null, size: '', name: { ka: 'ია', en: '' } }])
-    expect(row).toContain('50 × 37 სმ, გაყიდულია')
+    expect(row).toContain('42 × 33 სმ, გაყიდულია')
     expect(row).toContain('<b>ია</b><small></small></span><span data-l="en" lang="en"><b>ია</b>')
   })
   it('uses a photo uploaded to Cloudinary, whole, in any shape', () => {
     vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'demo')
     const tall = { ...works()[0], image: { publicId: 'teart/works/x-1', version: 5, width: 1000, height: 2000 } }
-    expect(hero([tall, tall, tall])).toContain('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1400,h_1400/v5/teart/works/x-1')
+    expect(hero([tall, tall, tall])).toContain('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1200,h_1200/v5/teart/works/x-1')
     expect(render(site(), [])).toContain('"works":[]')
+  })
+  it('shows the cut photo in place of the uploaded one, and leaves other photos alone', () => {
+    const [uploaded, cut] = Object.entries(photos)[0]
+    expect(photo({ publicId: uploaded, width: 1, height: 1 })).toEqual(cut)
+    const other = { publicId: 'teart/works/new-1', width: 900, height: 600 }
+    expect(photo(other)).toBe(other)
+    const w = works()
+    const sent = structuredClone(w)
+    render(site(), w)
+    expect(w).toEqual(sent)
+  })
+  it('has every size of every cut photo and every raised part as a file', () => {
+    const cut = Object.values(photos).map((p) => p.publicId)
+    for (const id of [...cut, ...works().map((w) => w.image!.publicId)]) for (const s of SIZES) expect(existsSync(`public${id.replace('-1800', `-${s}`)}`), id).toBe(true)
+    for (const [id, d] of Object.entries(depth)) {
+      expect(cut).toContain(id)
+      for (const part of ['0', ...d.layers.map((l) => l.id)]) for (const s of [640, 1200]) expect(existsSync(`public${d.src}-${part}-${s}.webp`), `${d.src} ${part}`).toBe(true)
+    }
+  })
+  it('offers a photo in sizes up to its own, with true widths', () => {
+    vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'demo')
+    expect([...srcSet({ publicId: 'a', width: 1500, height: 1000 }).matchAll(/,w_(\d+),\S+ (\d+)w/g)].map((m) => [m[1], m[2]])).toEqual([['720', '720'], ['1200', '1200'], ['1800', '1500']])
+    expect(srcSet({ publicId: 'a', width: 300, height: 600 })).toMatch(/w_720,h_720\/a 300w$/)
+  })
+  it('builds a picture at the top from its parts when they exist', () => {
+    const html = render()
+    expect(html.match(/class="ly"/g)!.length).toBeGreaterThan(9)
+    expect(html).toContain('/img/depth/sunflowers-0-640.webp 640w')
   })
   it('shows filters only for tags in use', () => {
     const w = works().map((x) => ({ ...x, tags: [] as typeof x.tags }))

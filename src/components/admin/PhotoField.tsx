@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useRef, useState } from 'react'
-import { imageSrc } from '@/lib/images'
+import { imageSrc, photo } from '@/lib/images'
 import { isImageFile, prepareImage, uploadToCloudinary } from '@/lib/client/upload'
 import type { WorkImage } from '@/lib/schema'
 import { signUpload } from '@/lib/server/actions/admin'
@@ -47,7 +47,7 @@ export function PhotoField({
   return (
     <div className="photo">
       {image && (
-        <Image className="whole" src={imageSrc(image)} alt="" width={image.width} height={image.height} sizes="(max-width: 480px) 92vw, 420px" />
+        <Image className="whole" src={imageSrc(photo(image))} alt="" width={photo(image).width} height={photo(image).height} sizes="(max-width: 480px) 92vw, 420px" />
       )}
       {progress !== null && (
         <div>

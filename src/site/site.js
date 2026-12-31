@@ -122,17 +122,32 @@ rbs.forEach((r,i)=>{
   r.addEventListener('blur',()=>set(-1));
   r.addEventListener('click',()=>open(front[i],r.querySelector('.ph')));
 });
-// The pictures follow the mouse; without one (phones) they sway slowly by themselves.
+// Every picture turns a little towards the mouse. Without one it follows the phone's own tilt where the phone tells it
+// (Android), and otherwise sways slowly, each picture in its own time.
+let wake=()=>{};
 function tilt(){
-  const w=document.getElementById('stack');let x=0,y=0,tx=0,ty=0,seen=-1e9;
-  hero.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v));tx=c((e.clientX-r.left-r.width/2)/r.width);ty=c((e.clientY-r.top-r.height/2)/r.height);seen=performance.now()});
-  (function step(t){
-    requestAnimationFrame(step);
-    if(!heroSeen||dlg.open)return; // nothing to move while it is out of view
-    const idle=t-seen>2500,gx=idle?Math.sin(t/2100)*.6:tx,gy=idle?Math.cos(t/2900)*.4:ty;
-    x+=(gx-x)*.06;y+=(gy-y)*.06;
-    w.style.setProperty('--ry',(x*13).toFixed(2));w.style.setProperty('--rx',(-y*10).toFixed(2));
-  })(performance.now());
+  const start=performance.now(),soft=d=>d/Math.sqrt(1+d*d),hold=v=>Math.max(-1,Math.min(1,v));
+  const pics=rbs.map((r,i)=>({r,card:r.firstElementChild,x:-1.7,y:.7,dx:0,dy:0,i}));
+  let moved=-1e9,felt=-1e9,gx=0,gy=0,level=null,was=start,run=0;
+  hero.addEventListener('pointermove',e=>{moved=performance.now();for(const p of pics){const b=p.r.getBoundingClientRect();p.dx=soft((e.clientX-b.left-b.width/2)/b.width*1.3);p.dy=soft((e.clientY-b.top-b.height/2)/b.height*1.3)}});
+  addEventListener('deviceorientation',e=>{
+    if(e.gamma==null)return;
+    const a=(screen.orientation||{}).angle||0,[u,v]=a===90?[e.beta,-e.gamma]:a===270?[-e.beta,e.gamma]:a===180?[-e.gamma,-e.beta]:[e.gamma,e.beta];
+    level=level?[level[0]+(u-level[0])*.015,level[1]+(v-level[1])*.015]:[u,v]; // however the phone is usually held counts as straight
+    gx=hold((u-level[0])/15);gy=hold((v-level[1])/15);if(Math.abs(gx)+Math.abs(gy)>.15)felt=performance.now();
+  });
+  function step(t){
+    run=heroSeen&&!dlg.open?requestAnimationFrame(step):0; // nothing to move while it is out of view
+    const k=1-Math.exp(-Math.min(60,t-was)/270),away=Math.min(1,scrollY/innerHeight)*.9;was=t;
+    for(const p of pics){
+      if(t<start+600+p.i*280)continue;
+      const [x,y]=t-moved<2500?[p.dx,p.dy]:t-felt<4000?[gx,gy]:[Math.sin(t/2300+p.i*.9)*.6,Math.cos(t/3100+p.i*1.3)*.45];
+      p.x+=(x-p.x)*k;p.y+=(y-away-p.y)*k;
+      p.card.style.transform=`perspective(calc(var(--w)*1.42)) rotateX(${(-p.y*10).toFixed(2)}deg) rotateY(${(p.x*14).toFixed(2)}deg)`;
+    }
+  }
+  wake=()=>{if(!run){was=performance.now();run=requestAnimationFrame(step)}};wake();
+  dlg.addEventListener('close',()=>wake());
 }
 
 // The flower finishes first, then the logo moves aside and the pictures come in.
@@ -155,16 +170,67 @@ function dot(){
   all('a',nav).forEach(x=>x===a?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
   d.style.opacity=a?1:0;if(a){d.style.width=a.offsetWidth+'px';d.style.transform=`translateX(${a.offsetLeft}px)`}
 }
-new IntersectionObserver(([e])=>{heroSeen=e.isIntersecting;document.body.classList.toggle('past',e.intersectionRatio<.35)},{threshold:[0,.35]}).observe(hero);
+new IntersectionObserver(([e])=>{heroSeen=e.isIntersecting;if(heroSeen)wake();document.body.classList.toggle('past',e.intersectionRatio<.35)},{threshold:[0,.35]}).observe(hero);
 const spy=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)here=e.target.id==='hero'?null:e.target.id}dot()},{rootMargin:'-45% 0px -54% 0px'});
 ['hero','works','commission','contact'].forEach(i=>spy.observe($(i)));
 addEventListener('resize',dot);document.fonts&&document.fonts.addEventListener('loadingdone',dot);
 const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');rise.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
-all('.rv').forEach(e=>rise.observe(e));
+all('.rv,.work').forEach(e=>rise.observe(e));
 all('.work img').forEach(i=>{const ok=()=>i.parentNode.classList.add('ok');i.complete&&i.naturalWidth?ok():i.addEventListener('load',ok)});
 
-/* ---- filters: the chosen works are laid out again in rows of three, like render.ts does ---- */
-const fl=$('fl'),fb=$('fb'),fx=$('fx'),fp=$('fp'),wallBox=document.querySelector('.wall');
+/* ---- the wall: rows of even height on any screen ---- */
+const wallBox=document.querySelector('.wall');
+// Every way of breaking the works into rows is weighed; the one whose rows come closest to the ideal height wins.
+function rowsOf(ars,W,gap){
+  const H=188+.137*W,max=W<480?2:W<760?3:4,tall=H*1.45,cost=[0],from=[0],rows=[];
+  for(let j=1;j<=ars.length;j++){
+    cost[j]=Infinity;
+    for(let i=j-1,sum=0;i>=0&&j-i<=max;i--){
+      sum+=ars[i];const c=cost[i]+Math.min(Math.log((W-(j-i-1)*gap)/sum/H)**2,.5);
+      if(c<cost[j]){cost[j]=c;from[j]=i}
+    }
+  }
+  for(let j=ars.length;j>0;j=from[j])rows.unshift([from[j],j]);
+  return{rows,tall};
+}
+function arrange(){
+  const W=wallBox.clientWidth,gap=parseFloat(getComputedStyle(wallBox).columnGap)||0;
+  for(const part of wallBox.children){
+    const list=[...part.children],ars=list.map(c=>art(c.dataset.w).ar),{rows,tall}=rowsOf(ars,W,gap);
+    for(const [i,j] of rows){
+      // A row that would grow too tall (one upright picture left over) keeps a sensible height and ends early.
+      const sum=ars.slice(i,j).reduce((x,y)=>x+y,0),gaps=j-i-1,h=(W-gaps*gap)/sum,fit=h<=tall;
+      list.slice(i,j).forEach((c,k)=>{
+        const ar=ars[i+k];
+        c.style.width=fit?`calc((100% - ${gaps}*var(--gx))*${(ar/sum).toFixed(5)} - .1px)`:(ar*tall).toFixed(1)+'px';
+        c.style.marginRight=!fit&&k===gaps?`calc(100% - ${gaps}*var(--gx) - ${(sum*tall+.5).toFixed(1)}px)`:'';
+        c.style.setProperty('--k',k);c.querySelector('img').sizes=Math.ceil(ar*Math.min(h,tall))+'px';
+      });
+    }
+  }
+}
+let arranging=0;
+addEventListener('resize',()=>{arranging=arranging||requestAnimationFrame(()=>{arranging=0;arrange()})});
+arrange();
+// Runs a change, then lets every picture that stays travel from its old place to the new one.
+function glide(change){
+  const was=new Map(calm?[]:cards.filter(c=>c.offsetParent).map(c=>[c,c.getBoundingClientRect()]));change();
+  if(calm)return;
+  for(const c of cards){
+    if(!c.offsetParent)continue;
+    const a=was.get(c),b=c.getBoundingClientRect(),near=r=>r.bottom>-200&&r.top<innerHeight+200;
+    if(!near(b)&&!(a&&near(a)))continue;
+    c.classList.add('seen');
+    if(!a)c.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:480,delay:90,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'});
+    else if(Math.abs(a.left-b.left)+Math.abs(a.top-b.top)+Math.abs(a.width-b.width)>1){
+      c.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:560,easing:'cubic-bezier(.32,.72,0,1)'});
+      c.querySelector('.im').animate([{transformOrigin:'0 0',transform:`scale(${a.width/b.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:560,easing:'cubic-bezier(.32,.72,0,1)'});
+    }
+  }
+}
+
+/* ---- filters ---- */
+const fl=$('fl'),fb=$('fb'),fx=$('fx'),fp=$('fp'),more=$('more');
 const sheet=matchMedia('(max-width:700px)'); // on phones the panel is a sheet over the page
 let picked=order; // the works on show, in order
 const panel=(o,focus)=>{fp.hidden=!o;fb.setAttribute('aria-expanded',o);if(o&&!sheet.matches)fp.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});if(focus)fb.focus({preventScroll:true})};
@@ -174,26 +240,19 @@ function filter(f){
   fl.classList.toggle('on',any);fx.hidden=!any;
   any?$('fbt').replaceChildren(b.querySelector('.tt').cloneNode(true)):duo($('fbt'),...U['f.name']);
   picked=order.filter(n=>{const a=art(n);return !any||(f==='sale'?!a.sold:a.g.includes(f))});
-  const show=cards.filter(c=>picked.includes(c.dataset.w)),made=[];
-  // The same parts as in render.ts: 12 works, then up to 9 more per press.
-  for(let at=0,n;at<show.length;at+=n){
-  const left=show.length-at,limit=made.length?9:12,rows=[];n=left<=limit+3?left:limit;
-  for(let i=at;i<at+n;i+=3){
-    const row=document.createElement('div'),part=show.slice(i,Math.min(i+3,at+n));row.className='row';row.append(...part);
-    const space=part.length<3&&order.length>3?2.9-part.reduce((n,c)=>n+art(c.dataset.w).ar,0):0;
-    if(space>0){const s=document.createElement('i');s.style.flex=space.toFixed(3)+' 1 0';row.append(s)}
-    rows.push(row);
-  }
-  const box=document.createElement('div');box.className=made.length?'part later':'part';box.append(...rows);made.push(box);
-  }
-  wallBox.replaceChildren(...made);if(more)more.hidden=made.length<2;
-  if(!calm)show.forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'}));
+  glide(()=>{
+    // The same parts as in render.ts: 12 works, then up to 9 more per press.
+    const show=cards.filter(c=>picked.includes(c.dataset.w)),made=[];
+    for(let at=0;at<show.length;){
+      const left=show.length-at,limit=made.length?9:12,box=document.createElement('div');
+      box.className=made.length?'part later':'part';box.append(...show.slice(at,at+=left<=limit+3?left:limit));made.push(box);
+    }
+    wallBox.replaceChildren(...made);if(more)more.hidden=made.length<2;arrange();
+  });
 }
-const more=$('more');
 if(more)more.addEventListener('click',e=>{
-  const later=all('.part.later',wallBox),next=later[0],works=all('.work',next);next.classList.remove('later');more.hidden=later.length<2;
-  if(sheet.matches&&!calm)works.forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'}));
-  if(e.detail===0)works[0].focus(); // opened from the keyboard: go on from the first new work
+  const later=all('.part.later',wallBox),next=later[0];next.classList.remove('later');more.hidden=later.length<2;
+  if(e.detail===0)next.querySelector('.work').focus(); // opened from the keyboard: go on from the first new work
 });
 if(fl){
   fb.addEventListener('click',()=>panel(fp.hidden));

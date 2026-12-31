@@ -2,7 +2,7 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { formatPrice, tpl } from '@/lib/format'
-import { imageSrc } from '@/lib/images'
+import { imageSrc, photo } from '@/lib/images'
 import type { Work } from '@/lib/schema'
 import { getWorkForEdit, moveWork, setWorkFlag } from '@/lib/server/actions/admin'
 import { Icon, Switch, both, tx, useAdmin, useRunAction } from './ui'
@@ -66,7 +66,7 @@ export function WorksManager({ works }: { works: Work[] }) {
           return (
             <li key={w.id} className={`prow${visible ? '' : ' off'}`}>
               <div className="thumb">
-                {w.image ? <Image src={imageSrc(w.image)} alt="" width={w.image.width} height={w.image.height} sizes="56px" /> : <Icon name="camera" />}
+                {w.image ? <Image src={imageSrc(photo(w.image))} alt="" width={photo(w.image).width} height={photo(w.image).height} sizes="56px" /> : <Icon name="camera" />}
               </div>
               <div className="pmain">
                 <h2 className="pname">
