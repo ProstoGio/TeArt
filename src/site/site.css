@@ -2,6 +2,8 @@
 *{box-sizing:border-box}
 /* On screens wider than a laptop everything grows a little, so the page doesn't shrink into the middle. */
 html{font-size:max(100%,min(.42vw + 9.2px,20px));scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* The page scrolls as always, only its scroll bar is not drawn (the second rule is for older Safari). */
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--brown);color:var(--dark);font:400 1.0625rem/1.65 var(--sans)}
 /* ---- opening ---- */
 /* --h is the height of the opening screen, --w the width of the group of three pictures. */
